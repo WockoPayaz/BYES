@@ -1,0 +1,125 @@
+import { dateLabel, price, summit as e, teamSize } from "../event";
+
+export const navLinks = [
+  ["About", "about"],
+  ["Itinerary", "itinerary"],
+  ["Study Resources", "study"],
+  ["FAQs", "faqs"],
+  ["Our Team", "team"],
+] as const;
+
+export interface ItineraryDay {
+  date: string;
+  sessions: {
+    time: string;
+    title: string;
+    kind: "activity" | "break" | "competition" | "ceremony";
+  }[];
+}
+export interface CommitteeMember {
+  name: string;
+  position: string;
+  portrait: string;
+}
+interface Resource {
+  title: string;
+  category: string;
+  href: string;
+}
+interface Sponsor {
+  name: string;
+  logo: string;
+}
+export const publication: {
+  itinerary: ItineraryDay[];
+  resources: Resource[];
+  committee: CommitteeMember[];
+  sponsors: Sponsor[];
+} = { itinerary: [], resources: [], committee: [], sponsors: [] };
+
+export const policies = {
+  ageDocuments: ["CNIC", "B-form", "passport"],
+  ageBasis: "Age is calculated on the application submission date.",
+  eligibility: "Mixed-institution teams and private candidates are welcome.",
+  capacity: `Places are allocated first come, first served, subject to an approximate capacity of ${e.capacity} participants.`,
+  feeBasis:
+    "The application submission date determines the fee, regardless of when payment is made.",
+  refunds: "Refunds are available only in exceptional circumstances.",
+  changes: "Team members cannot be changed after registration is confirmed.",
+} as const;
+
+export const ageDocumentsLabel = new Intl.ListFormat("en-GB", {
+  style: "long",
+  type: "disjunction",
+}).format(policies.ageDocuments);
+export const registrationSteps = [
+  [
+    "Apply as a team",
+    "The leader submits one application for the entire team.",
+  ],
+  [
+    "Eligibility review",
+    `BYES checks each participant’s eligibility using a ${ageDocumentsLabel}.`,
+  ],
+  [
+    "Receive transfer instructions",
+    "Approved teams receive the bank details, including the IBAN, from BYES.",
+  ],
+  [
+    "Make one payment",
+    "The leader makes one combined bank transfer for the whole team.",
+  ],
+  [
+    "Payment review",
+    "BYES manually verifies the transfer against the team’s application.",
+  ],
+  [
+    "Receive confirmation",
+    "BYES confirms registration after payment verification.",
+  ],
+] as const;
+
+export const faqs = [
+  [
+    "Who can participate?",
+    `Young people aged ${e.maxAge} or younger can apply as a team. There is no screening assessment. ${policies.capacity}`,
+  ],
+  [
+    "How is the age limit calculated?",
+    `The maximum age is ${e.maxAge} inclusive. ${policies.ageBasis}`,
+  ],
+  [
+    "How many people can join a team?",
+    `Each team has ${teamSize} participants in total, including the leader.`,
+  ],
+  [
+    "Can we apply from different institutions?",
+    "Yes. Participants from different institutions can form one team.",
+  ],
+  [
+    "Can private candidates participate?",
+    "Yes. Private candidates can participate as team members or leaders.",
+  ],
+  [
+    "What are the registration fees?",
+    `Early bird registration costs ${price(e.fees.early)} per participant. The regular fee is ${price(e.fees.regular)} per participant. ${policies.feeBasis}`,
+  ],
+  [
+    "When does early bird pricing end?",
+    `The early bird deadline is ${dateLabel(e.deadlines.early)} in ${e.timeZone}.`,
+  ],
+  [
+    "Which documents are accepted for age verification?",
+    `Accepted documents are a ${ageDocumentsLabel}.`,
+  ],
+  [
+    "How will we pay?",
+    "After eligibility approval, the leader receives an IBAN and makes one combined bank transfer. BYES manually verifies the payment before confirming registration.",
+  ],
+  ["Are payments refundable?", policies.refunds],
+  ["Can we change team members after confirmation?", policies.changes],
+  [
+    "When does registration close?",
+    `The final registration date is ${dateLabel(e.deadlines.close)} in ${e.timeZone}.`,
+  ],
+] as const;

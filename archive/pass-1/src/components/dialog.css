@@ -1,0 +1,57 @@
+dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  background: var(--paper);
+  color: #18202a;
+  padding: 0;
+  border: 1px solid #383833;
+  width: min(94vw, 520px);
+  max-height: 88dvh;
+}
+dialog::backdrop {
+  background: #08111cbd;
+}
+dialog article {
+  padding: clamp(20px, 4vw, 35px);
+}
+dialog h2 {
+  font: 400 2.8rem/1.02 var(--serif);
+  margin: 20px 0;
+}
+dialog p {
+  line-height: 1.5;
+}
+.close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #98988f;
+}
+.register-details {
+  margin: 20px 0;
+}
+.register-details > div {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  border-top: 1px solid #c9c7be;
+  padding: 10px 0;
+  font-size: 0.9rem;
+}
+.register-details dd {
+  text-align: right;
+  font-weight: 600;
+}
+.questions details {
+  border-top: 1px solid #aba99e;
+}
+.questions summary {
+  min-height: 48px;
+  padding: 12px 0;
+  font-weight: 650;
+}
+.questions p {
+  padding: 0 0 18px;
+}

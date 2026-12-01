@@ -1,0 +1,134 @@
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, Instagram, Menu, X } from "lucide-react";
+import { navLinks } from "../public/content";
+import { summit } from "../event";
+
+export function Brand({ light = false }: { light?: boolean }) {
+  return (
+    <a className="brand" href="/" aria-label="BYES homepage">
+      <img
+        src={`/brand/byes-${light ? "cream" : "ink"}.png`}
+        width="838"
+        height="216"
+        alt="BYES"
+      />
+    </a>
+  );
+}
+export function InstagramLink({ handle = false }: { handle?: boolean }) {
+  return (
+    <a
+      className="ig-link"
+      aria-label={`BYES on Instagram, @${summit.instagram}`}
+      href={`https://www.instagram.com/${summit.instagram}/`}
+    >
+      <Instagram size={18} />
+      {handle && "@" + summit.instagram}
+    </a>
+  );
+}
+export function Nav() {
+  const [expanded, setExpanded] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!expanded) return;
+    function dismiss(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setExpanded(false);
+        toggle.current?.focus();
+      }
+    }
+    window.addEventListener("keydown", dismiss);
+    return () => window.removeEventListener("keydown", dismiss);
+  }, [expanded]);
+  const links = navLinks.map(([name, id]) => (
+    <a key={id} href={"/#" + id} onClick={() => setExpanded(false)}>
+      {name}
+    </a>
+  ));
+  return (
+    <header className="nav masthead">
+      <div className="wrap nav-inner">
+        <Brand />
+        <span className="nav-year mono">{summit.year}</span>
+        <nav className="desktop-links" aria-label="Main navigation">
+          {links}
+          <InstagramLink />
+        </nav>
+        <a href="/registration/" className="nav-cta">
+          Register <ArrowUpRight size={16} />
+        </a>
+        <button
+          className="menu-toggle"
+          ref={toggle}
+          aria-expanded={expanded}
+          aria-controls="mobile-nav"
+          aria-label={expanded ? "Close menu" : "Open menu"}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? <X /> : <Menu />}
+        </button>
+      </div>
+      <nav
+        id="mobile-nav"
+        aria-label="Mobile navigation"
+        hidden={!expanded}
+        className="mobile-nav wrap"
+      >
+        {links}
+        <InstagramLink handle />
+      </nav>
+    </header>
+  );
+}
+export function Register({
+  children = "Registration guide",
+}: {
+  children?: string;
+}) {
+  return (
+    <a className="cta" href="/registration/">
+      {children}
+      <ArrowUpRight size={19} />
+    </a>
+  );
+}
+export function Tie() {
+  return (
+    <img
+      className="hero-tie"
+      src="/brand/origami-tie.webp"
+      width="452"
+      height="1400"
+      alt="Sculptural red origami necktie"
+      fetchPriority="high"
+      decoding="async"
+    />
+  );
+}
+export function Footer() {
+  return (
+    <footer className="site-footer">
+      <div className="wrap">
+        <div className="footer-top">
+          <Brand light />
+          <span>
+            {summit.name} {summit.year}
+          </span>
+          <InstagramLink handle />
+        </div>
+        <div className="footer-bottom">
+          <span>© {summit.year} BYES</span>
+          <nav aria-label="Footer navigation">
+            {navLinks.map(([name, id]) => (
+              <a key={id} href={"/#" + id}>
+                {name}
+              </a>
+            ))}
+            <a href="/registration/">Registration</a>
+          </nav>
+        </div>
+      </div>
+    </footer>
+  );
+}

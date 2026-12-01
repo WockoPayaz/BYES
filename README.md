@@ -1,0 +1,54 @@
+# BYES 2026 · Public website
+
+Pass 2 expands the selected Monument Tie identity into the official public website and a registration information page.
+
+## Run locally
+
+Use Node 22.12 or later. From the project root:
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the [homepage](http://127.0.0.1:5174/) or [registration guide](http://127.0.0.1:5174/registration/). The calculator is interactive. Application submission and payment collection are deferred.
+
+## Validate and build
+
+```sh
+npm run typecheck
+npm run lint
+npm run build
+npm run preview
+```
+
+Vite prints the production preview URL. Both pages have static HTML entry points, search descriptions and sharing metadata. Cloudflare Pages can serve the `dist` directory using `npm run build`. Once the production origin is known, set `VITE_SITE_URL` to that origin before building to emit absolute social image URLs. Assets, including fonts, are hosted with the site.
+
+## Browser review
+
+Keep the dev server running. In a second terminal run:
+
+```sh
+npm run review
+```
+
+The script uses local Chrome on Windows, an executable supplied in `BYES_BROWSER`, or Playwright Chromium. To install the latter, run `npx playwright install chromium`. Set `BYES_URL` to review a different local origin.
+
+The review exercises both pages at 360, 390, 768, 1024, 1440 and 1920 px. It checks native scrolling in both directions, reduced motion, keyboard menu interaction, FAQ disclosure, all calculator sizes, both Karachi cutoffs, overflow and selected automated accessibility rules.
+
+| Capture | Desktop | Phone |
+| --- | --- | --- |
+| Homepage | [1440 px](output/playwright/pass-2/homepage-1440.png) | [390 px](output/playwright/pass-2/homepage-390.png) |
+| Hero | [1440 px](output/playwright/pass-2/hero-1440.png) | [390 px](output/playwright/pass-2/hero-390.png) |
+| Registration guide | [1440 px](output/playwright/pass-2/registration-1440.png) | [390 px](output/playwright/pass-2/registration-390.png) |
+
+The [scroll transition capture](output/playwright/pass-2/scroll-transition.png) shows the poster during its release.
+
+## Maintain the site
+
+- `src/event.ts` holds confirmed event rules, prices, the timezone and configurable cutoff instants.
+- `src/public/content.ts` holds typed itinerary, resource, sponsor and committee collections, the registration process and FAQ copy.
+- `src/concepts/A.tsx` contains the selected poster. `src/public/Sections.tsx` and `src/public/Registration.tsx` render the public content.
+- `src/components/Summit.tsx` contains shared navigation, tie artwork, registration links and footer.
+- `archive/pass-1/` preserves the design exploration source outside the active entry points. Previous screenshots remain in `output/playwright/`.
+- [Project specification](PROJECT_SPEC.md), [design system](DESIGN_SYSTEM.md) and [progress](PROGRESS.md) record the current scope, visual choices and next decisions.

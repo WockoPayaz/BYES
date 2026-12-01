@@ -1,0 +1,108 @@
+.desk {
+  background: #cec2ac;
+}
+.desk-stage {
+  position: relative;
+  isolation: isolate;
+  max-width: 1190px;
+  padding: 40px 0 44px;
+}
+.letter {
+  position: relative;
+  margin-left: 3%;
+  width: 85%;
+  background: #f6f0df;
+  padding: 26px clamp(24px, 4.1vw, 75px) 22px;
+  box-shadow:
+    4px 7px 0 #ae9f85,
+    8px 15px 22px #52432a27;
+  transform: rotate(-1.6deg);
+  color: #292e2c;
+}
+.letter-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #b8aa92;
+  padding-bottom: 12px;
+  color: #655643;
+}
+.letter-heading span + span {
+  padding-left: 12px;
+  border-left: 1px solid #b8aa92;
+}
+.letter-copy {
+  padding: 26px 0 23px;
+  max-width: 54%;
+}
+.letter-copy h1 {
+  font: 400 clamp(4rem, 6.4vw, 7.5rem)/0.9 var(--serif);
+  letter-spacing: -0.025em;
+}
+.letter-copy h1 em {
+  color: #8e372c;
+}
+.letter-copy p {
+  font:
+    400 clamp(1rem, 1.2vw, 1.25rem)/1.45 Georgia,
+    serif;
+  margin: 17px 0 20px;
+  max-width: 350px;
+}
+.signature {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  border-top: 1px solid #b8aa92;
+  padding-top: 9px;
+}
+.signature span:first-child {
+  font: italic 400 1.65rem/1 var(--serif);
+}
+.desk .hero-tie {
+  height: 94%;
+  left: 68%;
+  top: 49%;
+  transform: translate(-50%, -50%) rotate(18deg);
+  filter: drop-shadow(10px 13px 5px #58422d55);
+}
+@media (max-width: 740px) {
+  .desk-stage {
+    padding: 25px 0 29px;
+  }
+  .letter {
+    width: 95%;
+    margin-left: 0;
+    padding: 16px 15px 12px;
+  }
+  .letter-heading {
+    font-size: 0.66rem;
+    padding-bottom: 9px;
+  }
+  .letter-copy {
+    max-width: none;
+    padding: 16px 0;
+  }
+  .letter-copy h1 {
+    font-size: clamp(3rem, 11.5vw, 5rem);
+    max-width: 63%;
+  }
+  .letter-copy p {
+    font-size: 0.98rem;
+    line-height: 1.35;
+    max-width: 55%;
+    margin: 15px 0 19px;
+  }
+  .desk .hero-tie {
+    height: 65%;
+    left: 80%;
+    top: 40%;
+    transform: translate(-50%, -50%) rotate(13deg);
+  }
+  .signature {
+    padding-top: 7px;
+  }
+  .signature span:first-child {
+    font-size: 1.4rem;
+  }
+}
