@@ -1,36 +1,39 @@
 # Monument Tie · Public visual system
 
-## Brand and composition
+## Opening composition
 
-The selected poster keeps the supplied BYES wordmark in the masthead and the existing 452 × 1400 transparent red origami tie at its original aspect ratio. The hero centers the tie on the vertical axis with zero rotation. Closely spaced BY and ES letter groups sit behind its blade. The full summit name, serif headline and registration guide occupy the lower margin.
+The masthead uses the supplied BYES wordmark. On the cream poster, the two halves of the oversized BYES acronym frame the vertical axis of the original 452 × 1400 transparent red tie. Keep the artwork upright and preserve its folds, proportions and colour. The summit name and edition sit on the upper margin. The lower margin pairs the headline with a solid registration link. Copper diagonal rules and an engraved market trace carry through the background. The trace is illustrative and has no associated market data.
 
-The supplied SVG references informed the cream field, restrained straight diagonal rules, copper market trace and navy About composition. The flat red emblem in About reproduces the supplied tie polygons. The graph carries no market values. The social sharing image is a 1200 × 630 crop of the original BYES logo artwork.
+## Palette and typography
 
-## Palette and type
-
-| Role | Treatment |
+| Use | Treatment |
 | --- | --- |
-| Opening poster | Warm stock `#eee8db`, ink `#1e2d36`, original red tie |
-| Public pages | Paper `#f6f1e7`, navy `#172733`, fine neutral rules |
-| Registration | Red `#ab3027` for primary controls, muted copper `#d6b899` for the fee strip |
-| Display | DM Sans Variable for the monumental acronym, Instrument Serif regular and italic for editorial headings |
-| Supporting text | DM Sans Variable for interface and prose, IBM Plex Mono for small edition labels and timer figures |
+| Opening | Cream stock `#eee8db`, ink lettering `#152731`, original red artwork |
+| About | Navy `#162934`, cream type `#f4ebda`, copper `#dab998` |
+| Registration ledger | Buff paper `#e6d5ba`, dark countdown field `#26343a` |
+| Closing poster | Campaign red `#a62f25` and a cream diagonal behind the tie |
+| Campaign type | DM Sans Variable in heavy weights for the acronym and large statements |
+| Editorial type | Instrument Serif in regular and italic for emphasis and changes of pace |
+| Functional type | DM Sans for reading and controls, IBM Plex Mono for labels and numerical details |
 
-## Signature motion
+The 1200 × 630 sharing image uses the original BYES logo artwork. Reuse the cropped wordmark for the study folio. Use the same transparent tie image in the hero, About and closing poster.
 
-`src/concepts/A.tsx` uses Motion’s scroll values and transforms. Native scrolling drives the two letter groups apart, softens the ink, shifts the diagonal lines and draws the graph. The desktop poster has a short CSS sticky interval capped at 130 px. Reverse scrolling restores the opening composition. Motion values update the graphic without a React state update on every scroll event.
+## Hero to About
 
-Phone layouts release the sticky hold, keep the letters and background fixed and retain a short graph reveal. Reduced-motion mode removes the hold and transforms and displays the complete graph. The registration guide remains directly accessible in the masthead.
+`src/concepts/A.tsx` owns one native-scroll sequence across the two sections. Above 820 px with normal motion, a single visible image travels between two reserved positions. For the first 14% of the journey the tie holds its viewport position as the page moves. The letters separate, the copper path draws, and the tie then moves and scales to the About illustration. A masked two-line heading and an extending copper rule mark its arrival. Scrolling back plays the same path in reverse.
 
-## Public components
+Motion values drive transforms and graphic attributes. The component measures the two positions when layout, viewport or motion preference changes. It does no geometry reads or React state updates per scroll frame. The transition adds no scroll spacer. The registration link stays available in the masthead.
 
-- The sticky masthead switches to a disclosure menu on smaller screens. Escape closes the open menu and restores focus to its button.
-- The copper registration strip groups team rules, fees and the date-aware countdown. The timer avoids per-second announcements in assistive technology.
-- About uses a navy editorial spread and the flat tie emblem. The itinerary uses a timetable, the study hub uses a printed guide motif and FAQs use native expandable disclosures.
-- Approved committee portraits share a 4:5 crop, name and role. Render all committee members in one section. Use the typed content collections for schedules, resources, sponsors and committee data.
-- The registration guide uses native radio controls for team size. Both fee totals appear together, with per-participant prices and the submission-date rule.
-- The final invitation returns to navy, copper and large serif type. The footer repeats the supplied wordmark and confirmed Instagram handle.
+At widths up to 820 px, or with reduced motion, each section displays the tie in its own layout. The heading, rules and graph are complete at rest. This also allows the heading and tie to keep their reading order on phones.
 
-## Layout verification
+## Section conventions
 
-Review the entire page at phone, tablet and wide desktop sizes. Check the tie’s center and aspect ratio, header anchor clearance, FAQ focus, calculator totals and date-state transitions. Current captures are in `output/playwright/pass-2/`.
+- **Registration** uses a ruled ledger. Large fee figures sit beside smaller currency labels. The dark countdown uses tabular figures. Larger time units transition briefly on change, while seconds remain steady in their column. The timer avoids per-second screen-reader announcements. The guide retains native team-size controls and both price totals.
+- **Programme and study** share a spread on desktop and stack in reading order on phones. The ruled programme accommodates real times and activities. A printed navy folio identifies the study collection. Empty collections display publication notices.
+- **FAQs** use native disclosure controls with a thin rule, visible keyboard focus and an expanding answer. Browsers without intrinsic-size animation retain native disclosure behavior. Reduced motion removes the transition.
+- **Sponsors and committee** share a compact editorial spread. Populate the existing typed collections when approved logos, portraits, names and roles are available. Keep the committee together and crop portraits consistently.
+- **Closing invitation** pairs a large stacked headline with a crop of the original tie crossing a cream diagonal. Keep the registration link clear of the image on phones. The footer repeats the wordmark and official Instagram account.
+
+## Browser review
+
+Run `npm run review` against the local site as described in the README. Check forward and reverse scroll, mid-sequence resize, live motion preference changes, keyboard disclosures and the calculator. The [Pass 2.5 review captures](output/playwright/pass-2.5/) include normal-motion hero and sequence frames. Full-page after captures use reduced motion so both complete tie compositions can be reviewed in one image.

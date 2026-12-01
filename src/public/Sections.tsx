@@ -1,18 +1,28 @@
-import { FileText, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
+import { motion, type MotionValue } from "motion/react";
 import { Register } from "../components/Summit";
 import { dateLabel, summit, teamSize } from "../event";
 import { faqs, publication, type CommitteeMember } from "./content";
 
-export function About() {
+export function About({
+  headingY,
+  rule,
+}: {
+  headingY?: MotionValue<string>;
+  rule?: MotionValue<number>;
+}) {
   return (
     <section id="about" className="about-section">
       <div className="wrap about-spread">
         <div>
           <p className="section-label">About BYES</p>
           <h2>
-            Ideas into
-            <br />
-            <em>action.</em>
+            <span className="type-mask">
+              <motion.span style={{ y: headingY }}>Ideas</motion.span>
+            </span>
+            <span className="type-mask">
+              <motion.em style={{ y: headingY }}>into action.</motion.em>
+            </span>
           </h2>
         </div>
         <div className="about-story">
@@ -27,13 +37,19 @@ export function About() {
           </p>
           <a href="#itinerary">Explore the itinerary</a>
         </div>
-        <img
-          className="about-fold"
-          src="/brand/fold-emblem.svg"
-          alt=""
-          width="48"
-          height="123"
-          loading="lazy"
+        <div className="about-dock">
+          <img
+            src="/brand/origami-tie.webp"
+            alt=""
+            width="452"
+            height="1400"
+            loading="lazy"
+          />
+        </div>
+        <motion.div
+          className="about-rule"
+          aria-hidden="true"
+          style={{ scaleX: rule }}
         />
       </div>
     </section>
@@ -41,13 +57,12 @@ export function About() {
 }
 export function Programme() {
   return (
-    <section id="itinerary" className="wrap programme">
+    <section id="itinerary" className="programme">
       <div className="chapter-head">
         <div>
-          <p className="section-label">Programme</p>
           <h2>Event itinerary</h2>
         </div>
-        <span className="mono">{summit.year} edition</span>
+        <span className="mono">{summit.year}</span>
       </div>
       {publication.itinerary.length ? (
         publication.itinerary.map((day) => (
@@ -88,14 +103,18 @@ export function Programme() {
 export function Resources() {
   return (
     <section id="study" className="study-section">
-      <div className="wrap study-spread">
+      <div className="study-spread">
         <div className="study-print" aria-hidden="true">
-          <span>BYES</span>
-          <div />
-          <FileText size={46} strokeWidth={1} />
+          <img
+            src="/brand/byes-cream.png"
+            alt=""
+            width="838"
+            height="216"
+            loading="lazy"
+          />
+          <span className="folio-year">{summit.year}</span>
         </div>
         <div>
-          <p className="section-label">Preparation</p>
           <h2>Study resources</h2>
           {publication.resources.length ? (
             <ul>
@@ -107,10 +126,9 @@ export function Resources() {
             </ul>
           ) : (
             <>
-              <p className="study-lead">The study hub is coming soon.</p>
               <p>
-                Approved guides, competition rules and reference PDFs will be
-                available here for teams to download.
+                Study guides, competition rules and reference PDFs will appear
+                here when approved.
               </p>
             </>
           )}
@@ -123,7 +141,7 @@ export function FAQs() {
   return (
     <section id="faqs" className="wrap faq-spread">
       <div>
-        <p className="section-label">Registration policies</p>
+        <p className="section-label">Registration FAQs</p>
         <h2>
           Your questions,
           <br />
@@ -137,7 +155,9 @@ export function FAQs() {
               {q}
               <Plus size={18} aria-hidden="true" />
             </summary>
-            <p>{a}</p>
+            <div className="faq-answer">
+              <p>{a}</p>
+            </div>
           </details>
         ))}
       </div>
@@ -191,10 +211,7 @@ export function People() {
               ))}
             </div>
           ) : (
-            <p>
-              Meet the people behind BYES. The committee’s names, roles and
-              portraits will be published together here.
-            </p>
+            <p>Committee names, roles and portraits will be announced here.</p>
           )}
         </section>
       </div>
@@ -206,11 +223,19 @@ export function Invitation() {
     <section className="invitation">
       <div className="wrap">
         <div>
-          <p className="section-label">BYES / {summit.year}</p>
+          <p className="section-label">Team registration / {summit.year}</p>
           <h2>
-            Bring your <em>team.</em>
+            <span>Bring your</span> <em>team.</em>
           </h2>
         </div>
+        <img
+          className="closing-tie"
+          src="/brand/origami-tie.webp"
+          width="452"
+          height="1400"
+          alt=""
+          loading="lazy"
+        />
         <Register>View registration guide</Register>
       </div>
     </section>

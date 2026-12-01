@@ -5,7 +5,7 @@ import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 
 const base = process.env.BYES_URL || "http://127.0.0.1:5174";
-const output = "output/playwright/pass-2";
+const output = "output/playwright/pass-2.5/after";
 await mkdir(output, { recursive: true });
 const chrome = "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const browser = await chromium.launch({
@@ -63,7 +63,7 @@ try {
     await page.setViewportSize({ width, height });
     await page.goto(base, { waitUntil: "networkidle" });
     await inspect(page);
-    const tie = page.locator(".hero-tie");
+    const tie = page.locator(width > 820 ? ".travelling-tie" : ".hero-tie");
     assert(await tie.evaluate((i) => i.complete && i.naturalWidth > 0));
     const bounds = await tie.boundingBox();
     assert(
@@ -76,7 +76,17 @@ try {
       .first()
       .evaluate((e) => getComputedStyle(e).transform);
     const startY = bounds.y;
-    for (const y of [75, 180, 420, height + 180, 420, 75, 0]) {
+    let outward;
+    for (const y of [
+      75,
+      180,
+      420,
+      Math.round(height * 0.84),
+      height + 180,
+      420,
+      75,
+      0,
+    ]) {
       await page.evaluate((y) => window.scrollTo(0, y), y);
       await page.waitForTimeout(65);
       if (y === 75 && width > 820)
@@ -92,8 +102,31 @@ try {
             .evaluate((e) => getComputedStyle(e).transform),
           original,
         );
-      if (y === 180 && width === 1440)
-        await page.screenshot({ path: output + "/scroll-transition.png" });
+      if (y === 420 && width > 820) {
+        const current = await tie.boundingBox();
+        if (outward)
+          for (const key of ["x", "y", "width", "height"])
+            assert(
+              Math.abs(current[key] - outward[key]) < 1,
+              "Reversible tie path",
+            );
+        outward = current;
+      }
+      if (
+        [75, 180, 420, Math.round(height * 0.84)].includes(y) &&
+        width === 1440
+      )
+        await page.screenshot({ path: output + "/scroll-" + y + ".png" });
+      if (y === height + 180 && width > 820) {
+        const actual = await tie.boundingBox(),
+          dock = await page.locator(".about-dock").boundingBox();
+        assert(
+          Math.abs(actual.x - dock.x) < 2 &&
+            Math.abs(actual.y - dock.y) < 2 &&
+            Math.abs(actual.width - dock.width) < 2,
+          "Tie lands on the About anchor",
+        );
+      }
     }
     assert.equal(
       await page
@@ -103,10 +136,14 @@ try {
       original,
     );
     if (width === 390 || width === 1440) {
+      // Both static anchors are visible in an overview of the full page.
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.locator(".travelling-tie").waitFor({ state: "detached" });
       await page.screenshot({
         path: `${output}/homepage-${width}.png`,
         fullPage: true,
       });
+      await page.emulateMedia({ reducedMotion: "no-preference" });
       await audit(page);
     }
     if (width <= 820) {
@@ -132,7 +169,10 @@ try {
       .locator("summary")
       .filter({ hasText: "Which documents" })
       .click();
-    assert(await page.getByText("Accepted documents are").isVisible());
+    const answer = page.getByText("Accepted documents are");
+    await answer.waitFor({ state: "visible" });
+    await page.keyboard.press("Enter");
+    await answer.waitFor({ state: "hidden" });
     await page.locator(".nav-cta").click();
     await page.waitForURL("**/registration/");
     await inspect(page);
@@ -163,6 +203,31 @@ try {
         " passed homepage, motion, navigation and team fee checks.",
     );
   }
+  // Reflow the same document during the handoff, including a live preference change.
+  await page.goto(base, { waitUntil: "networkidle" });
+  await page.evaluate(() => scrollTo(0, 410));
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.locator(".travelling-tie").waitFor({ state: "detached" });
+  assert(await page.locator(".hero-tie").isVisible());
+  await page.setViewportSize({ width: 1440, height: 780 });
+  await page.locator(".travelling-tie").waitFor();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.locator(".travelling-tie").waitFor({ state: "detached" });
+  assert(await page.locator(".about-dock img").isVisible());
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.locator(".travelling-tie").waitFor();
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForTimeout(100);
+  const resizedTie = await page.locator(".travelling-tie").boundingBox();
+  const resizedOrigin = await page.locator(".hero-tie").evaluate((el) => {
+    const { x, y, width, height } = el.getBoundingClientRect();
+    return { x, y, width, height };
+  });
+  for (const key of ["x", "y", "width", "height"])
+    assert(
+      Math.abs(resizedTie[key] - resizedOrigin[key]) < 2,
+      "Resized origin alignment",
+    );
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(base, { waitUntil: "networkidle" });
   assert.equal(

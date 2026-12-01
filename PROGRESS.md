@@ -23,3 +23,29 @@ Monument Tie is the selected public direction. The Pass 1 source and browser scr
 ## Next handoff
 
 Pass 2 is complete for organizer review. Confirm the public hosting origin, precise cutoff times if they differ from inclusive Karachi calendar days, and approved programme, resources, sponsors and committee profiles when available. The next development pass requires approval of the public website. Backend and payment work remain deferred.
+
+## Pass 2.5 · Art direction and motion · December 2, 2026
+
+- Captured the existing site before editing. In the original sequence, the registration strip separated the opening tie from the navy About illustration. About now follows the hero directly. Registration remains accessible from the hero and the masthead, and the fee ledger follows About.
+- Refined the Monument poster and built a reversible desktop handoff using the supplied tie. The larger acronym opens around the tie, the copper trace draws, and the same tie comes to rest beside the About headline. The phone layout and reduced-motion composition use local artwork positions. Layout measurement runs on changes to geometry and preferences.
+- Restyled the fee ledger and countdown, paired the timetable with a branded study folio, refined keyboard-operated FAQ disclosures, compacted the sponsors and committee spread, and turned the final invitation into a red campaign poster. Confirmed event policies, calculator behavior and the Karachi deadline rules are preserved.
+- Browser review led to a two-line phone edition label, a quieter phone chart, smoother arrival in About and a cream diagonal behind the closing tie to separate the folds from the red poster.
+
+### Verification
+
+- Type checking, ESLint and the Vite production build passed. The build reported about 121 kB of gzipped JavaScript and 8 kB of gzipped CSS. The public site reuses the original tie image and the existing Motion dependency.
+- Chrome passed the review at widths of 360, 390, 768, 1024, 1440 and 1920 px. Verified forward and reverse scroll, alignment with the About position, return to the origin, viewport-height changes, resize across the mobile breakpoint during the transition and live reduced-motion changes.
+- Verified navigation, keyboard disclosure controls, calculator totals at all three team sizes and both Karachi deadlines. Automated accessibility checks passed on the homepage and registration guide at desktop and phone widths. The browser review reported no overflow, failing HTTP responses, console errors or runtime exceptions.
+- Mobile testing used Chrome viewport emulation. Physical Android performance and other browser engines remain unverified.
+
+### Visual evidence
+
+| Desktop comparison | Phone comparison | Normal-motion sequence |
+| --- | --- | --- |
+| [Before and after](output/playwright/pass-2.5/comparison-desktop.png) | [Before and after](output/playwright/pass-2.5/comparison-mobile.png) | [Four scroll positions](output/playwright/pass-2.5/scroll-sequence.png) |
+
+Full-page captures are available for [desktop before](output/playwright/pass-2.5/before/homepage-1440.png), [desktop after](output/playwright/pass-2.5/after/homepage-1440.png), [phone before](output/playwright/pass-2.5/before/homepage-390.png) and [phone after](output/playwright/pass-2.5/after/homepage-390.png). The full-page after screenshots use reduced motion to show both complete compositions. Hero and sequence frames use normal motion.
+
+### Current handoff
+
+Pass 2.5 is ready for organizer review. The public registration guide remains informational. The programme, downloads, sponsors and committee await approved material. The hosting origin and any changes to the end-of-day Karachi cutoffs remain open. Pass 3 awaits approval.

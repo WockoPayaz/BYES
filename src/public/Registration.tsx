@@ -52,7 +52,11 @@ function Countdown() {
           {parts.map(([label, n]) => (
             <div key={label}>
               <dt>{label}</dt>
-              <dd>{String(n).padStart(2, "0")}</dd>
+              <dd>
+                <span key={label === "Secs" ? label : n}>
+                  {String(n).padStart(2, "0")}
+                </span>
+              </dd>
             </div>
           ))}
         </dl>
@@ -62,6 +66,14 @@ function Countdown() {
         {e.timeZone}
       </small>
     </div>
+  );
+}
+function LedgerPrice({ amount }: { amount: number }) {
+  return (
+    <>
+      <span className="currency">{e.currency}</span>{" "}
+      {amount.toLocaleString("en-GB")}
+    </>
   );
 }
 export function RegistrationStrip() {
@@ -80,14 +92,14 @@ export function RegistrationStrip() {
           <div>
             <dt>Early bird / person</dt>
             <dd>
-              {price(e.fees.early)}
+              <LedgerPrice amount={e.fees.early} />
               <small>Through {dateLabel(e.deadlines.early)}</small>
             </dd>
           </div>
           <div>
             <dt>Regular / person</dt>
             <dd>
-              {price(e.fees.regular)}
+              <LedgerPrice amount={e.fees.regular} />
               <small>Closes {dateLabel(e.deadlines.close)}</small>
             </dd>
           </div>

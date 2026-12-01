@@ -4,7 +4,6 @@ import { MotionConfig } from "motion/react";
 import { Nav, Footer } from "./components/Summit";
 import Monument from "./concepts/A";
 import {
-  About,
   Programme,
   Resources,
   FAQs,
@@ -18,6 +17,7 @@ import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 import "./styles.css";
 import "./public/site.css";
+import "./public/campaign.css";
 
 function App() {
   const registration = /^\/registration(?:\/index\.html|\/)?$/.test(
@@ -41,9 +41,10 @@ function App() {
             <>
               <Monument />
               <RegistrationStrip />
-              <About />
-              <Programme />
-              <Resources />
+              <div className="wrap summit-index">
+                <Programme />
+                <Resources />
+              </div>
               <FAQs />
               <People />
               <Invitation />
