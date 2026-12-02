@@ -103,7 +103,7 @@ try {
     .getByText("Staff authorization verified.", { exact: false })
     .waitFor();
   await p.getByRole("button", { name: "Sign out" }).click();
-  await p.waitForURL(origin + "/login/");
+  await p.waitForURL(origin + "/login/?next=" + encodeURIComponent("/admin/"));
   await p.goto(origin + "/portal/");
   await p.waitForURL("**/login/?next=*");
   await p.getByRole("button", { name: "Continue with Google" }).click();

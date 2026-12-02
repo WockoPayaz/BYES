@@ -44,3 +44,7 @@ $env:Path = (Resolve-Path "node_modules/@embedded-postgres/windows-x64/native/bi
 $env:BYES_POSTGREST = "C:\path\to\verified\postgrest.exe"
 npm run test:db
 ```
+
+## Current development connection
+
+The hosted project byes-2026-dev (vtzhmwkhysgnrkhfbsug) is verified and migrated. The callback allowlist, public API schema and Git-ignored local client settings have been configured. Resume at **Google and application URLs**, step 3. The precise Google redirect URI is `https://vtzhmwkhysgnrkhfbsug.supabase.co/auth/v1/callback`. After saving the Google provider, open the local login page and complete a sign-in with a permitted development account.

@@ -7,6 +7,11 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
   public: {
     Tables: {
       applications: {
@@ -57,12 +62,14 @@ export type Database = {
           {
             foreignKeyName: "applications_event_id_fkey"
             columns: ["event_id"]
+            isOneToOne: false
             referencedRelation: "events"
             referencedColumns: ["id"]
           },
           {
             foreignKeyName: "applications_leader_id_fkey"
             columns: ["leader_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -153,6 +160,7 @@ export type Database = {
           {
             foreignKeyName: "notifications_recipient_fkey"
             columns: ["recipient"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -194,6 +202,7 @@ export type Database = {
           {
             foreignKeyName: "participants_application_id_fkey"
             columns: ["application_id"]
+            isOneToOne: false
             referencedRelation: "applications"
             referencedColumns: ["id"]
           },
@@ -242,6 +251,7 @@ export type Database = {
           {
             foreignKeyName: "status_history_application_id_fkey"
             columns: ["application_id"]
+            isOneToOne: false
             referencedRelation: "applications"
             referencedColumns: ["id"]
           },

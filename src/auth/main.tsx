@@ -148,7 +148,6 @@ function Account() {
     act(async () => {
       const { error } = await client!.auth.signOut({ scope: "local" });
       if (error) throw error;
-      location.replace("/login/");
     });
   async function startMfa() {
     const { data, error } = await client!.auth.mfa.listFactors();

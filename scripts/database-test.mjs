@@ -103,6 +103,8 @@ try {
       claims(id),
     ]);
     await query("set role authenticated");
+    assert.equal((await query("select public.has_staff_assignment() as staff")).rows[0].staff, i >= 2);
+    assert.equal((await query("select * from public.my_staff_roles()")).rowCount, i >= 2 ? 1 : 0);
     assert.equal(
       (await query("select * from public.applications")).rowCount,
       i < 2 ? 1 : i === 4 ? 2 : 0,
@@ -222,6 +224,7 @@ try {
     "update byes_private.event_settings set payment_instructions='Fixture instructions'",
   );
   await actor(ids[1 - win]);
+  await query("set role authenticated");
   assert.equal(
     (await query("select public.team_payment_instructions($1) as x", [team]))
       .rows[0].x,
@@ -233,6 +236,7 @@ try {
       .rows[0].x,
     "Fixture instructions",
   );
+  await query("reset role");
   const receipt = (
     await query(
       "insert into byes_private.payments(application_id,validated_at) values($1,now()) returning id",
