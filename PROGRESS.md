@@ -91,3 +91,7 @@ Configured the development Site URL and exact OAuth return path for 127.0.0.1:51
 Google OAuth provider credentials are still required from the organizer. SMTP and the first super-admin assignment are pending separate setup. Production hosting remains independent of this development project.
 
 A real hosted browser session also verified the participant portal after reload, denied the admin route to a non-staff identity, and redirected signed-out visitors. Testing exposed competing logout navigations. The Auth state listener now owns that redirect, and both the hosted browser check and isolated auth regression suite passed. The temporary browser account was deleted.
+
+### Initial administrator
+
+Organizer confirmed Google sign-in. Verified the requested Google identity had a confirmed email and a successful hosted sign-in, assigned the first development super administrator through the serialized bootstrap, and verified the assignment and audit event. Authenticator enrollment is pending. The requested second administrator uses a non-Google mailbox and has no hosted Auth identity yet. Enable and verify the custom SMTP sign-in flow before assigning that account. Keep administrator addresses and account IDs out of repository records.
