@@ -1,0 +1,33 @@
+{
+  "label": "before",
+  "artwork": {
+    "width": 452,
+    "left": 2,
+    "right": 448,
+    "alphaCentroid": 221.20027544044882
+  },
+  "frames": 674,
+  "p50": 6.099999999999454,
+  "p95": 6.100000000000364,
+  "p99": 6.200000000000273,
+  "over25ms": 4,
+  "longTasks": [],
+  "trace": {
+    "Paint": {
+      "count": 307,
+      "ms": 24
+    },
+    "Layout": {
+      "count": 119,
+      "ms": 5
+    },
+    "UpdateLayoutTree": {
+      "count": 115,
+      "ms": 11
+    },
+    "DroppedFrame": {
+      "count": 0,
+      "ms": 0
+    }
+  }
+}

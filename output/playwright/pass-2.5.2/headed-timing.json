@@ -1,0 +1,33 @@
+{
+  "label": "headed",
+  "artwork": {
+    "width": 452,
+    "left": 2,
+    "right": 448,
+    "alphaCentroid": 221.20027544044882
+  },
+  "frames": 661,
+  "p50": 6.099999999999909,
+  "p95": 6.100000000000364,
+  "p99": 6.200000000000273,
+  "over25ms": 1,
+  "longTasks": [],
+  "trace": {
+    "Paint": {
+      "count": 9,
+      "ms": 2
+    },
+    "Layout": {
+      "count": 4,
+      "ms": 1
+    },
+    "UpdateLayoutTree": {
+      "count": 113,
+      "ms": 10
+    },
+    "DroppedFrame": {
+      "count": 0,
+      "ms": 0
+    }
+  }
+}

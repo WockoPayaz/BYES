@@ -1,27 +1,25 @@
 import { Plus } from "lucide-react";
-import { motion, type MotionValue } from "motion/react";
+
 import { Register } from "../components/Summit";
 import { dateLabel, summit, teamSize } from "../event";
 import { faqs, publication, type CommitteeMember } from "./content";
 
-export function About({
-  headingY,
-  rule,
-}: {
-  headingY?: MotionValue<string>;
-  rule?: MotionValue<number>;
-}) {
+export function About({ staticArt }: { staticArt: boolean }) {
   return (
-    <section id="about" className="about-section">
+    <section
+      id={staticArt ? "about" : undefined}
+      aria-label="About BYES"
+      className="about-section"
+    >
       <div className="wrap about-spread">
         <div>
           <p className="section-label">About BYES</p>
           <h2>
             <span className="type-mask">
-              <motion.span style={{ y: headingY }}>Ideas</motion.span>
+              <span>Ideas</span>
             </span>
             <span className="type-mask">
-              <motion.em style={{ y: headingY }}>into action.</motion.em>
+              <em>into action.</em>
             </span>
           </h2>
         </div>
@@ -38,19 +36,17 @@ export function About({
           <a href="#itinerary">Explore the itinerary</a>
         </div>
         <div className="about-dock">
-          <img
-            src="/brand/origami-tie.webp"
-            alt=""
-            width="452"
-            height="1400"
-            loading="lazy"
-          />
+          {staticArt && (
+            <img
+              src="/brand/origami-tie.webp"
+              alt=""
+              width="452"
+              height="1400"
+              loading="lazy"
+            />
+          )}
         </div>
-        <motion.div
-          className="about-rule"
-          aria-hidden="true"
-          style={{ scaleX: rule }}
-        />
+        <div className="about-rule" aria-hidden="true" />
       </div>
     </section>
   );

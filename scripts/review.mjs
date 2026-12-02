@@ -5,7 +5,7 @@ import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 
 const base = process.env.BYES_URL || "http://127.0.0.1:5174";
-const output = "output/playwright/pass-2.5.1";
+const output = process.env.BYES_OUTPUT || "output/playwright/pass-2.5.2";
 await mkdir(output, { recursive: true });
 const chrome = "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const browser = await chromium.launch({
@@ -57,52 +57,84 @@ try {
     [390, 844],
     [768, 1024],
     [1024, 640],
+    [1280, 720],
+    [1366, 768],
     [1440, 900],
+    [1536, 864],
+    [2560, 1440],
     [1920, 1080],
   ]) {
     await page.setViewportSize({ width, height });
     await page.goto(base, { waitUntil: "networkidle" });
     await inspect(page);
-    const tie = page.locator(".travelling-tie");
-    const distance = () => page.evaluate(() => document.querySelector("#about").getBoundingClientRect().top - document.querySelector(".opening-sequence").getBoundingClientRect().top);
+    const tie = page.locator(".tie-origin img");
+    const distance = () =>
+      page.evaluate(
+        () =>
+          document.querySelector("#about").getBoundingClientRect().top -
+          document.querySelector(".opening-sequence").getBoundingClientRect()
+            .top,
+      );
     const go = async (fraction) => {
-      await page.evaluate(y => scrollTo(0,y), Math.round(await distance() * fraction));
+      await page.evaluate(
+        (y) => scrollTo(0, y),
+        Math.round((await distance()) * fraction),
+      );
       await page.waitForTimeout(100);
     };
-    for (const mode of ["reduce","no-preference"]) {
-      await page.emulateMedia({reducedMotion:mode});
+    for (const mode of ["reduce", "no-preference"]) {
+      await page.emulateMedia({ reducedMotion: mode });
       await go(0);
       const origin = await tie.boundingBox();
-      assert(origin && Math.abs(origin.x + origin.width/2 - width/2)<2);
+      assert(origin && Math.abs(origin.x + origin.width / 2 - width / 2) < 2);
       const frames = [];
-      for (const fraction of [0,.25,.5,.75,1]) {
+      for (const fraction of [0, 0.25, 0.5, 0.75, 1]) {
         await go(fraction);
         const box = await tie.boundingBox();
-        assert(box.y >= 0 && box.y + box.height <= height + 2, "tie stays on screen");
-        assert(await page.locator(".hero-tie").isHidden() && await page.locator(".about-dock img").isHidden());
-        if (fraction===.25) {
-          assert(Math.abs(box.y-origin.y)<2);
-          assert((await page.locator(".monogram span").first().boundingBox()).x < width*.15);
+        assert(
+          box.y >= 0 && box.y + box.height <= height + 2,
+          "tie stays on screen",
+        );
+        assert.equal(await page.locator(".opening-sequence img").count(), 1);
+        if (fraction === 0.25) {
+          assert(Math.abs(box.y - origin.y) < 2);
+          assert(
+            (await page.locator(".monogram span").first().boundingBox()).x <
+              width * 0.15,
+          );
         }
-        if (fraction===1) {
-          const dock=await page.locator(".about-dock").boundingBox();
-          for(const key of ["x","y","width"]) assert(Math.abs(box[key]-dock[key])<2);
+        if (fraction === 1) {
+          const dock = await page.locator(".about-dock").boundingBox();
+          for (const key of ["x", "y", "width"])
+            assert(Math.abs(box[key] - dock[key]) < 2);
         }
         frames.push(box);
-        if (mode==="no-preference") await page.screenshot({path:output+"/scene-"+width+"-"+fraction*100+".png"});
+        if (mode === "no-preference")
+          await page.screenshot({
+            path: output + "/scene-" + width + "-" + fraction * 100 + ".png",
+          });
       }
-      for(const i of [2,0,3,1,0]) {
-        await go(i/4);
-        const box=await tie.boundingBox();
-        for(const key of ["x","y","width"]) assert(Math.abs(box[key]-frames[i][key])<2,"reversible");
+      for (const i of [2, 0, 3, 1, 0]) {
+        await go(i / 4);
+        const box = await tie.boundingBox();
+        for (const key of ["x", "y", "width"])
+          assert(Math.abs(box[key] - frames[i][key]) < 2, "reversible");
       }
     }
-    await go(.5);
-    const beforeRefresh=await tie.boundingBox();
-    await page.reload({waitUntil:"networkidle"});
-    await page.waitForFunction(x => Math.abs(document.querySelector(".travelling-tie").getBoundingClientRect().x-x)<2,beforeRefresh.x,{timeout:3200});
+    await go(0.5);
+    const beforeRefresh = await tie.boundingBox();
+    await page.reload({ waitUntil: "networkidle" });
+    await page.waitForFunction(
+      (x) =>
+        Math.abs(
+          document.querySelector(".tie-origin img").getBoundingClientRect().x -
+            x,
+        ) < 2,
+      beforeRefresh.x,
+      { timeout: 3200 },
+    );
     await go(0);
-    if(width===390 || width===1440) await audit(page);
+    if (width === 390 || width === 1440) await audit(page);
     if (width <= 820) {
       await page.getByRole("button", { name: "Open menu" }).click();
       await page.keyboard.press("Escape");
@@ -161,30 +193,59 @@ try {
     );
   }
   await page.goto(base);
-  await page.evaluate(()=>scrollTo(0,380));
-  await page.setViewportSize({width:390,height:740});
-  await page.locator(".travelling-tie").waitFor();
-  await page.setViewportSize({width:1440,height:780});
-  const control=page.getByRole("button",{name:"Reduce motion",exact:true});
+  await page.evaluate(() => scrollTo(0, 380));
+  await page.setViewportSize({ width: 390, height: 740 });
+  await page.locator(".tie-origin img").waitFor();
+  await page.setViewportSize({ width: 1440, height: 780 });
+  const control = page.getByRole("button", {
+    name: "Reduce motion",
+    exact: true,
+  });
   await control.click();
-  assert.equal(await control.getAttribute("aria-pressed"),"true");
-  await page.reload({waitUntil:"networkidle"});
-  assert.equal(await page.locator(".travelling-tie").count(),0);
+  assert.equal(await control.getAttribute("aria-pressed"), "true");
+  await page.reload({ waitUntil: "networkidle" });
+  assert.equal(await page.locator(".tie-origin img").count(), 0);
   assert(await page.locator(".hero-tie").isVisible());
   await control.click();
-  await page.locator(".travelling-tie").waitFor();
-  const touch = await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
-  const phone=await touch.newPage();
-  await phone.goto(base,{waitUntil:"networkidle"});
-  const session=await touch.newCDPSession(phone);
-  await session.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:170,y:650}]});
-  for(let y=620;y>=350;y-=30){
-    await session.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:170,y}]});
+  await page.locator(".tie-origin img").waitFor();
+  const touch = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const phone = await touch.newPage();
+  await phone.goto(base, { waitUntil: "networkidle" });
+  const session = await touch.newCDPSession(phone);
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x: 170, y: 650 }],
+  });
+  for (let y = 620; y >= 350; y -= 30) {
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x: 170, y }],
+    });
     await phone.waitForTimeout(22);
   }
-  await session.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
-  assert(await phone.evaluate(()=>scrollY>100));
-  assert(await phone.locator(".travelling-tie").isVisible());
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  assert(await phone.evaluate(() => scrollY > 100));
+  assert(await phone.locator(".tie-origin img").isVisible());
+  for (const zoom of [1.25, 1.5]) {
+    await session.send("Emulation.setPageScaleFactor", {
+      pageScaleFactor: zoom,
+    });
+    assert(
+      Math.abs((await phone.evaluate(() => visualViewport.scale)) - zoom) <
+        0.02,
+    );
+    await phone.evaluate(() => scrollTo(0, 0));
+    await phone.waitForTimeout(80);
+    const tie = await phone.locator(".tie-origin img").boundingBox();
+    assert(Math.abs(tie.x + tie.width / 2 - 195) < 2);
+  }
   await touch.close();
   for (const [time, label] of [
     ["2026-12-15T18:59:59Z", "Early bird deadline in"],

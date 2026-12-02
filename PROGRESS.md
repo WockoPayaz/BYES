@@ -55,3 +55,13 @@ Pass 2.5 is ready for organizer review. The public registration guide remains in
 Reproduced the live failure on the previous deployment. At 390 px the moving tie was absent under both OS preferences. At 1440 px it appeared only with normal OS motion. Replaced the media gates with an explicit saved site preference and a short native sticky scene. The navy About panel rises beneath one continuous red tie. Reloading during the scene restores its scroll position. Registration content and policies retain their previous implementation.
 
 The compiled site passed the six-width Chrome matrix under both OS preferences, including reverse travel, rapid scroll jumps, midpoint reload, resize, navigation, accessibility and fee checks. Five real browser frames per width are in output/playwright/pass-2.5.1. Physical phones and Instagram's embedded browsers require device verification.
+
+## Pass 2.5.2 · Unified poster stage
+
+Checkpoint branch checkpoint/pass-2.5.1 preserves a7e3a5c. Headed Chrome at 1280 px reproduced a −7.52 px tie offset with a 15 px classic scrollbar. The same viewport with overlay scrollbars reproduced no offset. The image has visible alpha bounds x=2–448 of 452 and an alpha-weighted centroid at 221.2. Corrected the layout axis, retained the original image and verified zero headed offset. Explicit shrinkable grid tracks guard the lettering against intrinsic overflow.
+
+Removed the duplicate travelling image, scroll compensation curve, measurements of transformed boxes, negative margin overlap, animated SVG stroke, moving shadow and MotionValue graph. The CSS view timeline and one sticky stage now share a coordinate system. The native-scroll fallback seeks the same keyframes. The site's explicit static option remains available.
+
+On this Chrome host the baseline continuous-wheel trace recorded 307 paints and 119 layouts. The replacement recorded 8 paints and 4 layouts. Median and p99 RAF intervals were about 6.1 and 6.2 ms in both runs. There were four intervals over 25 ms before and one after, zero reported long tasks and zero DevTools DroppedFrame events. The headed local run also reported one interval over 25 ms. These observations describe this machine and workload. Physical Android, Safari and Instagram WebViews require device testing.
+
+Use scripts/review.mjs for geometry, zoom, touch, navigation, static-mode and registration regressions. Use scripts/profile-scroll.mjs for continuous wheel, reversal, pause and frame timing, optionally with BYES_HEADED=1. Use scripts/record-scroll.mjs for the Chrome screencast. Each accepts BYES_URL. Captures and timing distributions are under output/playwright/pass-2.5.2.

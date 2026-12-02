@@ -20,9 +20,9 @@ The 1200 × 630 sharing image uses the original BYES logo artwork. Reuse the cro
 
 ## Hero to About
 
-`src/concepts/A.tsx` owns one native-scroll sequence across the two sections. At every viewport width, the cream poster sticks beneath the masthead while the two letter groups separate and the graph draws. The navy About panel rises over the lower edge. One visible tie holds its initial position for the first 28% of the scene and travels into the measured About dock as the headline and divider reveal. The same scroll position produces the same composition in either direction.
+A single sticky stage contains the cream poster, the navy About panel and one red tie. The wrapper centres the tie in CSS. Its image owns the animated transform. Shrinkable letter tracks share the centre axis, and symmetric scrollbar gutters preserve the window centre with classic desktop scrollbars.
 
-The track adds 32 small-viewport height units of hold on desktop and 20 on phones and tablets. ResizeObserver updates the endpoints independently of scrolling. Native scroll drives Motion values without per-frame React renders. The site's **Reduce motion** toggle is in the desktop navigation and mobile menu. It persists locally, removes the sticky interval and restores the two static poster compositions. Full motion is the default under either OS preference.
+A native CSS view timeline drives the word split, rising panel, tie and masked heading. Its containment range starts under the masthead and ends at the stage release. The copper graph and diagonals stay printed on the paper. A ResizeObserver reads untransformed layout anchors only when their sizes change and caches the final tie translation and scale. Browsers without view timelines seek the same paused keyframes from native scroll progress. Selecting Reduce motion presents ordinary stacked sections and persists across visits.
 
 ## Section conventions
 
