@@ -65,3 +65,7 @@ Removed the duplicate travelling image, scroll compensation curve, measurements 
 On this Chrome host the baseline continuous-wheel trace recorded 307 paints and 119 layouts. The replacement recorded 8 paints and 4 layouts. Median and p99 RAF intervals were about 6.1 and 6.2 ms in both runs. There were four intervals over 25 ms before and one after, zero reported long tasks and zero DevTools DroppedFrame events. The headed local run also reported one interval over 25 ms. These observations describe this machine and workload. Physical Android, Safari and Instagram WebViews require device testing.
 
 Use scripts/review.mjs for geometry, zoom, touch, navigation, static-mode and registration regressions. Use scripts/profile-scroll.mjs for continuous wheel, reversal, pause and frame timing, optionally with BYES_HEADED=1. Use scripts/record-scroll.mjs for the Chrome screencast. Each accepts BYES_URL. Captures and timing distributions are under output/playwright/pass-2.5.2.
+
+## Pass 3 · Database checkpoint
+
+Created the local development branch and versioned schema, sealed storage buckets, MFA-aware role policies and internal lifecycle operations. Ran migrations, generated public database types and passed synthetic PostgreSQL authorization and simultaneous reservation tests. The local test cluster supplies small Auth/Storage contract fixtures. Hosted authorization, real OAuth and Storage API verification remain pending.
