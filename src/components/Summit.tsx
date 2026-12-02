@@ -27,7 +27,7 @@ export function InstagramLink({ handle = false }: { handle?: boolean }) {
     </a>
   );
 }
-export function Nav() {
+export function Nav({ reduced, changeMotion }: { reduced: boolean; changeMotion: () => void }) {
   const [expanded, setExpanded] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -46,6 +46,11 @@ export function Nav() {
       {name}
     </a>
   ));
+  const motionControl = (
+    <button className="motion-control" type="button" aria-pressed={reduced} onClick={changeMotion}>
+      <span aria-hidden="true" className="motion-indicator" /> Reduce motion
+    </button>
+  );
   return (
     <header className="nav masthead">
       <div className="wrap nav-inner">
@@ -54,6 +59,7 @@ export function Nav() {
         <nav className="desktop-links" aria-label="Main navigation">
           {links}
           <InstagramLink />
+          {motionControl}
         </nav>
         <a href="/registration/" className="nav-cta">
           Register <ArrowUpRight size={16} />
@@ -77,6 +83,7 @@ export function Nav() {
       >
         {links}
         <InstagramLink handle />
+        {motionControl}
       </nav>
     </header>
   );

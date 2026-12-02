@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useLayoutEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { MotionConfig } from "motion/react";
 import { Nav, Footer } from "./components/Summit";
@@ -20,26 +20,58 @@ import "./public/site.css";
 import "./public/campaign.css";
 
 function App() {
+  const [reduced, setReduced] = useState(() => {
+    try {
+      return localStorage.getItem("byes-reduce-motion") === "true";
+    } catch {
+      return false;
+    }
+  });
+  function changeMotion() {
+    setReduced(!reduced);
+    try {
+      localStorage.setItem("byes-reduce-motion", String(!reduced));
+    } catch {
+      // The control still works for this page when storage is unavailable.
+    }
+  }
   const registration = /^\/registration(?:\/index\.html|\/)?$/.test(
     location.pathname,
   );
-  useEffect(() => {
+  useLayoutEffect(() => {
     const target = document.getElementById(location.hash.slice(1));
     if (target) target.scrollIntoView();
-  }, []);
+    if (registration) return;
+    const key = "byes-opening-position";
+    const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    try {
+      const saved = sessionStorage.getItem(key);
+      if (!target && navigation?.type === "reload" && saved) scrollTo(0, Number(saved));
+      sessionStorage.removeItem(key);
+    } catch { /* Storage can be unavailable in embedded browsers. */ }
+    function remember() {
+      const end = document.querySelector("#about")?.getBoundingClientRect().bottom ?? 0;
+      try {
+        if (end > 0) sessionStorage.setItem(key, String(scrollY));
+        else sessionStorage.removeItem(key);
+      } catch { /* Native browser restoration remains available. */ }
+    }
+    window.addEventListener("pagehide", remember);
+    return () => window.removeEventListener("pagehide", remember);
+  }, [registration]);
   return (
-    <MotionConfig reducedMotion="user">
-      <div id="top" className="site">
+    <MotionConfig reducedMotion={reduced ? "always" : "never"}>
+      <div id="top" className="site" data-reduce-motion={reduced || undefined}>
         <a className="skip" href="#main">
           Skip to content
         </a>
-        <Nav />
+        <Nav reduced={reduced} changeMotion={changeMotion} />
         <main id="main">
           {registration ? (
             <RegistrationPage />
           ) : (
             <>
-              <Monument />
+              <Monument key={String(reduced)} reduced={reduced} />
               <RegistrationStrip />
               <div className="wrap summit-index">
                 <Programme />

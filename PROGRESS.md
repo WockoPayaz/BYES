@@ -49,3 +49,9 @@ Full-page captures are available for [desktop before](output/playwright/pass-2.5
 ### Current handoff
 
 Pass 2.5 is ready for organizer review. The public registration guide remains informational. The programme, downloads, sponsors and committee await approved material. The hosting origin and any changes to the end-of-day Karachi cutoffs remain open. Pass 3 awaits approval.
+
+## Pass 2.5.1 · Signature scroll repair
+
+Reproduced the live failure on the previous deployment. At 390 px the moving tie was absent under both OS preferences. At 1440 px it appeared only with normal OS motion. Replaced the media gates with an explicit saved site preference and a short native sticky scene. The navy About panel rises beneath one continuous red tie. Reloading during the scene restores its scroll position. Registration content and policies retain their previous implementation.
+
+The compiled site passed the six-width Chrome matrix under both OS preferences, including reverse travel, rapid scroll jumps, midpoint reload, resize, navigation, accessibility and fee checks. Five real browser frames per width are in output/playwright/pass-2.5.1. Physical phones and Instagram's embedded browsers require device verification.

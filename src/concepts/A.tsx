@@ -19,7 +19,7 @@ const initial = {
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
-export default function Monument() {
+export default function Monument({ reduced }: { reduced: boolean }) {
   const sequence = useRef<HTMLDivElement>(null);
   const [flying, setFlying] = useState(false);
   const geometry = useMotionValue(initial);
@@ -28,56 +28,50 @@ export default function Monument() {
     clamp((scrollY.get() - geometry.get().start) / geometry.get().distance),
   );
   const travel = useTransform(() =>
-    smooth(clamp((progress.get() - 0.14) / 0.86)),
+    smooth(clamp((progress.get() - 0.28) / 0.72)),
   );
   const x = useTransform(
     () => geometry.get().x + travel.get() * geometry.get().dx,
   );
   const y = useTransform(() => {
     const { y, dy, distance } = geometry.get();
-    const hold = distance * 0.14;
-    const elapsed = progress.get() * distance;
-    // Match scroll speed during the hold, then finish on the measured About anchor.
-    if (elapsed <= hold) return y + elapsed;
-    const t = clamp((elapsed - hold) / (distance - hold));
-    return (
-      y + hold + (dy - hold) * smooth(t) + (distance - hold) * t * (1 - t) ** 2
-    );
+    const p = progress.get();
+    // Follow the viewport during the hold, then match the moving paper at landing.
+    const t = clamp((p - 0.28) / 0.72);
+    return y + distance * p + (dy - distance) * travel.get()
+      + distance * 0.72 * t * t * (1 - t);
   });
   const scale = useTransform(
     () => 1 + travel.get() * (geometry.get().scale - 1),
   );
   const width = useTransform(() => geometry.get().width);
-  const left = useTransform(progress, [0, 0.62], ["0%", "-58%"]);
-  const right = useTransform(progress, [0, 0.62], ["0%", "58%"]);
-  const opacity = useTransform(progress, [0, 0.72], [1, 0.25]);
-  const draw = useTransform(progress, [0, 0.65], [0.59, 1]);
+  const left = useTransform(progress, [0, 0.53], ["0%", "-56%"]);
+  const right = useTransform(progress, [0, 0.53], ["0%", "56%"]);
+  const letterScale = useTransform(progress, [0, 0.53], [1, 1.075]);
+  const opacity = useTransform(progress, [0.26, 0.68], [1, 0.38]);
+  const draw = useTransform(progress, [0, 0.50], [0.24, 1]);
   const drift = useTransform(progress, [0, 0.8], [0, 42]);
-  const headlineY = useTransform(progress, [0.26, 0.79], ["90%", "0%"]);
-  const rule = useTransform(progress, [0.22, 0.83], [0.12, 1]);
+  const headlineY = useTransform(progress, [0.35, 0.75], ["98%", "0%"]);
+  const rule = useTransform(progress, [0.45, 0.90], [0.12, 1]);
 
   useLayoutEffect(() => {
+    if (reduced) return;
     const root = sequence.current!;
     const origin = root.querySelector<HTMLElement>(".monument .hero-tie")!;
     const dock = root.querySelector<HTMLElement>(".about-dock")!;
-    const media = window.matchMedia(
-      "(min-width: 821px) and (prefers-reduced-motion: no-preference)",
-    );
+    const poster = root.querySelector<HTMLElement>(".monument")!;
+    const about = root.querySelector<HTMLElement>("#about")!;
     function measure() {
-      if (!media.matches) {
-        setFlying(false);
-        return;
-      }
       const base = root.getBoundingClientRect();
       const a = origin.getBoundingClientRect(),
         b = dock.getBoundingClientRect();
       if (!a.width || !b.width) return;
       geometry.set({
         x: a.left - base.left,
-        y: a.top - base.top,
+        y: a.top - poster.getBoundingClientRect().top,
         width: a.width,
         dx: b.left - a.left,
-        dy: b.top - a.top,
+        dy: b.top - base.top - (a.top - poster.getBoundingClientRect().top),
         scale: b.width / a.width,
         start: Math.max(
           0,
@@ -86,29 +80,25 @@ export default function Monument() {
             document.querySelector("header.masthead")!.getBoundingClientRect()
               .height,
         ),
-        distance: Math.max(
-          260,
-          b.top - base.top + b.height / 2 - window.innerHeight * 0.45,
-        ),
+        distance: Math.max(1, about.getBoundingClientRect().top - base.top),
       });
       setFlying(true);
     }
     measure();
     const observer = new ResizeObserver(measure);
-    for (const item of [root, origin, dock]) observer.observe(item);
+    for (const item of [root, origin, dock, poster, about]) observer.observe(item);
     window.addEventListener("resize", measure);
-    media.addEventListener("change", measure);
     return () => {
       observer.disconnect();
       window.removeEventListener("resize", measure);
-      media.removeEventListener("change", measure);
     };
-  }, [geometry]);
+  }, [geometry, reduced]);
 
   return (
     <div
       className="opening-sequence"
       ref={sequence}
+      data-scene={!reduced || undefined}
       data-flight={flying || undefined}
     >
       <section className="hero-track" aria-labelledby="monument-title">
@@ -181,7 +171,7 @@ export default function Monument() {
               <motion.div
                 className="monogram"
                 aria-hidden="true"
-                style={flying ? { opacity } : undefined}
+                style={flying ? { opacity, scale: letterScale } : undefined}
               >
                 <motion.span style={flying ? { x: left } : undefined}>
                   BY

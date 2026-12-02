@@ -20,11 +20,9 @@ The 1200 × 630 sharing image uses the original BYES logo artwork. Reuse the cro
 
 ## Hero to About
 
-`src/concepts/A.tsx` owns one native-scroll sequence across the two sections. Above 820 px with normal motion, a single visible image travels between two reserved positions. For the first 14% of the journey the tie holds its viewport position as the page moves. The letters separate, the copper path draws, and the tie then moves and scales to the About illustration. A masked two-line heading and an extending copper rule mark its arrival. Scrolling back plays the same path in reverse.
+`src/concepts/A.tsx` owns one native-scroll sequence across the two sections. At every viewport width, the cream poster sticks beneath the masthead while the two letter groups separate and the graph draws. The navy About panel rises over the lower edge. One visible tie holds its initial position for the first 28% of the scene and travels into the measured About dock as the headline and divider reveal. The same scroll position produces the same composition in either direction.
 
-Motion values drive transforms and graphic attributes. The component measures the two positions when layout, viewport or motion preference changes. It does no geometry reads or React state updates per scroll frame. The transition adds no scroll spacer. The registration link stays available in the masthead.
-
-At widths up to 820 px, or with reduced motion, each section displays the tie in its own layout. The heading, rules and graph are complete at rest. This also allows the heading and tie to keep their reading order on phones.
+The track adds 32 small-viewport height units of hold on desktop and 20 on phones and tablets. ResizeObserver updates the endpoints independently of scrolling. Native scroll drives Motion values without per-frame React renders. The site's **Reduce motion** toggle is in the desktop navigation and mobile menu. It persists locally, removes the sticky interval and restores the two static poster compositions. Full motion is the default under either OS preference.
 
 ## Section conventions
 
