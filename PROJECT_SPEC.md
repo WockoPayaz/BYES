@@ -50,6 +50,6 @@ The intended product includes team applications, eligibility and payment verific
 
 ## Pass 3 · Development backend
 
-The development edition uses database-owned prices, age and capacity rules, a closed registration switch, an optional waitlist and inclusive Karachi deadlines. Only leaders need accounts. Confirmed team membership is locked. The public registration guide stays informational. Locally configured account pages use Google PKCE and a separately enabled custom-SMTP alternative. Staff access uses server-side role assignments and MFA. Document collection, payments and the registration interface await later review.
+The development edition uses database-owned prices, age and capacity rules, a closed registration switch, an optional waitlist and inclusive Karachi deadlines. Only leaders need accounts. Confirmed team membership is locked. The public registration guide stays informational. Locally configured account pages use Google OAuth with PKCE as the sole sign-in method. Staff access uses server-side role assignments and MFA. Document collection, payments and the registration interface await later review.
 
 See [backend architecture](BACKEND_ARCHITECTURE.md), [security and draft retention policy](SECURITY_MODEL.md) and [development setup](SUPABASE_SETUP.md).

@@ -95,3 +95,7 @@ A real hosted browser session also verified the participant portal after reload,
 ### Initial administrator
 
 Organizer confirmed Google sign-in. Verified the requested Google identity had a confirmed email and a successful hosted sign-in, assigned the first development super administrator through the serialized bootstrap, and verified the assignment and audit event. Authenticator enrollment is pending. The requested second administrator uses a non-Google mailbox and has no hosted Auth identity yet. Enable and verify the custom SMTP sign-in flow before assigning that account. Keep administrator addresses and account IDs out of repository records.
+
+### Google-only access
+
+The organizer withdrew the second administrator request. Removed the local email sign-in form and disabled the hosted Email provider. Verified that Google is the sole enabled provider and that the existing Google administrator retains the role. The Google auth browser regression, lint and production build passed.

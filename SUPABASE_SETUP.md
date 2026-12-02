@@ -19,13 +19,9 @@ The tests in this checkout use an isolated temporary database and generated synt
 
 ## Local app configuration
 
-Copy `.env.example` to the ignored `.env.local`. In the development project's **Connect** dialog copy its Project URL, then under **Settings → API Keys** copy its **publishable** key. Enter them as `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Set `VITE_DEV_AUTH=true`, leave `VITE_EMAIL_LOGIN=false`, restart `npm run dev` and open `http://127.0.0.1:5174/login/`. A development key starts with `sb_publishable_`. Keep management tokens, database passwords, service-role keys and provider secrets out of frontend environment variables.
+Copy `.env.example` to the ignored `.env.local`. In the development project's **Connect** dialog copy its Project URL, then under **Settings → API Keys** copy its **publishable** key. Enter them as `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Set `VITE_DEV_AUTH=true`, restart `npm run dev` and open `http://127.0.0.1:5174/login/`. A development key starts with `sb_publishable_`. Keep management tokens, database passwords, service-role keys and provider secrets out of frontend environment variables.
 
 The account entry points are static HTML directories. They remain disabled on all non-loopback hosts, including Vercel and Cloudflare. The public homepage loads independently of the client and requires no database connection.
-
-## Optional email sign-in
-
-In **Authentication → Email → SMTP Settings** (or **Project Settings → Authentication → SMTP**), enable **Custom SMTP**. Enter the verified sender address and sender name, then the SMTP host, port, username and password supplied by your chosen provider. Save. Enable the **Email** provider, test delivery to a development inbox and configure suitable rate limits. Use the standard confirmation link template for PKCE. Open the link in the browser that requested it. Only then set `VITE_EMAIL_LOGIN=true` locally. Keep this option disabled until a sender and provider are approved. [Supabase SMTP guide](https://supabase.com/docs/guides/auth/auth-smtp)
 
 ## First administrator and hosted verification
 

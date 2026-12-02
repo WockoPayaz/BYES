@@ -16,7 +16,6 @@ function Account() {
   const [state, setState] = useState("loading");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
-  const [email, setEmail] = useState("");
   const [factor, setFactor] = useState("");
   const [qr, setQr] = useState("");
   const [otp, setOtp] = useState("");
@@ -123,25 +122,14 @@ function Account() {
       setBusy(false);
     }
   }
-  function signIn(method: "email" | "google") {
+  function signIn() {
     void act(async () => {
       sessionStorage.setItem("byes-return", destination(params.get("next")));
-      if (method === "email") {
-        const { error } = await client!.auth.signInWithOtp({
-          email,
-          options: { emailRedirectTo: callbackUrl },
-        });
-        if (error) throw error;
-        setNotice(
-          "Check your email and open the sign-in link in this browser.",
-        );
-      } else {
-        const { error } = await client!.auth.signInWithOAuth({
-          provider: "google",
-          options: { redirectTo: callbackUrl },
-        });
-        if (error) throw error;
-      }
+      const { error } = await client!.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: callbackUrl },
+      });
+      if (error) throw error;
     });
   }
   const logout = () =>
@@ -196,29 +184,9 @@ function Account() {
               then sign in here.
             </p>
           ) : (
-            <button disabled={busy} onClick={() => signIn("google")}>
+            <button disabled={busy} onClick={signIn}>
               Continue with Google
             </button>
-          )}
-          {import.meta.env.VITE_EMAIL_LOGIN === "true" && (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                signIn("email");
-              }}
-            >
-              <label>
-                Email address
-                <input
-                  required
-                  type="email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </label>
-              <button disabled={busy}>Email a sign-in link</button>
-            </form>
           )}
         </>
       ) : state === "failed" ? (
