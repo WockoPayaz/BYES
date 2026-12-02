@@ -99,3 +99,7 @@ Organizer confirmed Google sign-in. Verified the requested Google identity had a
 ### Google-only access
 
 The organizer withdrew the second administrator request. Removed the local email sign-in form and disabled the hosted Email provider. Verified that Google is the sole enabled provider and that the existing Google administrator retains the role. The Google auth browser regression, lint and production build passed.
+
+## Pass 4 · Registration backend
+
+Added owner-scoped, revision-checked draft and submit operations around the existing admission transaction. Document operations keep both private buckets sealed and require a verified worker call. Added a rollback-only synthetic integration fixture. Local PostgreSQL 17 passed the new draft, evidence, closure and duplicate-submit checks and the existing role, lifecycle and concurrent reservation checks. Hosted application and browser checks are pending.

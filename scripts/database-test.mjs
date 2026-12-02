@@ -43,8 +43,8 @@ try {
   const c = await client();
   const query = (sql, args) => c.query(sql, args);
   // Disposable Supabase platform contracts; no remote URLs or account credentials are accepted.
-  await query(`create role anon; create role authenticated; create schema auth; create schema storage;
- create table auth.users(id uuid primary key);
+  await query(`create role anon; create role authenticated; create role service_role; create schema auth; create schema storage;
+ create table auth.users(id uuid primary key, email text default 'leader@example.invalid', email_confirmed_at timestamptz default now());
  create function auth.jwt() returns jsonb language sql stable as $$select nullif(current_setting('request.jwt.claims',true),'')::jsonb$$;
  create function auth.uid() returns uuid language sql stable as $$select (auth.jwt()->>'sub')::uuid$$;
  grant usage on schema auth,storage to anon,authenticated;
@@ -56,6 +56,8 @@ try {
   for (const f of (await readdir("supabase/migrations")).sort())
     await query(await readFile("supabase/migrations/" + f, "utf8"));
   await query(await readFile("supabase/seed.sql", "utf8"));
+  await query(await readFile("scripts/registration-transaction.sql", "utf8"));
+  console.log("Registration RPC, persistent drafts, evidence association, optimistic revisions and idempotent submission passed.");
   for (const id of ids) await query("insert into auth.users values($1)", [id]);
   await query("select byes_private.bootstrap_super_admin($1)", [superAdmin]);
   await assert.rejects(

@@ -1,0 +1,86 @@
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { limit, normalize } from "./image.ts";
+
+const url = Deno.env.get("SUPABASE_URL")!;
+const secret = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const service = createClient(url, secret, {auth:{persistSession:false,autoRefreshToken:false}});
+const bucket = service.storage.from("byes-age-proofs");
+const allowedOrigins = ["http://127.0.0.1:5174","http://localhost:5174"];
+const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+
+async function collect() {
+  const {data, error} = await service.rpc("proof_operation", {operation:"garbage"});
+  if (error || !data?.length) return;
+  const removed = await bucket.remove(data);
+  if (!removed.error) for (const key of data)
+    await service.rpc("proof_operation", {operation:"collected",object_key:key});
+}
+
+async function readImage(req: Request) {
+  if (Number(req.headers.get("content-length")) > limit || !req.body) throw new Error("Size");
+  const reader = req.body.getReader();
+  const bytes = new Uint8Array(limit);
+  let length = 0;
+  for (;;) {
+    const {value,done} = await reader.read();
+    if (done) break;
+    if (length + value.length > limit) { await reader.cancel(); throw new Error("Size"); }
+    bytes.set(value,length);
+    length += value.length;
+  }
+  return normalize(bytes.subarray(0,length));
+}
+
+Deno.serve(async req => {
+  const origin = req.headers.get("origin");
+  const headers = new Headers({"Cache-Control":"no-store","Vary":"Origin","X-Content-Type-Options":"nosniff"});
+  const reply = (status: number, message: string) => new Response(message,{status,headers});
+  if (origin && !allowedOrigins.includes(origin)) return reply(403,"Unavailable");
+  if (origin) headers.set("Access-Control-Allow-Origin", origin);
+  headers.set("Access-Control-Allow-Headers","authorization,apikey,content-type,x-operation,x-member,x-revision,x-document-type");
+  headers.set("Access-Control-Allow-Methods","POST, OPTIONS");
+  if (req.method === "OPTIONS") return reply(200,"");
+  if (req.method !== "POST") return reply(405,"Unavailable");
+  try {
+    const bearer = /^Bearer (.+)$/i.exec(req.headers.get("Authorization") || "")?.[1];
+    if (!bearer) return reply(401,"Sign in again");
+    const {data:{user},error} = await service.auth.getUser(bearer);
+    if (error || !user?.email_confirmed_at) return reply(401,"Sign in again");
+    const person = req.headers.get("x-member") || "";
+    const op = req.headers.get("x-operation");
+    const expected = Number(req.headers.get("x-revision"));
+    const kind = req.headers.get("x-document-type");
+    if (!uuid.test(person) || !Number.isSafeInteger(expected) || !["upload","preview","remove"].includes(op || ""))
+      return reply(400,"Invalid document request");
+    const call = (operation: string, extra: Record<string,unknown> = {}) => service.rpc("proof_operation",
+      {operation,person,owner_id:user.id,expected,...extra});
+    if (op === "preview") {
+      const {data:key,error} = await call("preview");
+      if (error) return reply(403,"Document unavailable");
+      const file = await bucket.download(key);
+      if (file.error || !file.data) return reply(404,"Document unavailable");
+      headers.set("Content-Type",file.data.type === "image/png" ? "image/png" : "image/jpeg");
+      return new Response(file.data,{headers});
+    }
+    if (op === "remove") {
+      const result = await call("remove");
+      if (result.error) return reply(409,"Reload your application");
+      await collect();
+      return reply(200,JSON.stringify(result.data));
+    }
+    if (!["CNIC","B-form","passport"].includes(kind || "")) return reply(400,"Choose a document type");
+    if ((await call("check")).error) return reply(409,"Reload your application");
+    let image;
+    try { image = await readImage(req); } catch { return reply(422,"Choose a readable JPEG or PNG within the size limit"); }
+    const prepared = await call("prepare");
+    if (prepared.error) return reply(409,"Reload your application");
+    const key = prepared.data;
+    const written = await bucket.upload(key,image,{contentType:"image/jpeg",upsert:false,cacheControl:"0"});
+    if (written.error) return reply(503,"Upload interrupted");
+    const result = await call("finish",{object_key:key,doc_kind:kind});
+    // A lost RPC response might follow a successful commit. Only the database
+    // queue may decide which objects can be deleted.
+    await collect();
+    return result.error ? reply(409,"Reload your application") : reply(200,JSON.stringify(result.data));
+  } catch { return reply(503,"Document service unavailable"); }
+});
