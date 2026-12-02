@@ -1,0 +1,47 @@
+html {
+  color-scheme: light;
+  background: #f6f1e7;
+  color: #172733;
+  font:
+    1rem/1.5 system-ui,
+    sans-serif;
+}
+main {
+  max-width: 36rem;
+  margin: 10vh auto;
+  padding: 2rem;
+  border-top: 2px solid #172733;
+}
+h1 {
+  font:
+    normal clamp(2rem, 7vw, 4rem)/1.05 Georgia,
+    serif;
+}
+a {
+  color: inherit;
+}
+button,
+input {
+  font: inherit;
+  min-height: 44px;
+  padding: 0.4rem 0.8rem;
+}
+button {
+  background: #172733;
+  color: #fff;
+  border: 0;
+  cursor: pointer;
+  margin: 0.5rem 0;
+}
+label,
+input,
+img {
+  display: block;
+}
+form {
+  margin: 1rem 0;
+}
+:focus-visible {
+  outline: 3px solid #a62f25;
+  outline-offset: 3px;
+}

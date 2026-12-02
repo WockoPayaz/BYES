@@ -69,3 +69,15 @@ Use scripts/review.mjs for geometry, zoom, touch, navigation, static-mode and re
 ## Pass 3 · Database checkpoint
 
 Created the local development branch and versioned schema, sealed storage buckets, MFA-aware role policies and internal lifecycle operations. Ran migrations, generated public database types and passed synthetic PostgreSQL authorization and simultaneous reservation tests. The local test cluster supplies small Auth/Storage contract fixtures. Hosted authorization, real OAuth and Storage API verification remain pending.
+
+### Account and operations checkpoint
+
+Added isolated static account entries, Google PKCE, email opt-in, callback scrubbing, fixed return destinations, verified sessions, local logout, protected shells and TOTP verification. Browser tests passed with synthetic Auth responses. Added the identity-checked CLI operator workflow, optional waitlist promotion, privacy draft and retention procedure. The public frontend can run without credentials; account access is gated to loopback.
+
+### Verification and remaining hosted actions
+
+Replayed six migrations on ephemeral PostgreSQL 17. Direct PostgREST 16.6 HTTP tests ran with separate anonymous, leader A, leader B, registration, finance and super-admin identities. Tested real row filtering and denied writes, concurrent reservations, price and age boundaries, stage-specific staff visibility, waitlist promotion and release, receipt versus identity authorization, MFA assurance and two-phase evidence purge. Storage tests used real PostgreSQL policies on synthetic Storage contract tables. Generated types cover the public schema.
+
+The real JS client passed Playwright PKCE, redirect allowlist, session persistence, expiry, staff gate and sign-out tests against synthetic Auth responses. Public regression tests passed at all ten widths. Type checking, linting and the production build passed. Temporary generator dependencies were removed after generation. npm reported zero known vulnerabilities in the final dependency audit.
+
+Hosted verification is outstanding. This chat exposes no Supabase project MCP tools and the CLI reports no access token. No hosted migration, Storage service test, actual Google sign-in, SMTP delivery or first administrator grant has been performed. The public deployment has no development database connection. Start from SUPABASE_SETUP.md after account authorization. The next registration pass awaits organizer review.

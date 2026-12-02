@@ -1,0 +1,8 @@
+{
+  "headers": [
+    { "source": "/(auth|admin|portal|login)/:path*", "headers": [
+      { "key": "Cache-Control", "value": "no-store" },
+      { "key": "Referrer-Policy", "value": "no-referrer" }
+    ] }
+  ]
+}

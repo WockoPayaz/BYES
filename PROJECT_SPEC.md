@@ -47,3 +47,9 @@ Venue, event dates, programme, academic materials, sponsors and committee identi
 ## Later development
 
 The intended product includes team applications, eligibility and payment verification, participant accounts, study material management and an administrative dashboard. The public site collects no application, document or payment data. The next step is organizer review of Pass 2 before backend work.
+
+## Pass 3 · Development backend
+
+The development edition uses database-owned prices, age and capacity rules, a closed registration switch, an optional waitlist and inclusive Karachi deadlines. Only leaders need accounts. Confirmed team membership is locked. The public registration guide stays informational. Locally configured account pages use Google PKCE and a separately enabled custom-SMTP alternative. Staff access uses server-side role assignments and MFA. Document collection, payments and the registration interface await later review.
+
+See [backend architecture](BACKEND_ARCHITECTURE.md), [security and draft retention policy](SECURITY_MODEL.md) and [development setup](SUPABASE_SETUP.md).

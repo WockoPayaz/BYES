@@ -1,0 +1,9 @@
+/auth/*
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
+/admin/*
+  Cache-Control: no-store
+/portal/*
+  Cache-Control: no-store
+/login/*
+  Cache-Control: no-store

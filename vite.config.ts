@@ -36,7 +36,11 @@ export default defineConfig(({ mode }) => {
     server: { port: 5174, strictPort: true },
     build: {
       rollupOptions: {
-        input: { home: "index.html", registration: "registration/index.html" },
+        input: {
+          home: "index.html", registration: "registration/index.html",
+          login: "login/index.html", callback: "auth/callback/index.html",
+          portal: "portal/index.html", admin: "admin/index.html",
+        },
       },
     },
   };

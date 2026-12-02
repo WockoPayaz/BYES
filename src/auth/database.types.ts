@@ -252,6 +252,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      has_staff_assignment: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       my_staff_roles: {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["staff_role"][]

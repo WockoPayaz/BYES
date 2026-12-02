@@ -36,7 +36,7 @@ begin
  then raise exception 'Incomplete or ineligible roster'; end if;
  select coalesce(sum(reserved),0) into used from public.applications where event_id=e.id and id<>team;
  dest:='submitted';
- if used+n>e.capacity then
+ if used+n>e.capacity or (a.state='draft' and settings.waitlist_enabled and exists(select from public.applications where event_id=e.id and state='waitlisted')) then
    if not settings.waitlist_enabled then raise exception 'Capacity reached'; end if;
    dest:='waitlisted';
  end if;

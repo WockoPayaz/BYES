@@ -52,3 +52,9 @@ The [scroll transition capture](output/playwright/pass-2/scroll-transition.png) 
 - `src/components/Summit.tsx` contains shared navigation, tie artwork, registration links and footer.
 - `archive/pass-1/` preserves the design exploration source outside the active entry points. Previous screenshots remain in `output/playwright/`.
 - [Project specification](PROJECT_SPEC.md), [design system](DESIGN_SYSTEM.md) and [progress](PROGRESS.md) record the current scope, visual choices and next decisions.
+
+## Pass 3 development backend
+
+Start with [Supabase setup](SUPABASE_SETUP.md) for the project connection, Google provider and local environment. The normal public site requires no keys. Development-only account entry points are /login/, /auth/callback/, /portal/ and /admin/. Keep all dev credentials out of production deployments.
+
+Run npm run test:db for disposable PostgreSQL 17 tests, optionally with BYES_POSTGREST set to an official PostgREST executable for direct REST checks. Run npm run test:auth for local browser tests using synthetic Auth responses. npm run review still exercises the public site. The database contracts and policy decisions are documented in [architecture](BACKEND_ARCHITECTURE.md) and [security](SECURITY_MODEL.md).

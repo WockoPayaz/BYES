@@ -7,10 +7,10 @@ begin
  if kind='byes-age-proofs' then
  select d.object_id into result from byes_private.eligibility_documents d join public.participants p on p.id=d.participant_id
  join public.applications a on a.id=p.application_id where d.id=record_id and d.validated_at is not null
- and d.purge_requested_at is null and (a.leader_id=auth.uid() or byes_private.staff('registration_officer'));
+ and d.purge_requested_at is null and (a.leader_id=auth.uid() or byes_private.staff('super_admin') or (a.state in ('submitted','under_review','changes_required') and byes_private.staff('registration_officer')));
  elsif kind='byes-payment-receipts' then
  select p.receipt_id into result from byes_private.payments p join public.applications a on a.id=p.application_id
- where p.id=record_id and p.validated_at is not null and (a.leader_id=auth.uid() or byes_private.staff('finance_officer'));
+ where p.id=record_id and p.validated_at is not null and (a.leader_id=auth.uid() or byes_private.staff('super_admin') or (a.state in ('payment_submitted','payment_changes_required','confirmed') and byes_private.staff('finance_officer')));
  end if;
  if result is null then raise exception 'File access denied'; end if;
  insert into byes_private.audit(actor,action,target) values(auth.uid(),'file.authorized',record_id);
