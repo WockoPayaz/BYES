@@ -67,7 +67,7 @@ export const states = {
   ],
   awaiting_payment: [
     "Eligibility approved",
-    "Your team can now make one combined payment. Receipt submission will be available in a later release.",
+    "Your team can now make one combined payment.",
   ],
   payment_submitted: [
     "Payment under review",
@@ -75,7 +75,7 @@ export const states = {
   ],
   payment_changes_required: [
     "Payment correction requested",
-    "Check the payment instructions and contact the organizer about the requested correction.",
+    "Check the payment instructions and resubmit the corrected transfer details.",
   ],
   confirmed: [
     "Registration confirmed",
@@ -83,7 +83,7 @@ export const states = {
   ],
   rejected: [
     "Application rejected",
-    "The eligibility review has ended. Contact the organizer with your team ID if you have questions.",
+    "The review has ended. Contact the organizer with your team ID if you have questions.",
   ],
   cancelled: [
     "Application cancelled",
@@ -186,13 +186,14 @@ export async function compress(file: File): Promise<Blob> {
 }
 
 export async function proofRequest(
-  operation: "upload" | "remove" | "preview" | "review-preview",
+  operation: "upload" | "remove" | "preview" | "review-preview" | "receipt-upload" | "receipt-preview",
   member: string,
   revision: number,
   kind?: string,
   file?: Blob,
   progress?: (n: number) => void,
-): Promise<Blob | number> {
+  headers: Record<string,string> = {},
+): Promise<Blob | number | string> {
   const {
     data: { session },
   } = await client!.auth.getSession();
@@ -211,6 +212,7 @@ export async function proofRequest(
       "apikey",
       import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
     );
+    for (const [key,value] of Object.entries(headers)) req.setRequestHeader(key,value);
     req.setRequestHeader("x-operation", operation);
     req.setRequestHeader("x-member", member);
     req.setRequestHeader("x-revision", String(revision));

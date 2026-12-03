@@ -92,7 +92,7 @@ try {
           uri: "otpauth://totp/test",
         },
       });
-    if (url.pathname.endsWith("/team_payment_instructions")) {
+    if (url.pathname.endsWith("/finance_action")) {
       assert(
         [
           "awaiting_payment",
@@ -101,7 +101,20 @@ try {
           "confirmed",
         ].includes(registration.data.application.state),
       );
-      return json("Synthetic bank instructions");
+      return json({
+        state: registration.data.application.state,
+        unit: 2500,
+        total: 7500,
+        version: "fixture",
+        history: [],
+        bank: {
+          id: "fixture",
+          iban: "PK00TEST0000000000000000",
+          bank: "Synthetic bank",
+          holder: "Example",
+          instructions: "Synthetic bank instructions",
+        },
+      });
     }
     if (
       url.pathname.endsWith("/registration") ||

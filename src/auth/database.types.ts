@@ -318,6 +318,11 @@ export type Database = {
         }
         Returns: undefined
       }
+      finance_action: {
+        Args: { operation: string; params?: Json }
+        Returns: Json
+      }
+      finance_report: { Args: { params?: Json }; Returns: Json }
       has_staff_assignment: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -337,6 +342,7 @@ export type Database = {
         }
         Returns: Json
       }
+      receipt_cleanup: { Args: { removed?: string }; Returns: Json }
       registration: {
         Args: { action: string; expected?: number; payload?: Json }
         Returns: Json

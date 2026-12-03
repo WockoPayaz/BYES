@@ -370,6 +370,8 @@ fieldset {
   padding: 0.6rem 0;
 }
 .team-facts dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
   margin: 0;
   text-align: right;
   font-weight: 650;
@@ -442,4 +444,15 @@ fieldset {
   .sheet-heading h2 {
     margin-bottom: 0.65rem;
   }
+}
+
+.portal-spread > section,
+.portal-spread > aside {
+  min-width: 0;
+}
+.proof input[type="file"] {
+  max-width: 100%;
+}
+.proof {
+  overflow-wrap: anywhere;
 }

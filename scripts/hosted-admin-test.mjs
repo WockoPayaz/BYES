@@ -38,6 +38,7 @@ export async function checkHostedAdmin({
   proof,
   fixture,
   teams,
+  png,
 }) {
   const chief = await account(),
     officer = await account(),
@@ -190,6 +191,120 @@ export async function checkHostedAdmin({
     );
     assert.equal(portal.application.state, "awaiting_payment");
     assert(portal.notices.some((n) => n.code === "awaiting_payment"));
+    // Return this run's application to its isolated edition before introducing test instructions.
+    sql(`update public.applications set event_id='${fixture}' where id='${team}' and leader_id='${leader.id}';
+      insert into byes_private.bank_versions(event_id,bank,holder,iban,instructions)
+      values('${fixture}','Fixture bank','Synthetic account','PK00TEST0000000000000000','Fixture only')`);
+    const action = (who, operation, params = {}) =>
+      who.client.rpc("finance_action", {
+        operation,
+        params: { team, ...params },
+      });
+    const pay = checked(await action(leader, "detail"), "Payment instructions");
+    const headers = {
+      "x-bank-version": pay.bank.id,
+      "x-application-version": pay.version,
+    };
+    assert.equal(
+      (
+        await proof(
+          leader === owner ? other : owner,
+          "receipt-upload",
+          0,
+          png,
+          team,
+          headers,
+        )
+      ).status,
+      403,
+    );
+    assert.equal(
+      (
+        await proof(
+          leader,
+          "receipt-upload",
+          0,
+          Buffer.from("invalid synthetic receipt"),
+          team,
+          headers,
+        )
+      ).status,
+      422,
+    );
+    const uploaded = await proof(
+      leader,
+      "receipt-upload",
+      0,
+      png,
+      team,
+      headers,
+    );
+    assert.equal(uploaded.status, 200);
+    const receipt = await uploaded.json();
+    checked(
+      await action(leader, "submit", {
+        bank: pay.bank.id,
+        version: pay.version,
+        receipt,
+        reference: "Synthetic-" + team,
+        amount: pay.total - 5,
+        date: "2026-12-01",
+        method: "Easypaisa",
+      }),
+      "Submit team transfer",
+    );
+    const pending = checked(await action(finance, "detail"), "Finance review");
+    const payment = pending.history[0].id,
+      previewHeaders = { "x-payment": payment };
+    assert.equal(
+      (
+        await proof(
+          officer,
+          "receipt-preview",
+          0,
+          undefined,
+          team,
+          previewHeaders,
+        )
+      ).status,
+      403,
+    );
+    const privatePreview = await proof(
+      finance,
+      "receipt-preview",
+      0,
+      undefined,
+      team,
+      previewHeaders,
+    );
+    assert.equal(privatePreview.status, 200);
+    assert.equal(privatePreview.headers.get("cache-control"), "no-store");
+    const args = {
+      payment,
+      version: pending.version,
+      reason: "Synthetic bank verification",
+      checked: true,
+      amount: pay.total,
+      reference: "Fixture credit " + team,
+    };
+    assert((await action(leader, "approve", args)).error);
+    const decisions = await Promise.all(
+      [finance, chief].map((who) => action(who, "approve", args)),
+    );
+    assert.equal(decisions.filter((r) => !r.error).length, 1);
+    checked(
+      await action(decisions[0].error ? chief : finance, "approve", args),
+      "Retry committed confirmation",
+    );
+    const verified = checked(
+      await action(leader, "detail"),
+      "Confirmed payment",
+    );
+    assert.equal(verified.state, "confirmed");
+    assert.equal(verified.history[0].verified, pay.total);
+    console.log(
+      "Hosted receipt validation, role isolation, private preview, bank-record confirmation, concurrent reviewers and idempotent retry passed.",
+    );
     checked(
       await assign(officer, "registration_officer", false, [
         "registration_officer",

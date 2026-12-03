@@ -75,7 +75,7 @@ async function account() {
   );
   return { id: user.id, client, token: signed.session.access_token };
 }
-const proof = (account, op, rev, body, member = person) =>
+const proof = (account, op, rev, body, member = person, headers = {}) =>
   fetch(url + "/functions/v1/registration-proof", {
     method: "POST",
     headers: {
@@ -86,6 +86,7 @@ const proof = (account, op, rev, body, member = person) =>
       "x-revision": String(rev),
       "x-document-type": "passport",
       "Content-Type": "image/jpeg",
+      ...headers,
     },
     body,
   });
@@ -302,6 +303,7 @@ try {
       proof,
       fixture,
       teams: [team, otherTeam],
+      png,
     });
 } finally {
   if (seeded) {
@@ -312,6 +314,17 @@ try {
       `select object_id from byes_private.eligibility_documents where participant_id in (${memberIds}) and object_id is not null union select object_id from byes_private.proof_queue where member in (${memberIds})`,
       true,
     );
+    const receipts = sql(
+      `select receipt_id as id from byes_private.payments where application_id in (${teamIds}) union select id from byes_private.receipt_uploads where team in (${teamIds})`,
+      true,
+    );
+    if (receipts.length)
+      checked(
+        await admin.storage
+          .from("byes-payment-receipts")
+          .remove(receipts.map((r) => r.id)),
+        "Clean fixture receipts",
+      );
     if (objects.length)
       checked(
         await admin.storage
@@ -321,6 +334,9 @@ try {
       );
     sql(`begin;
       update public.applications set state='draft',reserved=0 where id in (${teamIds}) and event_id='${fixture}';
+      delete from byes_private.receipt_uploads where team in (${teamIds});
+      delete from byes_private.payments where application_id in (${teamIds});
+      delete from byes_private.bank_versions where event_id='${fixture}';
       delete from byes_private.eligibility_documents where participant_id in (${memberIds});
       delete from byes_private.proof_queue where member in (${memberIds});
       delete from public.participants where id in (${memberIds}) and application_id in (${teamIds});

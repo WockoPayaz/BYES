@@ -7,6 +7,7 @@ import { chromium } from "playwright";
 import { createServer as vite } from "vite";
 import assert from "node:assert/strict";
 import { checkWizard } from "./registration-browser.mjs";
+import { checkPayments } from "./payment-browser.mjs";
 import { checkAdmin } from "./admin-browser.mjs";
 
 // Disposable Auth and Storage contracts. PostgREST, the migration, the Edge
@@ -77,12 +78,12 @@ export async function localRegistration({ query, token, endpoint, edgePort }) {
           .slice("/storage/v1/object/".length)
           .replace(/^authenticated\//, "")
           .split("/");
-        if (parts[0] !== "byes-age-proofs") return send(404, {});
+        if (!["byes-age-proofs","byes-payment-receipts"].includes(parts[0])) return send(404, {});
         const key = parts[1];
         if (req.method === "POST") {
           await query(
-            "insert into storage.objects(bucket_id,name) values('byes-age-proofs',$1)",
-            [key],
+            "insert into storage.objects(bucket_id,name) values($2,$1)",
+            [key,parts[0]],
           );
           objects.set(key, bytes);
           return send(200, { Key: parts.join("/") });
@@ -96,8 +97,8 @@ export async function localRegistration({ query, token, endpoint, edgePort }) {
           for (const removed of JSON.parse(bytes).prefixes) {
             objects.delete(removed);
             await query(
-              "delete from storage.objects where bucket_id='byes-age-proofs' and name=$1",
-              [removed],
+              "delete from storage.objects where bucket_id=$2 and name=$1",
+              [removed,parts[0]],
             );
           }
           return send(200, []);
@@ -159,6 +160,7 @@ export async function localRegistration({ query, token, endpoint, edgePort }) {
         ...process.env,
         SUPABASE_URL: api,
         SUPABASE_SERVICE_ROLE_KEY: secret,
+        SUPABASE_ANON_KEY: "sb_publishable_fixture",
       },
       windowsHide: true,
       stdio: ["ignore", "ignore", "pipe"],
@@ -257,6 +259,8 @@ export async function localRegistration({ query, token, endpoint, edgePort }) {
       endpoint,
       access: reviewToken,
     });
+    await query("insert into byes_private.roles(user_id,role) values($1,'super_admin')",[reviewer]);
+    await checkPayments(staffPage,page);
     console.log(
       "Full browser flow passed through real local PostgREST, PostgreSQL and Deno proof processing with synthetic Auth/Storage contracts.",
     );

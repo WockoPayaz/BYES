@@ -63,3 +63,7 @@ The 2026 edition stays closed. Capacity reservation on complete submission, the 
 ## Pass 5 · Administration and eligibility in development
 
 The protected dashboard provides edition totals, a review queue, scoped search and CSV export. Independent registration officers review individual participants and approve complete teams. Leaders receive correction instructions and application decisions in their portal. Approval unlocks the team's payment instructions. Rejection and cancellation release seats through the existing lifecycle. Super Admins manage staff assignments and the existing development registration switch. Receipt collection and finance verification remain later work.
+
+## Pass 6 development implementation
+
+After complete eligibility approval, the leader receives versioned bank instructions for a single team transfer and submits one receipt with its transaction date, reference, amount and payment method. The locked early-bird or regular price applies regardless of payment date. Finance officers manually reconcile credits and can confirm, request a corrected submission or reject an invalid payment. The leader receives the decision in the portal. Super Admins manage bank instructions and record approved exceptional refunds. Public registration remains closed.

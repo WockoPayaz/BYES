@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, ClipboardList } from "lucide-react";
-import { client } from "./config";
+import { ParticipantPayment } from "./Payment";
 import { price } from "../event";
 import { editable, registration, states, type Snapshot } from "./registration";
 import { Wizard } from "./Wizard";
@@ -20,7 +20,6 @@ export function ParticipantPortal({
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [editing, setEditing] = useState(false);
-  const [bank, setBank] = useState("");
   const [attempt, setAttempt] = useState(0);
   const app = data?.application;
   useEffect(() => {
@@ -49,32 +48,6 @@ export function ParticipantPortal({
       active = false;
     };
   }, [attempt, editing, loading]);
-  useEffect(() => {
-    let active = true;
-    if (
-      app &&
-      [
-        "awaiting_payment",
-        "payment_changes_required",
-        "payment_submitted",
-        "confirmed",
-      ].includes(app.state)
-    ) {
-      client!
-        .rpc("team_payment_instructions", { team: app.team })
-        .then(({ data, error }) => {
-          if (active)
-            setBank(
-              error
-                ? "Payment instructions could not be loaded. Refresh to retry."
-                : data || "The organizer will provide bank instructions here.",
-            );
-        });
-    } else setBank("");
-    return () => {
-      active = false;
-    };
-  }, [app]);
   async function start() {
     setLoading(true);
     setError("");
@@ -167,12 +140,20 @@ export function ParticipantPortal({
                 ) : (
                   <p className="closure">Team applications are closed.</p>
                 ))}
-              {bank && (
-                <section>
-                  <h3>Combined payment instructions</h3>
-                  <p className="bank">{bank}</p>
-                </section>
-              )}
+              {app &&
+                [
+                  "awaiting_payment",
+                  "payment_submitted",
+                  "payment_changes_required",
+                  "confirmed",
+                ].includes(app.state) && (
+                  <ParticipantPayment
+                    key={app.team}
+                    team={app.team}
+                    state={app.state}
+                    refresh={() => setAttempt((n) => n + 1)}
+                  />
+                )}
               {app &&
                 !["cancelled", "confirmed", "rejected"].includes(app.state) && (
                   <div>

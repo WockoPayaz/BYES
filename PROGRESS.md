@@ -151,3 +151,30 @@ TypeScript, ESLint, Deno worker checking and the production build passed. Chrome
 | [Desktop](output/playwright/pass-5/dashboard-desktop.png) · [Phone](output/playwright/pass-5/dashboard-phone.png) | [Desktop](output/playwright/pass-5/review-desktop.png) · [Phone](output/playwright/pass-5/review-phone.png) | [Correction](output/playwright/pass-5/portal-correction.png) · [Approval](output/playwright/pass-5/portal-approved.png) |
 
 Before opening registration, the organizer should assign the intended reviewers, supply approved combined-payment instructions and settle safeguarding, privacy contact, retention, cleanup ownership and the correction window. Confirm reservation and waitlist policy before changing either operational setting. The current review round requires verification of the resubmitted roster. Identity correction and possible substitution require an officer's judgment against the evidence. Receipt submission remains outside Pass 5.
+
+## Pass 6 · Payments and finance
+
+Verified the clean Pass 5 branch and tracking reference at e5e4416. Created codex/pass-6-payments-finance. The existing private receipt bucket, locked application price, staff assurance checks and application row lock provide the payment workflow foundation.
+
+### Payment implementation and database checks
+
+Implemented versioned bank instructions, private receipt upload and preview, locked-fee submissions and independent finance review. Confirmation records the officer-entered bank credit in the transaction that changes registration state. The finance workspace reports verified and outstanding amounts and exports the filtered selection. Exceptional refunds are manual Super Admin records.
+
+The rollback SQL suite passed against fresh PostgreSQL, including corrections, mismatched amounts, duplicate references, terminal rejection, idempotence, refunds and reserved seats. Browser testing found two issues: an empty bank record appeared configured and the receipt input overflowed the phone viewport. Corrected both and started the full regression again. The hosted preflight matched the project name and reference, one Super Admin, zero applications and closed registration; only the Pass 6 migration was pending.
+
+
+### Final verification · December 4, 2026
+
+Applied migration 20261203204204 to byes-2026-dev and deployed registration-proof version 4 with JWT verification enabled. Regenerated the public types against that project. The hosted registration, admin and finance rollback suites passed, including historical bank instructions, fee locking, correction and resubmission, duplicate references, a 21-team paginated export, rejection, independent confirmation, reservations, notifications and exceptional refund authorization. The hosted Auth and Storage suite used real TOTP sessions on synthetic users. It verified cross-team receipt denial, malformed image rejection, streamed finance preview, registration-officer isolation and two concurrent officers attempting confirmation. Exactly one officer succeeded, and the winning officer could retry idempotently.
+
+After cleanup the hosted development edition was closed. Counts were zero for applications, payment attempts, bank versions, fixture editions, synthetic users, queued proof and receipt objects, and stored private objects. The existing staff assignment and verified MFA factor remained. Immutable audit entries retain the synthetic actions.
+
+ESLint, TypeScript, Deno checking and the production build passed. The full local PostgreSQL, PostgREST, Deno and Chrome suite passed, including interrupted receipt retry, private preview and manual confirmation through the UI. Google PKCE and MFA fixture regressions passed. Public navigation, motion, pricing, time boundaries and accessibility passed at ten viewport sizes. Four compiled routes tested on a synthetic public hostname made zero external requests.
+
+| Participant | Finance | Review |
+| --- | --- | --- |
+| [Phone transfer form](output/playwright/pass-6/participant-phone.png) | [Desktop workspace](output/playwright/pass-6/finance-desktop.png) | [Phone review](output/playwright/pass-6/review-phone.png) |
+
+The hosted gateway returned HTTP 503 for the oversized-image regression; local size enforcement returned 413, and hosted saved evidence survived. The security advisor reported only the existing leaked-password-protection warning on the Google-only development project. Mobile testing used Chrome viewport emulation. Live bank transfers, physical devices and a fresh human Google sign-in were outside verification. Verified revenue is gross; recorded refunds appear separately. The implementation supports one exceptional refund record per verified payment.
+
+Before collection, the organizer must supply the bank details and combined-payment instructions, assign MFA-enabled finance reviewers with bank-record access, approve financial retention and exceptional refund procedures, and arrange ongoing cleanup. Public registration remains closed.

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { AdminDetail } from "./AdminDetail";
+import { FinanceWorkspace, BankSettings } from "./Finance";
 import { StaffRoles } from "./StaffRoles";
 import { EditionSettings } from "./EditionSettings";
 import {
@@ -47,7 +48,15 @@ export function AdminDashboard({
   const [notice, setNotice] = useState("");
   const [exporting, setExporting] = useState(false);
   useEffect(() => {
-    if (!management || tab === "staff" || tab === "edition" || id) return;
+    if (
+      !management ||
+      tab === "staff" ||
+      tab === "edition" ||
+      tab === "bank" ||
+      tab === "finance" ||
+      id
+    )
+      return;
     let active = true;
     setSummary(null);
     read<Summary>("summary")
@@ -62,7 +71,15 @@ export function AdminDashboard({
     };
   }, [management, tab, id, attempt]);
   useEffect(() => {
-    if (!management || tab === "staff" || tab === "edition" || id) return;
+    if (
+      !management ||
+      tab === "staff" ||
+      tab === "edition" ||
+      tab === "bank" ||
+      tab === "finance" ||
+      id
+    )
+      return;
     let active = true;
     setPage(null);
     setError("");
@@ -102,11 +119,15 @@ export function AdminDashboard({
       <nav aria-label="Administration">
         {[
           ["applications", "Applications"],
+          ...(admin || assigned.includes("finance_officer")
+            ? [["finance", "Finance"]]
+            : []),
           ...(review ? [["queue", "Review queue"]] : []),
           ...(admin
             ? [
                 ["staff", "Staff roles"],
                 ["edition", "Edition settings"],
+                ["bank", "Bank account"],
               ]
             : []),
         ].map(([key, label]) => (
@@ -119,7 +140,11 @@ export function AdminDashboard({
           </button>
         ))}
       </nav>
-      {tab === "edition" ? (
+      {tab === "finance" ? (
+        <FinanceWorkspace admin={admin} />
+      ) : tab === "bank" ? (
+        <BankSettings />
+      ) : tab === "edition" ? (
         <EditionSettings />
       ) : tab === "staff" ? (
         <StaffRoles userId={userId} />

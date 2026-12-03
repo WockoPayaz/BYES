@@ -67,6 +67,8 @@ try {
   await query("select public.proof_operation('collected',object_key=>$1)",[pending]);
   await query(await readFile("scripts/registration-transaction.sql", "utf8"));
   await query(await readFile("scripts/admin-transaction.sql", "utf8"));
+  await query(await readFile("scripts/finance-transaction.sql", "utf8"));
+  console.log("Payment gating, amount and duplicate checks, finance decisions, idempotence, refunds, reporting and capacity passed.");
   console.log("Admin roles, assurance, review rounds, stale writes, cancellation, promotion, notifications, payment gating, export and audit checks passed.");
   console.log("Registration RPC, persistent drafts, evidence association, optimistic revisions and idempotent submission passed.");
   for (const id of ids) await query("insert into auth.users values($1)", [id]);

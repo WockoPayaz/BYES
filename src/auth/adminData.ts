@@ -89,15 +89,6 @@ export type ExportRow = Pick<
   "code" | "name" | "state" | "size" | "submitted_at" | "pricing"
 >;
 export function downloadCsv(rows: ExportRow[]) {
-  const cell = (v: unknown) => {
-    const text = String(v ?? "");
-    return (
-      '"' +
-      (/^[\s\uFEFF]*[=+@-]|^[\t\r\n]/u.test(text) ? "'" : "") +
-      text.replaceAll('"', '""') +
-      '"'
-    );
-  };
   const lines = [
     [
       "Application ID",
@@ -116,6 +107,18 @@ export function downloadCsv(rows: ExportRow[]) {
       r.pricing,
     ]),
   ];
+  saveCsv(lines,"byes-applications.csv");
+}
+export function saveCsv(lines: unknown[][], filename: string) {
+  const cell = (v: unknown) => {
+    const text = String(v ?? "");
+    return (
+      '"' +
+      (/^[\s\uFEFF]*[=+@-]|^[\t\r\n]/u.test(text) ? "'" : "") +
+      text.replaceAll('"', '""') +
+      '"'
+    );
+  };
   const url = URL.createObjectURL(
     new Blob(
       ["\uFEFF" + lines.map((r) => r.map(cell).join(",")).join("\r\n")],
@@ -124,7 +127,7 @@ export function downloadCsv(rows: ExportRow[]) {
   );
   const link = document.createElement("a");
   link.href = url;
-  link.download = "byes-applications.csv";
+  link.download = filename;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
