@@ -177,6 +177,10 @@ export function RegistrationPage() {
           <strong>Development preview.</strong> Explore the rules and estimate
           your team fee. Applications and payments are unavailable here.
         </p>
+        {import.meta.env.VITE_DEV_AUTH === "true" &&
+          ["127.0.0.1", "localhost", "[::1]"].includes(location.hostname) && (
+            <a href="/portal/">Open the team leader portal</a>
+          )}
       </section>
       <div className="wrap reg-spread">
         <section className="requirements">

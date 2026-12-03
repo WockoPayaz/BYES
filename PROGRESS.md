@@ -65,3 +65,59 @@ Removed the duplicate travelling image, scroll compensation curve, measurements 
 On this Chrome host the baseline continuous-wheel trace recorded 307 paints and 119 layouts. The replacement recorded 8 paints and 4 layouts. Median and p99 RAF intervals were about 6.1 and 6.2 ms in both runs. There were four intervals over 25 ms before and one after, zero reported long tasks and zero DevTools DroppedFrame events. The headed local run also reported one interval over 25 ms. These observations describe this machine and workload. Physical Android, Safari and Instagram WebViews require device testing.
 
 Use scripts/review.mjs for geometry, zoom, touch, navigation, static-mode and registration regressions. Use scripts/profile-scroll.mjs for continuous wheel, reversal, pause and frame timing, optionally with BYES_HEADED=1. Use scripts/record-scroll.mjs for the Chrome screencast. Each accepts BYES_URL. Captures and timing distributions are under output/playwright/pass-2.5.2.
+
+## Pass 3 · Database checkpoint
+
+Created the local development branch and versioned schema, sealed storage buckets, MFA-aware role policies and internal lifecycle operations. Ran migrations, generated public database types and passed synthetic PostgreSQL authorization and simultaneous reservation tests. The local test cluster supplies small Auth/Storage contract fixtures. Hosted authorization, real OAuth and Storage API verification remain pending.
+
+### Account and operations checkpoint
+
+Added isolated static account entries, Google PKCE, email opt-in, callback scrubbing, fixed return destinations, verified sessions, local logout, protected shells and TOTP verification. Browser tests passed with synthetic Auth responses. Added the identity-checked CLI operator workflow, optional waitlist promotion, privacy draft and retention procedure. The public frontend can run without credentials; account access is gated to loopback.
+
+### Verification and remaining hosted actions
+
+Replayed six migrations on ephemeral PostgreSQL 17. Direct PostgREST 16.6 HTTP tests ran with separate anonymous, leader A, leader B, registration, finance and super-admin identities. Tested real row filtering and denied writes, concurrent reservations, price and age boundaries, stage-specific staff visibility, waitlist promotion and release, receipt versus identity authorization, MFA assurance and two-phase evidence purge. Storage tests used real PostgreSQL policies on synthetic Storage contract tables. Generated types cover the public schema.
+
+The real JS client passed Playwright PKCE, redirect allowlist, session persistence, expiry, staff gate and sign-out tests against synthetic Auth responses. Public regression tests passed at all ten widths. Type checking, linting and the production build passed. Temporary generator dependencies were removed after generation. npm reported zero known vulnerabilities in the final dependency audit.
+
+Hosted verification is outstanding. This chat exposes no Supabase project MCP tools and the CLI reports no access token. No hosted migration, Storage service test, actual Google sign-in, SMTP delivery or first administrator grant has been performed. The public deployment has no development database connection. Start from SUPABASE_SETUP.md after account authorization. The next registration pass awaits organizer review.
+
+### Hosted development project verified
+
+Verified the exact project name byes-2026-dev and reference vtzhmwkhysgnrkhfbsug through the authorized CLI. The application schema and remote migration history were empty before setup. Applied the six foundation migrations, then a seventh least-privilege migration after reviewing three advisor warnings. The three public read RPCs now run as the caller with column-level grants and row policies in the unexposed schema. All seven remote versions match the repository. The final hosted security advisor reported no warnings or errors.
+
+Configured the development Site URL and exact OAuth return path for 127.0.0.1:5174, restricted the Data API to public, and regenerated database types from that project. The ignored local environment uses the project URL and publishable key. Hosted checks confirmed both private buckets, RLS on every application table, closed registration and zero team applications. Synthetic Auth sign-in, refresh, logout, own-profile isolation and negative staff checks passed. Anonymous and ordinary authenticated clients could neither retrieve signed links, read the synthetic objects, see them in a list, nor upload into either bucket. Removed the temporary identities and synthetic objects through their service APIs.
+
+Google OAuth provider credentials are still required from the organizer. SMTP and the first super-admin assignment are pending separate setup. Production hosting remains independent of this development project.
+
+A real hosted browser session also verified the participant portal after reload, denied the admin route to a non-staff identity, and redirected signed-out visitors. Testing exposed competing logout navigations. The Auth state listener now owns that redirect, and both the hosted browser check and isolated auth regression suite passed. The temporary browser account was deleted.
+
+### Initial administrator
+
+Organizer confirmed Google sign-in. Verified the requested Google identity had a confirmed email and a successful hosted sign-in, assigned the first development super administrator through the serialized bootstrap, and verified the assignment and audit event. Authenticator enrollment is pending. The requested second administrator uses a non-Google mailbox and has no hosted Auth identity yet. Enable and verify the custom SMTP sign-in flow before assigning that account. Keep administrator addresses and account IDs out of repository records.
+
+### Google-only access
+
+The organizer withdrew the second administrator request. Removed the local email sign-in form and disabled the hosted Email provider. Verified that Google is the sole enabled provider and that the existing Google administrator retains the role. The Google auth browser regression, lint and production build passed.
+
+## Pass 4 · Registration backend
+
+Added owner-scoped, revision-checked draft and submit operations around the existing admission transaction. Document operations keep both private buckets sealed and require a verified worker call. Added a rollback-only synthetic integration fixture. Local PostgreSQL 17 passed the new draft, evidence, closure and duplicate-submit checks and the existing role, lifecycle and concurrent reservation checks. Hosted application and browser checks are pending.
+
+### Participant portal and browser checkpoint
+
+The loopback Google account portal now includes the four-step application, verified leader email, stable member slots, private image upload and preview, authority confirmation, submission receipt and lifecycle history. Draft edits use a serial debounced writer and a server revision. The same leader can resume on a fresh session. Unsaved edits and selected images exist only in memory. The public registration guide links to the portal on configured loopback hosts.
+
+Ran the four-step flow in Chrome through local PostgREST, PostgreSQL and the Deno worker with disposable Auth and Storage contracts. The fee and three reserved seats matched the submitted receipt. Inspected registration at 360, 390, 768, 1024 and 1440 px and captured the four steps at 390 and 1440 px. The public motion, navigation, calculator, accessibility and Karachi cutoff regression passed at all ten existing widths. Google PKCE, session expiry, staff denial and logout passed with the existing browser identity fixture.
+
+### Hosted verification and handoff · December 3, 2026
+
+Applied three incremental migrations to byes-2026-dev (vtzhmwkhysgnrkhfbsug) and deployed registration-proof. The hosted rollback-only SQL suite passed closed/open admission, team sizes, calendar age and Karachi price boundaries, draft resizing and recovery, account and revision binding, required proofs, authority confirmation, idempotent submission, fixed-size corrections, locked fees and cancellation. A separate hosted cleanup check passed for expired object claims. Local concurrency testing verified the collector skips a finalization that still holds its queue row.
+
+Ran direct Auth, Data API, Edge and Storage requests using two temporary synthetic identities. A separate fixture edition supplied editable records while edition 2026 stayed closed. Real PNG upload, JPEG normalization and replacement, no-store preview, remove, malformed and truncated content rejection, cross-team denial, expired credentials and protected-write denial passed. Anonymous and authenticated clients could not download, sign or directly upload private objects. A 2 MiB + 1 byte request received HTTP 503 at the hosted gateway before worker execution. Its prior document and revision survived. The local worker returned HTTP 413 for that size. Two concurrent hosted admission transactions using validated proofs competed for three remaining seats. Exactly one team received three seats and the other received a capacity rejection.
+
+Final hosted inventory showed ten migration versions, both private buckets, one super administrator, Google as the only enabled Auth provider, zero applications, zero age-proof objects, zero pending cleanup entries and zero synthetic accounts or fixture editions. Registration was disabled. The hosted security advisor reported its leaked-password protection warning; password sign-in is disabled. The public production hosting configuration was not changed.
+
+ESLint, frontend TypeScript, Deno worker type checking and the production build passed. The local end-to-end browser run used real PostgREST, PostgreSQL and worker code with synthetic Auth and Storage contracts. Separate hosted tests exercised real Auth and Storage services. Browser regressions covered all requested widths, draft reload and return after logout, a dropped response after a committed save, failed-save retry, photo retry, eligibility and payment visibility, and the existing auth and public-site suites. See [registration screenshots](output/playwright/pass-4). Screenshots use synthetic records. Camera capture and OAuth inside Instagram were not exercised on physical devices. No new human Google sign-in was required for the synthetic tests.
+
+Before opening collection, the organizer must approve safeguarding, privacy contact and retention arrangements, confirm provisional seat reservations and the correction window, assign private-file cleanup and review responsibilities, and complete the pending administrator authenticator enrollment. Verify camera capture and external-browser sign-in on target devices. Receipt submission and staff review interfaces are outside Pass 4.

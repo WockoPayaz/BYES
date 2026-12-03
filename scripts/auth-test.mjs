@@ -1,0 +1,190 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { existsSync } from "node:fs";
+import { chromium } from "playwright";
+import { createServer } from "vite";
+import { registrationFixture, checkWizard } from "./registration-browser.mjs";
+
+// Owned loopback fixture. All Auth and Data API traffic is intercepted in the browser.
+const api = "http://127.0.0.1:55439";
+const server = await createServer({
+  server: { port: 0, host: "127.0.0.1", strictPort: false },
+  define: {
+    "import.meta.env.VITE_DEV_AUTH": JSON.stringify("true"),
+    "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(api),
+    "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify(
+      "sb_publishable_fixture",
+    ),
+  },
+});
+await server.listen();
+const origin = "http://127.0.0.1:" + server.httpServer.address().port;
+const chrome = "C:/Program Files/Google/Chrome/Application/chrome.exe";
+let browser;
+try {
+  browser = await chromium.launch({
+    executablePath:
+      process.env.BYES_BROWSER || (existsSync(chrome) ? chrome : undefined),
+  });
+  const p = await browser.newPage();
+  const errors = [];
+  p.on("pageerror", (err) => errors.push(err.message));
+  const user = {
+    id: randomUUID(),
+    email: "fixture@example.invalid",
+    aud: "authenticated",
+    user_metadata: {},
+    app_metadata: {},
+    created_at: new Date().toISOString(),
+  };
+  const encode = (value) =>
+    Buffer.from(JSON.stringify(value)).toString("base64url");
+  const token = [
+    encode({ alg: "HS256", typ: "JWT" }),
+    encode({
+      sub: user.id,
+      role: "authenticated",
+      exp: Math.floor(Date.now() / 1000) + 3600,
+      aal: "aal1",
+    }),
+    "synthetic",
+  ].join(".");
+  let staff = false,
+    expired = false,
+    exchange = false;
+  const wizardTest = process.argv.includes("--registration");
+  const registration = registrationFixture(user.email);
+  registration.data.open = wizardTest;
+  await p.route(api + "/**", async (route) => {
+    const req = route.request(),
+      url = new URL(req.url());
+    const json = (body, status = 200) => route.fulfill({ status, json: body });
+    if (url.pathname.endsWith("/authorize"))
+      return route.fulfill({ body: "Development OAuth provider fixture" });
+    if (url.pathname.endsWith("/token")) {
+      exchange = true;
+      assert(req.postDataJSON().code_verifier);
+      return json({
+        access_token: token,
+        refresh_token: randomUUID(),
+        expires_in: 3600,
+        token_type: "bearer",
+        user,
+      });
+    }
+    if (url.pathname.endsWith("/user"))
+      return expired
+        ? json({ message: "Expired", code: "session_not_found" }, 401)
+        : json(user);
+    if (url.pathname.endsWith("/logout")) return json({});
+    if (url.pathname.endsWith("/my_staff_roles"))
+      return json(staff ? ["event_staff"] : []);
+    if (url.pathname.endsWith("/has_staff_assignment")) return json(false);
+    if (url.pathname.endsWith("/team_payment_instructions")) {
+      assert(
+        [
+          "awaiting_payment",
+          "payment_submitted",
+          "payment_changes_required",
+          "confirmed",
+        ].includes(registration.data.application.state),
+      );
+      return json("Synthetic bank instructions");
+    }
+    if (
+      url.pathname.endsWith("/registration") ||
+      url.pathname.endsWith("/registration-proof")
+    )
+      return registration.handle(route);
+    throw Error("Unexpected fixture endpoint " + url.pathname);
+  });
+  await p.goto(origin + "/admin/");
+  await p.waitForURL("**/login/?next=*");
+  await p.goto(origin + "/login/?next=https://example.invalid/");
+  await p.getByRole("button", { name: "Continue with Google" }).click();
+  await p.waitForURL(api + "/auth/v1/authorize**");
+  const authUrl = new URL(p.url());
+  assert.equal(
+    authUrl.searchParams.get("redirect_to"),
+    origin + "/auth/callback/",
+  );
+  assert(authUrl.searchParams.get("code_challenge"));
+  await p.goto(origin + "/auth/callback/?code=synthetic");
+  await p.waitForURL(origin + "/portal/");
+  await p.getByText("You are signed in.", { exact: false }).waitFor();
+  assert(exchange);
+  if (wizardTest) {
+    await checkWizard(p, registration, async () => {
+      await p.getByRole("button", { name: "Sign out" }).click();
+      await p.waitForURL("**/login/?next=*");
+      await p.getByRole("button", { name: "Continue with Google" }).click();
+      await p.waitForURL(api + "/auth/v1/authorize**");
+      await p.goto(origin + "/auth/callback/?code=synthetic");
+      await p.waitForURL(origin + "/portal/");
+    });
+    for (const [state, label] of Object.entries({
+      under_review: "Under eligibility review",
+      changes_required: "Corrections requested",
+      waitlisted: "On the waitlist",
+      awaiting_payment: "Eligibility approved",
+      rejected: "Application rejected",
+      cancelled: "Application cancelled",
+      confirmed: "Registration confirmed",
+      payment_submitted: "Payment under review",
+      payment_changes_required: "Payment correction requested",
+    })) {
+      registration.data.application.state = state;
+      await p.reload();
+      await p.locator(".state-label").filter({ hasText: label }).waitFor();
+      if (
+        [
+          "awaiting_payment",
+          "payment_submitted",
+          "payment_changes_required",
+          "confirmed",
+        ].includes(state)
+      )
+        await p.getByText("Synthetic bank instructions").waitFor();
+      else
+        assert.equal(
+          await p.getByText("Synthetic bank instructions").count(),
+          0,
+        );
+    }
+    registration.data.application.state = "submitted";
+  }
+  await p.reload();
+  await p.getByRole("button", { name: "Sign out" }).waitFor();
+  await p.goto(origin + "/admin/");
+  await p.getByText("This account has no staff assignment.").waitFor();
+  staff = true;
+  await p.reload();
+  await p
+    .getByText("Staff authorization verified.", { exact: false })
+    .waitFor();
+  await p.getByRole("button", { name: "Sign out" }).click();
+  await p.waitForURL(origin + "/login/?next=" + encodeURIComponent("/admin/"));
+  await p.goto(origin + "/portal/");
+  await p.waitForURL("**/login/?next=*");
+  await p.getByRole("button", { name: "Continue with Google" }).click();
+  await p.waitForURL(api + "/auth/v1/authorize**");
+  await p.goto(origin + "/auth/callback/?code=synthetic");
+  await p.waitForURL(origin + "/portal/");
+  await p.getByText("You are signed in.", { exact: false }).waitFor();
+  expired = true;
+  await p.reload();
+  await p.waitForURL("**/login/?next=*");
+  await p.getByRole("button", { name: "Continue with Google" }).waitFor();
+  await p.goto(origin + "/auth/callback/?error=denied");
+  await p
+    .getByText("The sign-in link is invalid or expired.", { exact: false })
+    .waitFor();
+  assert(!p.url().includes("?"));
+  assert.deepEqual(errors, []);
+  console.log(
+    "PKCE, fixed destinations, refresh, expiry, role guards and logout passed using loopback API fixtures.",
+  );
+} finally {
+  await browser?.close();
+  await server.close();
+}
