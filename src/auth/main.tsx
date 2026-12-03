@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { callbackUrl, client, destination } from "./config";
+import { ParticipantPortal } from "./ParticipantPortal";
 import "./portal.css";
 
 const path = location.pathname.replace(/\/?$/, "/");
@@ -19,6 +20,8 @@ function Account() {
   const [factor, setFactor] = useState("");
   const [qr, setQr] = useState("");
   const [otp, setOtp] = useState("");
+  const [accountId, setAccountId] = useState("");
+  const [protectDraft, setProtectDraft] = useState(false);
   useEffect(() => {
     if (!client) return;
     const db = client;
@@ -45,6 +48,7 @@ function Account() {
         return;
       }
       if (!admin) {
+        setAccountId(user.id);
         setState("portal");
         return;
       }
@@ -157,8 +161,13 @@ function Account() {
     setQr(enrollment.data.totp.qr_code);
   }
   return (
-    <main>
-      <a href="/">BYES 2026</a>
+    <main className={state === "portal" ? "account portal" : "account"}>
+      <header className="account-head">
+        <a href="/" aria-label="BYES 2026 home">
+          <img src="/brand/byes-ink.png" alt="BYES" />
+        </a>
+        <span>Balochistan Youth Entrepreneurship Summit</span>
+      </header>
       <h1>
         {admin
           ? "Administration"
@@ -241,18 +250,22 @@ function Account() {
                 </form>
               )}
             </>
+          ) : state === "portal" ? (
+            <ParticipantPortal key={accountId} protect={setProtectDraft} />
           ) : (
             <p>
-              {state === "portal"
-                ? "You are signed in. Team applications are closed."
-                : state === "admin"
-                  ? "Staff authorization verified. Administrative workflows are in development."
-                  : state === "denied"
-                    ? "This account has no staff assignment."
-                    : "Account access could not be verified."}
+              {state === "admin"
+                ? "Staff authorization verified. Administrative workflows are in development."
+                : state === "denied"
+                  ? "This account has no staff assignment."
+                  : "Account access could not be verified."}
             </p>
           )}
-          <button disabled={busy} onClick={logout}>
+          <button
+            className="quiet logout"
+            disabled={busy || protectDraft}
+            onClick={logout}
+          >
             Sign out
           </button>
         </>

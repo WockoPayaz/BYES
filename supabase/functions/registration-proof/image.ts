@@ -5,7 +5,13 @@ import { Buffer } from "node:buffer";
 export const limit = 2 * 1024 * 1024;
 
 function dimensions(width: number, height: number) {
-  if (!width || !height || width > 4096 || height > 4096 || width * height > 3_200_000)
+  if (
+    !width ||
+    !height ||
+    width > 4096 ||
+    height > 4096 ||
+    width * height > 3_200_000
+  )
     throw new Error("Image dimensions");
 }
 
@@ -19,7 +25,8 @@ function inspectJpeg(bytes: Buffer) {
     if (bytes[pos++] !== 255) break;
     while (bytes[pos] === 255) pos++;
     const marker = bytes[pos++];
-    if (marker === 0xd9 && pos === bytes.length && frames === 1 && scans) return;
+    if (marker === 0xd9 && pos === bytes.length && frames === 1 && scans)
+      return;
     const length = bytes.readUInt16BE(pos);
     if (length < 2 || pos + length > bytes.length) break;
     if (marker === 0xc0 || marker === 0xc2) {
@@ -32,7 +39,11 @@ function inspectJpeg(bytes: Buffer) {
       while (pos < bytes.length) {
         pos = bytes.indexOf(255, pos);
         if (pos < 0) throw new Error("Incomplete scan");
-        if (bytes[pos+1] === 0 || (bytes[pos+1] >= 0xd0 && bytes[pos+1] <= 0xd7)) pos += 2;
+        if (
+          bytes[pos + 1] === 0 ||
+          (bytes[pos + 1] >= 0xd0 && bytes[pos + 1] <= 0xd7)
+        )
+          pos += 2;
         else break;
       }
     }
@@ -46,26 +57,39 @@ export function normalize(input: Uint8Array): Uint8Array {
   let pixels;
   if (b.readUInt16BE() === 0xffd8) {
     inspectJpeg(b);
-    pixels = jpeg.decode(b, { tolerantDecoding: false, maxMemoryUsageInMB: 80, maxResolutionInMP: 3.2 });
+    pixels = jpeg.decode(b, {
+      tolerantDecoding: false,
+      maxMemoryUsageInMB: 80,
+      maxResolutionInMP: 3.2,
+    });
   } else {
-    if (b.subarray(0,8).toString("hex") !== "89504e470d0a1a0a" ||
-        b.toString("ascii",12,16) !== "IHDR" || b.readUInt32BE(8) !== 13) throw new Error("Invalid PNG");
+    if (
+      b.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a" ||
+      b.toString("ascii", 12, 16) !== "IHDR" ||
+      b.readUInt32BE(8) !== 13
+    )
+      throw new Error("Invalid PNG");
     dimensions(b.readUInt32BE(16), b.readUInt32BE(20));
     // Bound inflation with a non-interlaced scanline budget.
     if (b[24] > 8 || b[28] !== 0) throw new Error("Unsupported PNG");
     let end = false;
     for (let pos = 8; pos < b.length;) {
-      const type = b.toString("ascii",pos+4,pos+8);
+      const type = b.toString("ascii", pos + 4, pos + 8);
       const length = b.readUInt32BE(pos);
       pos += 12 + length;
-      if (pos > b.length || ["acTL","fcTL","fdAT"].includes(type)) throw new Error("Invalid PNG");
+      if (
+        pos > b.length ||
+        (type === "IHDR" && pos !== 33) ||
+        ["acTL", "fcTL", "fdAT"].includes(type)
+      )
+        throw new Error("Invalid PNG");
       if (type === "IEND") {
         if (length || pos !== b.length) throw new Error("Invalid PNG end");
         end = true;
       }
     }
     if (!end) throw new Error("Incomplete PNG");
-    pixels = png.PNG.sync.read(b, {checkCRC: true});
+    pixels = png.PNG.sync.read(b, { checkCRC: true });
   }
   const output = jpeg.encode(pixels, 84).data;
   if (output.length > limit) throw new Error("Encoded image size");

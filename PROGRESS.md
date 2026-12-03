@@ -103,3 +103,9 @@ The organizer withdrew the second administrator request. Removed the local email
 ## Pass 4 · Registration backend
 
 Added owner-scoped, revision-checked draft and submit operations around the existing admission transaction. Document operations keep both private buckets sealed and require a verified worker call. Added a rollback-only synthetic integration fixture. Local PostgreSQL 17 passed the new draft, evidence, closure and duplicate-submit checks and the existing role, lifecycle and concurrent reservation checks. Hosted application and browser checks are pending.
+
+### Participant portal and browser checkpoint
+
+The loopback Google account portal now includes the four-step application, verified leader email, stable member slots, private image upload and preview, authority confirmation, submission receipt and lifecycle history. Draft edits use a serial debounced writer and a server revision. The same leader can resume on a fresh session. Unsaved edits and selected images exist only in memory. The public registration guide links to the portal on configured loopback hosts.
+
+Ran the four-step flow in Chrome through local PostgREST, PostgreSQL and the Deno worker with disposable Auth and Storage contracts. The fee and three reserved seats matched the submitted receipt. Inspected registration at 360, 390, 768, 1024 and 1440 px and captured the four steps at 390 and 1440 px. The public motion, navigation, calculator, accessibility and Karachi cutoff regression passed at all ten existing widths. Google PKCE, session expiry, staff denial and logout passed with the existing browser identity fixture.

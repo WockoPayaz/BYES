@@ -169,33 +169,45 @@ export type Database = {
       participants: {
         Row: {
           application_id: string
-          birth_date: string
+          birth_date: string | null
+          contact: string | null
           created_at: string
-          full_name: string
+          enrollment: string | null
+          full_name: string | null
+          grade: string | null
           id: string
           institution: string | null
           is_leader: boolean
+          position: number | null
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           application_id: string
-          birth_date: string
+          birth_date?: string | null
+          contact?: string | null
           created_at?: string
-          full_name: string
+          enrollment?: string | null
+          full_name?: string | null
+          grade?: string | null
           id?: string
           institution?: string | null
           is_leader?: boolean
+          position?: number | null
           updated_at?: string
         }
         Update: {
           application_id?: string
-          birth_date?: string
+          birth_date?: string | null
+          contact?: string | null
           created_at?: string
-          full_name?: string
+          enrollment?: string | null
+          full_name?: string | null
+          grade?: string | null
           id?: string
           institution?: string | null
           is_leader?: boolean
+          position?: number | null
           updated_at?: string
         }
         Relationships: [
@@ -269,6 +281,21 @@ export type Database = {
       my_staff_roles: {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["staff_role"][]
+      }
+      proof_operation: {
+        Args: {
+          doc_kind?: string
+          expected?: number
+          object_key?: string
+          operation: string
+          owner_id?: string
+          person?: string
+        }
+        Returns: Json
+      }
+      registration: {
+        Args: { action: string; expected?: number; payload?: Json }
+        Returns: Json
       }
       team_payment_instructions: { Args: { team: string }; Returns: string }
     }
