@@ -50,6 +50,7 @@ try {
     "synthetic",
   ].join(".");
   let staff = false,
+    needsEnrollment = false,
     expired = false,
     exchange = false;
   const wizardTest = process.argv.includes("--registration");
@@ -79,7 +80,18 @@ try {
     if (url.pathname.endsWith("/logout")) return json({});
     if (url.pathname.endsWith("/my_staff_roles"))
       return json(staff ? ["event_staff"] : []);
-    if (url.pathname.endsWith("/has_staff_assignment")) return json(false);
+    if (url.pathname.endsWith("/has_staff_assignment"))
+      return json(needsEnrollment);
+    if (url.pathname.endsWith("/factors") && req.method() === "POST")
+      return json({
+        id: randomUUID(),
+        type: "totp",
+        totp: {
+          qr_code: "<svg xmlns='http://www.w3.org/2000/svg'/>",
+          secret: "TESTONLY",
+          uri: "otpauth://totp/test",
+        },
+      });
     if (url.pathname.endsWith("/team_payment_instructions")) {
       assert(
         [
@@ -157,6 +169,15 @@ try {
   await p.getByRole("button", { name: "Sign out" }).waitFor();
   await p.goto(origin + "/admin/");
   await p.getByText("This account has no staff assignment.").waitFor();
+  needsEnrollment = true;
+  await p.reload();
+  await p
+    .getByRole("button", { name: "Set up or verify authenticator" })
+    .click();
+  await p.getByLabel("Six-digit code").waitFor();
+  await p.getByText("Enter the setup key manually").click();
+  await p.getByText("TESTONLY").waitFor();
+  needsEnrollment = false;
   staff = true;
   await p.reload();
   await p

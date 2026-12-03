@@ -81,7 +81,7 @@ Deno.serve(async (req) => {
     if (
       !uuid.test(person) ||
       !Number.isSafeInteger(expected) ||
-      !["upload", "preview", "remove"].includes(op || "")
+      !["upload", "preview", "review-preview", "remove"].includes(op || "")
     )
       return reply(400, "Invalid document request");
     const call = (operation: string, extra: Record<string, unknown> = {}) =>
@@ -92,8 +92,20 @@ Deno.serve(async (req) => {
         expected,
         ...extra,
       });
-    if (op === "preview") {
-      const { data: key, error } = await call("preview");
+    if (op === "preview" || op === "review-preview") {
+      // getUser above validated this exact bearer with Auth. Read assurance
+      // only from its signed payload, never user metadata or request headers.
+      const claims = JSON.parse(
+        atob(bearer.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")),
+      );
+      const { data: key, error } =
+        op === "preview"
+          ? await call("preview")
+          : await service.rpc("review_proof", {
+              person,
+              verified_actor: user.id,
+              verified_aal: claims.aal ?? "",
+            });
       if (error) return reply(403, "Document unavailable");
       const file = await bucket.download(key);
       if (file.error || !file.data) return reply(404, "Document unavailable");

@@ -24,6 +24,13 @@ export function ParticipantPortal({
   const [attempt, setAttempt] = useState(0);
   const app = data?.application;
   useEffect(() => {
+    if (editing || loading) return;
+    const refresh = () => setAttempt((n) => n + 1);
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, [editing, loading]);
+  useEffect(() => {
+    if (editing || loading) return;
     let active = true;
     registration("read")
       .then((result) => {
@@ -41,7 +48,7 @@ export function ParticipantPortal({
     return () => {
       active = false;
     };
-  }, [attempt]);
+  }, [attempt, editing, loading]);
   useEffect(() => {
     let active = true;
     if (
@@ -205,6 +212,28 @@ export function ParticipantPortal({
             <aside className="portal-aside">
               {app ? (
                 <>
+                  {!!data.notices?.length && (
+                    <section aria-label="Notifications">
+                      <h3>Notifications</h3>
+                      <ol className="timeline">
+                        {data.notices.map((n) => (
+                          <li key={n.id}>
+                            <strong>
+                              {n.code === "promoted"
+                                ? "Promoted from waitlist"
+                                : states[n.code as keyof typeof states]?.[0] ||
+                                  "Application update"}
+                            </strong>
+                            {n.member && <span>{n.member}</span>}
+                            {n.reason && <p>{n.reason}</p>}
+                            <time dateTime={n.at}>
+                              {formatDate(n.at)} · Karachi
+                            </time>
+                          </li>
+                        ))}
+                      </ol>
+                    </section>
+                  )}
                   <h3>Application timeline</h3>
                   <ol className="timeline">
                     {app.timeline.map((s, i) => (

@@ -20,6 +20,7 @@ export type Database = {
           event_id: string
           id: string
           leader_id: string
+          pricing_category: string | null
           registration_id: string | null
           reserved: number
           state: Database["public"]["Enums"]["application_state"]
@@ -35,6 +36,7 @@ export type Database = {
           event_id: string
           id?: string
           leader_id: string
+          pricing_category?: string | null
           registration_id?: string | null
           reserved?: number
           state?: Database["public"]["Enums"]["application_state"]
@@ -49,6 +51,7 @@ export type Database = {
           event_id?: string
           id?: string
           leader_id?: string
+          pricing_category?: string | null
           registration_id?: string | null
           reserved?: number
           state?: Database["public"]["Enums"]["application_state"]
@@ -138,25 +141,41 @@ export type Database = {
       }
       notifications: {
         Row: {
+          application_id: string | null
           created_at: string
           id: string
           message_code: string
+          participant_name: string | null
+          reason: string | null
           recipient: string
         }
         ComputedFields: never
         Insert: {
+          application_id?: string | null
           created_at?: string
           id?: string
           message_code: string
+          participant_name?: string | null
+          reason?: string | null
           recipient: string
         }
         Update: {
+          application_id?: string | null
           created_at?: string
           id?: string
           message_code?: string
+          participant_name?: string | null
+          reason?: string | null
           recipient?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "notifications_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "notifications_recipient_fkey"
             columns: ["recipient"]
@@ -274,6 +293,31 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_decide: {
+        Args: { operation: string; params: Json }
+        Returns: undefined
+      }
+      admin_read: { Args: { operation: string; params?: Json }; Returns: Json }
+      admin_registration: {
+        Args: {
+          confirmed: boolean
+          enabled: boolean
+          reason: string
+          version: string
+        }
+        Returns: undefined
+      }
+      admin_role: {
+        Args: {
+          assignment: Database["public"]["Enums"]["staff_role"]
+          confirmed: boolean
+          enabled: boolean
+          expected: Database["public"]["Enums"]["staff_role"][]
+          reason: string
+          target: string
+        }
+        Returns: undefined
+      }
       has_staff_assignment: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -296,6 +340,10 @@ export type Database = {
       registration: {
         Args: { action: string; expected?: number; payload?: Json }
         Returns: Json
+      }
+      review_proof: {
+        Args: { person: string; verified_aal: string; verified_actor: string }
+        Returns: string
       }
       team_payment_instructions: { Args: { team: string }; Returns: string }
     }

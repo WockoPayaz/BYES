@@ -7,12 +7,23 @@ import { chromium } from "playwright";
 import { createServer as vite } from "vite";
 import assert from "node:assert/strict";
 import { checkWizard } from "./registration-browser.mjs";
+import { checkAdmin } from "./admin-browser.mjs";
 
 // Disposable Auth and Storage contracts. PostgREST, the migration, the Edge
 // handler, the image codecs, the browser client and the HTTP transfers are real.
 export async function localRegistration({ query, token, endpoint, edgePort }) {
   const id = randomUUID(),
     email = "fixture@example.invalid";
+  const reviewer = randomUUID();
+  await query(
+    "insert into auth.users(id,email) values($1,'reviewer@example.invalid')",
+    [reviewer],
+  );
+  await query(
+    "insert into byes_private.roles(user_id,role) values($1,'registration_officer')",
+    [reviewer],
+  );
+  const reviewToken = token(reviewer);
   await query("insert into auth.users(id,email) values($1,$2)", [id, email]);
   await query(
     "update public.events set registration_enabled=true,early_until=now()+interval '1 day',closes_at=now()+interval '2 days',capacity=100 where edition=2026",
@@ -50,9 +61,15 @@ export async function localRegistration({ query, token, endpoint, edgePort }) {
       for await (const chunk of req) chunks.push(chunk);
       const bytes = Buffer.concat(chunks);
       if (path === "/auth/v1/user")
-        return req.headers.authorization === "Bearer " + access
-          ? send(200, user)
-          : send(401, {});
+        return req.headers.authorization === "Bearer " + reviewToken
+          ? send(200, {
+              ...user,
+              id: reviewer,
+              email: "reviewer@example.invalid",
+            })
+          : req.headers.authorization === "Bearer " + access
+            ? send(200, user)
+            : send(401, {});
       if (path.startsWith("/storage/v1/object/")) {
         if (req.headers.authorization !== "Bearer " + secret)
           return send(403, {});
@@ -221,6 +238,25 @@ export async function localRegistration({ query, token, endpoint, edgePort }) {
       total_pkr: "7500",
     });
     assert.equal(objects.size, 3);
+    const staffPage = await browser.newPage();
+    await staffPage.addInitScript(
+      (s) => localStorage.setItem("sb-127-auth-token", JSON.stringify(s)),
+      {
+        ...session,
+        access_token: reviewToken,
+        user: { ...user, id: reviewer, email: "reviewer@example.invalid" },
+      },
+    );
+    const team = (
+      await query("select id from public.applications where leader_id=$1", [id])
+    ).rows[0].id;
+    await checkAdmin({
+      page: staffPage,
+      leaderPage: page,
+      team,
+      endpoint,
+      access: reviewToken,
+    });
     console.log(
       "Full browser flow passed through real local PostgREST, PostgreSQL and Deno proof processing with synthetic Auth/Storage contracts.",
     );

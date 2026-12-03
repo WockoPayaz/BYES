@@ -121,3 +121,33 @@ Final hosted inventory showed ten migration versions, both private buckets, one 
 ESLint, frontend TypeScript, Deno worker type checking and the production build passed. The local end-to-end browser run used real PostgREST, PostgreSQL and worker code with synthetic Auth and Storage contracts. Separate hosted tests exercised real Auth and Storage services. Browser regressions covered all requested widths, draft reload and return after logout, a dropped response after a committed save, failed-save retry, photo retry, eligibility and payment visibility, and the existing auth and public-site suites. See [registration screenshots](output/playwright/pass-4). Screenshots use synthetic records. Camera capture and OAuth inside Instagram were not exercised on physical devices. No new human Google sign-in was required for the synthetic tests.
 
 Before opening collection, the organizer must approve safeguarding, privacy contact and retention arrangements, confirm provisional seat reservations and the correction window, assign private-file cleanup and review responsibilities, and complete the pending administrator authenticator enrollment. Verify camera capture and external-browser sign-in on target devices. Receipt submission and staff review interfaces are outside Pass 4.
+
+## Pass 5 · Admin dashboard and eligibility verification
+
+Verified the clean Pass 4 checkout against the GitHub branch tip at b78911a. Created codex/pass-5-admin-eligibility at that commit. The management interface will use the existing stage-scoped roles, independent review, edition seat ledger and loopback account gate.
+
+### Implementation checkpoint
+
+Added stage-scoped case search, aggregate seat counts, CSV projection, participant decisions by review round and revision-bound lifecycle actions. Role changes use the existing assignments and MFA lookup. The participant snapshot includes owner-scoped persistent notices. The worker streams approved review requests, and the browser offers temporary zoom and rotation. Initial TypeScript and ESLint checks passed. Verified the development name and project reference. Its dry run listed only the Pass 5 migration.
+
+### Local and browser verification
+
+The disposable PostgreSQL suite passed the role and edition-setting guards, participant correction restrictions, resubmission, stale versions, complete-team approval, release and waitlist promotion. It checked a second page of results with 21 synthetic applications. Chrome exercised search, queue selection, CSV download, preview zoom and rotation, mobile approval and a leader notification against real PostgREST and the Deno worker. Two simultaneous review requests using one version produced exactly one successful write. The public motion, navigation, fee calculator, Karachi cutoff and accessibility regression passed at all ten existing viewport sizes.
+
+The hosted preflight found the closed 2026 edition, zero applications and one Super Admin in byes-2026-dev. Applied the review migration and deployed only registration-proof with JWT verification enabled. The hosted rollback-only registration and review suites passed. A follow-up migration orders multiple transitions within one transaction by insertion time.
+
+### Hosted development verification and handoff · December 3, 2026
+
+The final database has 12 migrations. The registration-proof worker is version 3 with JWT verification enabled. The final hosted review transaction passed, including chronological correction history, fixed membership, locked prices, promotion, approval and payment instructions. Two synthetic teams competing for the last three seats produced one reservation.
+
+The hosted direct API suite used temporary Auth accounts and real TOTP enrollment and verification. It passed AAL1 denial, AAL2 role grant and revocation, self-edit denial, dashboard counts and scoped export, finance isolation, no-store private JPEG preview, two-administrator concurrency, complete-team approval and persistent leader notification. The oversized upload again received HTTP 503 at the hosted gateway versus HTTP 413 from the local worker. The existing object and revision survived. The client now distinguishes a size rejection from a service interruption and suggests retrying with a smaller image when appropriate.
+
+After cleanup, the closed development edition had zero applications, member reviews, notifications, proof objects, queued objects, fixture editions or synthetic Auth accounts. One staff assignment and one verified factor remained for the existing Super Admin. Immutable audit entries retain opaque synthetic IDs, actions and test reasons. The waitlist is disabled and bank instructions are unconfigured. The security advisor's sole finding was the prior leaked-password protection warning on this Google-only project.
+
+TypeScript, ESLint, Deno worker checking and the production build passed. Chrome verified authenticator setup, the four-step registration regression at five widths, participant-specific correction and resubmission, private preview controls, mobile review, the CSV download and updated portal. A compiled public-hostname smoke test for login, portal, administration and the registration guide made zero external requests. Physical mobile devices, a fresh human Google sign-in and a production deployment were outside this verification.
+
+| Dashboard | Review | Leader portal |
+| --- | --- | --- |
+| [Desktop](output/playwright/pass-5/dashboard-desktop.png) · [Phone](output/playwright/pass-5/dashboard-phone.png) | [Desktop](output/playwright/pass-5/review-desktop.png) · [Phone](output/playwright/pass-5/review-phone.png) | [Correction](output/playwright/pass-5/portal-correction.png) · [Approval](output/playwright/pass-5/portal-approved.png) |
+
+Before opening registration, the organizer should assign the intended reviewers, supply approved combined-payment instructions and settle safeguarding, privacy contact, retention, cleanup ownership and the correction window. Confirm reservation and waitlist policy before changing either operational setting. The current review round requires verification of the resubmitted roster. Identity correction and possible substitution require an officer's judgment against the evidence. Receipt submission remains outside Pass 5.

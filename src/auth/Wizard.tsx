@@ -235,8 +235,24 @@ export function Wizard({
       } else selectStep(step + 1);
     });
   }
+  const correction =
+    app.state === "changes_required"
+      ? initial.notices?.find((n) => n.code === "changes_required")
+      : null;
   return (
     <section className="wizard">
+      {correction && (
+        <aside aria-label="Requested correction">
+          <h3>
+            Requested correction
+            {correction.member ? " · " + correction.member : ""}
+          </h3>
+          <p>
+            {correction.reason ||
+              "Review your details and submit the corrected application."}
+          </p>
+        </aside>
+      )}
       <nav aria-label="Application steps">
         <ol className="steps">
           {titles.map((t, i) => (

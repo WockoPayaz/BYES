@@ -66,6 +66,8 @@ try {
   assert.equal((await query("select member from byes_private.proof_queue where object_id=$1",[pending])).rows[0].member,null);
   await query("select public.proof_operation('collected',object_key=>$1)",[pending]);
   await query(await readFile("scripts/registration-transaction.sql", "utf8"));
+  await query(await readFile("scripts/admin-transaction.sql", "utf8"));
+  console.log("Admin roles, assurance, review rounds, stale writes, cancellation, promotion, notifications, payment gating, export and audit checks passed.");
   console.log("Registration RPC, persistent drafts, evidence association, optimistic revisions and idempotent submission passed.");
   for (const id of ids) await query("insert into auth.users values($1)", [id]);
   await query("select byes_private.bootstrap_super_admin($1)", [superAdmin]);

@@ -22,6 +22,13 @@ export type Application = Draft & {
   timeline: { state: Enums<"application_state">; at: string }[];
 };
 export type Snapshot = {
+  notices?: {
+    id: string;
+    at: string;
+    code: string;
+    member: string | null;
+    reason: string | null;
+  }[];
   email: string;
   open: boolean;
   min: number;
@@ -89,6 +96,8 @@ export const states = {
 } satisfies Record<Enums<"application_state">, [string, string]>;
 
 const messages: Record<string, string> = {
+  "Correct the named participant only":
+    "Change identity details only for the participant named in your correction notice.",
   "Registration closed":
     "Registration is closed. Your last saved draft is available in the portal.",
   "Draft changed":
@@ -177,7 +186,7 @@ export async function compress(file: File): Promise<Blob> {
 }
 
 export async function proofRequest(
-  operation: "upload" | "remove" | "preview",
+  operation: "upload" | "remove" | "preview" | "review-preview",
   member: string,
   revision: number,
   kind?: string,
@@ -206,7 +215,7 @@ export async function proofRequest(
     req.setRequestHeader("x-member", member);
     req.setRequestHeader("x-revision", String(revision));
     if (kind) req.setRequestHeader("x-document-type", kind);
-    req.responseType = operation === "preview" ? "blob" : "json";
+    req.responseType = operation.endsWith("preview") ? "blob" : "json";
     req.timeout = 60_000;
     req.upload.onprogress = (e) => {
       if (e.lengthComputable)
@@ -226,11 +235,15 @@ export async function proofRequest(
           new Error(
             req.status === 401
               ? "Session expired. Sign in again."
-              : req.status === 409
-                ? "The application changed or is closed. Reload the saved draft."
-                : req.status === 422
-                  ? "The server could not verify this image. Choose another JPEG or PNG."
-                  : "Document request failed. Retry or choose another image.",
+              : req.status === 413
+                ? "The upload exceeds 2 MiB. Crop the document and try again."
+                : req.status === 503 && operation === "upload"
+                  ? "Upload interrupted. Retry, or crop the photo and try a smaller image."
+                  : req.status === 409
+                    ? "The application changed or is closed. Reload the saved draft."
+                    : req.status === 422
+                      ? "The server could not verify this image. Choose another JPEG or PNG."
+                      : "Document request failed. Retry or choose another image.",
           ),
         );
     };

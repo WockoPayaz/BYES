@@ -59,3 +59,7 @@ See [backend architecture](BACKEND_ARCHITECTURE.md), [security and draft retenti
 The participant portal supports a four-step leader application, backend draft recovery, one private age image per participant, review with authority confirmation, and the application lifecycle timeline. Institution is optional for all participants. Education status supports enrolled students, private candidates and people outside education. Contact uses the leader phone for the leader and one phone for each other member. There is no identity-number field. Eligibility approval unlocks the existing bank instructions. Payment submission and organizer interfaces belong to later passes.
 
 The 2026 edition stays closed. Capacity reservation on complete submission, the correction window, privacy and safeguarding arrangements, retention and the operational owner of private-file cleanup require organizer review before launch.
+
+## Pass 5 · Administration and eligibility in development
+
+The protected dashboard provides edition totals, a review queue, scoped search and CSV export. Independent registration officers review individual participants and approve complete teams. Leaders receive correction instructions and application decisions in their portal. Approval unlocks the team's payment instructions. Rejection and cancellation release seats through the existing lifecycle. Super Admins manage staff assignments and the existing development registration switch. Receipt collection and finance verification remain later work.
