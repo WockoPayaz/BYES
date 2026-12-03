@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { createHmac, randomBytes } from "node:crypto";
 import { once } from "node:events";
 import assert from "node:assert/strict";
+import { localRegistration } from "./local-registration-e2e.mjs";
 
 export async function checkDataAPI({
   binary,
@@ -10,6 +11,7 @@ export async function checkDataAPI({
   password,
   ids,
   teams,
+  query,edgePort,
 }) {
   const signingKey = randomBytes(32).toString("hex");
   const proc = spawn(binary, [], {
@@ -42,17 +44,17 @@ export async function checkDataAPI({
     ).slice(-2000);
   });
   const stopped = once(proc, "exit");
-  function token(user) {
+  function token(user,role="authenticated") {
     const base = (obj) =>
       Buffer.from(JSON.stringify(obj)).toString("base64url");
     const body =
       base({ alg: "HS256", typ: "JWT" }) +
       "." +
       base({
-        role: "authenticated",
+        role,
         sub: user,
         aal: "aal2",
-        exp: Math.floor(Date.now() / 1000) + 120,
+        exp: Math.floor(Date.now() / 1000) + 3600,
       });
     return (
       body +
@@ -101,6 +103,7 @@ export async function checkDataAPI({
       assert.equal(roles.status, 404);
     }
     console.log("Direct PostgREST HTTP checks passed for six identities.");
+    if(process.env.BYES_DENO) await localRegistration({query,token,endpoint,edgePort});
   } finally {
     if (proc.exitCode === null) {
       proc.kill();

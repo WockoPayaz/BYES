@@ -53,3 +53,9 @@ The intended product includes team applications, eligibility and payment verific
 The development edition uses database-owned prices, age and capacity rules, a closed registration switch, an optional waitlist and inclusive Karachi deadlines. Only leaders need accounts. Confirmed team membership is locked. The public registration guide stays informational. Locally configured account pages use Google OAuth with PKCE as the sole sign-in method. Staff access uses server-side role assignments and MFA. Document collection, payments and the registration interface await later review.
 
 See [backend architecture](BACKEND_ARCHITECTURE.md), [security and draft retention policy](SECURITY_MODEL.md) and [development setup](SUPABASE_SETUP.md).
+
+## Pass 4 · Team applications in development
+
+The participant portal supports a four-step leader application, backend draft recovery, one private age image per participant, review with authority confirmation, and the application lifecycle timeline. Institution is optional for all participants. Education status supports enrolled students, private candidates and people outside education. Contact uses the leader phone for the leader and one phone for each other member. There is no identity-number field. Eligibility approval unlocks the existing bank instructions. Payment submission and organizer interfaces belong to later passes.
+
+The 2026 edition stays closed. Capacity reservation on complete submission, the correction window, privacy and safeguarding arrangements, retention and the operational owner of private-file cleanup require organizer review before launch.

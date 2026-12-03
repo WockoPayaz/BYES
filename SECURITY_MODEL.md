@@ -41,3 +41,11 @@ After the event and approved retention period, an authorized operator selects el
 Client errors should be generic. Exclude auth callback parameters, provider tokens, signed URLs, personal details and receipt content from telemetry. Serve with HTTPS outside loopback, no third-party analytics on account pages and reviewed no-store headers before offering sensitive responses. Do not copy real registration data into development.
 
 The hosted public read RPCs execute as the caller. The authenticated role can read only its own role assignment, and the private column grants for bank instructions require an eligible application owned by the caller. Elevated functions for private workflows remain outside the exposed API schema.
+
+## Pass 4 implemented controls
+
+The Pass 3 statements about future upload and draft endpoints describe the earlier checkpoint. The development portal now uses the registration and registration-proof interfaces described in BACKEND_ARCHITECTURE.md. Private table grants, direct Storage denial, Google-only authentication, staff MFA and the public deployment's loopback gate remain in effect.
+
+Draft access checks confirmed Auth email and ownership, independently of staff roles. Team IDs and revisions bind writes to the displayed application. The worker derives the owner from a verified bearer. User input cannot select a bucket or object key or mark evidence validated. The image endpoint accepts single-frame JPEG or supported PNG within 2 MiB, bounds decoded dimensions and pixel count and re-encodes to JPEG. The browser compresses photos towards 500 KB and offers local preview. Server byte limits apply independently. Camera selection depends on device support. Upload progress reaches verification before the server reports success. Expired credentials, stale writes and failed uploads leave the last committed draft available.
+
+The review step explains private eligibility processing and asks the leader to confirm authority for all members. The organizer still needs to approve the safeguarding procedure, privacy contact, retention periods, vendor arrangements and responsible reviewers before collecting real documents. No parental consent form has been introduced. The development edition remains closed.

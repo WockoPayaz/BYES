@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { chromium } from "playwright";
 import { createServer } from "vite";
+import { registrationFixture, checkWizard } from "./registration-browser.mjs";
 
 // Owned loopback fixture. All Auth and Data API traffic is intercepted in the browser.
 const api = "http://127.0.0.1:55439";
@@ -51,6 +52,9 @@ try {
   let staff = false,
     expired = false,
     exchange = false;
+  const wizardTest = process.argv.includes("--registration");
+  const registration = registrationFixture(user.email);
+  registration.data.open = wizardTest;
   await p.route(api + "/**", async (route) => {
     const req = route.request(),
       url = new URL(req.url());
@@ -76,6 +80,22 @@ try {
     if (url.pathname.endsWith("/my_staff_roles"))
       return json(staff ? ["event_staff"] : []);
     if (url.pathname.endsWith("/has_staff_assignment")) return json(false);
+    if (url.pathname.endsWith("/team_payment_instructions")) {
+      assert(
+        [
+          "awaiting_payment",
+          "payment_submitted",
+          "payment_changes_required",
+          "confirmed",
+        ].includes(registration.data.application.state),
+      );
+      return json("Synthetic bank instructions");
+    }
+    if (
+      url.pathname.endsWith("/registration") ||
+      url.pathname.endsWith("/registration-proof")
+    )
+      return registration.handle(route);
     throw Error("Unexpected fixture endpoint " + url.pathname);
   });
   await p.goto(origin + "/admin/");
@@ -93,6 +113,46 @@ try {
   await p.waitForURL(origin + "/portal/");
   await p.getByText("You are signed in.", { exact: false }).waitFor();
   assert(exchange);
+  if (wizardTest) {
+    await checkWizard(p, registration, async () => {
+      await p.getByRole("button", { name: "Sign out" }).click();
+      await p.waitForURL("**/login/?next=*");
+      await p.getByRole("button", { name: "Continue with Google" }).click();
+      await p.waitForURL(api + "/auth/v1/authorize**");
+      await p.goto(origin + "/auth/callback/?code=synthetic");
+      await p.waitForURL(origin + "/portal/");
+    });
+    for (const [state, label] of Object.entries({
+      under_review: "Under eligibility review",
+      changes_required: "Corrections requested",
+      waitlisted: "On the waitlist",
+      awaiting_payment: "Eligibility approved",
+      rejected: "Application rejected",
+      cancelled: "Application cancelled",
+      confirmed: "Registration confirmed",
+      payment_submitted: "Payment under review",
+      payment_changes_required: "Payment correction requested",
+    })) {
+      registration.data.application.state = state;
+      await p.reload();
+      await p.locator(".state-label").filter({ hasText: label }).waitFor();
+      if (
+        [
+          "awaiting_payment",
+          "payment_submitted",
+          "payment_changes_required",
+          "confirmed",
+        ].includes(state)
+      )
+        await p.getByText("Synthetic bank instructions").waitFor();
+      else
+        assert.equal(
+          await p.getByText("Synthetic bank instructions").count(),
+          0,
+        );
+    }
+    registration.data.application.state = "submitted";
+  }
   await p.reload();
   await p.getByRole("button", { name: "Sign out" }).waitFor();
   await p.goto(origin + "/admin/");

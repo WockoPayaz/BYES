@@ -56,6 +56,15 @@ try {
   for (const f of (await readdir("supabase/migrations")).sort())
     await query(await readFile("supabase/migrations/" + f, "utf8"));
   await query(await readFile("supabase/seed.sql", "utf8"));
+  const pending = (await query("insert into byes_private.proof_queue(member,revision,due) values(gen_random_uuid(),0,now()) returning object_id")).rows[0].object_id;
+  const finishing = await client();
+  await finishing.query("begin");
+  await finishing.query("select object_id from byes_private.proof_queue where object_id=$1 for update",[pending]);
+  assert.deepEqual((await query("select public.proof_operation('garbage') as batch")).rows[0].batch,[]);
+  await finishing.query("rollback");
+  assert.deepEqual((await query("select public.proof_operation('garbage') as batch")).rows[0].batch,[pending]);
+  assert.equal((await query("select member from byes_private.proof_queue where object_id=$1",[pending])).rows[0].member,null);
+  await query("select public.proof_operation('collected',object_key=>$1)",[pending]);
   await query(await readFile("scripts/registration-transaction.sql", "utf8"));
   console.log("Registration RPC, persistent drafts, evidence association, optimistic revisions and idempotent submission passed.");
   for (const id of ids) await query("insert into auth.users values($1)", [id]);
@@ -159,7 +168,13 @@ try {
       password,
       ids,
       teams,
+      query,edgePort:await availablePort(),
     });
+  // The optional browser flow used a disposable leader and an open edition.
+  if(process.env.BYES_DENO && process.env.BYES_POSTGREST) {
+    await query("update public.applications set state='cancelled',reserved=0 where leader_id<>all($1::uuid[])",[ids]);
+    await query("update public.events set registration_enabled=false");
+  }
   await query("set role anon");
   await assert.rejects(
     query("select * from public.participants"),

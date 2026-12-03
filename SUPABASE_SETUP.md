@@ -44,3 +44,15 @@ npm run test:db
 ## Current development connection
 
 The hosted project byes-2026-dev (vtzhmwkhysgnrkhfbsug) is verified and migrated. The callback allowlist, public API schema and Git-ignored local client settings have been configured. Resume at **Google and application URLs**, step 3. The precise Google redirect URI is `https://vtzhmwkhysgnrkhfbsug.supabase.co/auth/v1/callback`. After saving the Google provider, open the local login page and complete a sign-in with a permitted development account.
+
+## Pass 4 development operation
+
+The latest PROGRESS.md checkpoints supersede the earlier Google setup instructions. Google-only sign-in and the first administrator have already been verified. Use the existing local configuration at http://127.0.0.1:5174/portal/. The 2026 edition stays closed. No production frontend environment variables or provider changes are needed.
+
+Deploy incremental migrations through the verified development-project.ps1 plan/apply workflow. Deploy only registration-proof to the same verified reference with the CLI functions deploy command and its server-side bundler. The worker uses platform-injected server credentials. Never add them to VITE variables. Its browser origin allowlist is the local development origin. Use the Storage API for deletions.
+
+The worker collects overdue objects after successful mutations. During testing and before launch, an operator can drain the same queue independently with node scripts/collect-registration-proofs.mjs using BYES_DEV_STORAGE_SECRET in a trusted server process. The script targets only the named development project and the private age-proof bucket. Run it periodically and after an interrupted test once the one-hour upload intent expires. Configure an operator-owned recurring sweep and failure monitoring before opening registration. This queue handles abandoned and superseded objects. The organizer's approved retention procedure governs live records.
+
+For repeatable local tests run npm run test:db, npm run test:auth and npm run test:registration. Set BYES_POSTGREST to a verified binary to enable direct REST checks. Also set BYES_DENO to a Deno executable and free loopback port 5174 to exercise Chrome through real PostgREST, PostgreSQL and the actual image worker. This mode provides disposable Auth and Storage contracts. Browser captures are written to output/playwright/pass-4.
+
+On the verified hosted development project, run scripts/registration-transaction.sql using supabase db query with the explicit remote reference. Its synthetic open window exists solely inside a rolled-back transaction. For the hosted Auth, direct API, Storage and concurrency checks, set BYES_SUPABASE_CLI to the authorized CLI executable and run node scripts/hosted-registration-test.mjs. This script verifies the name and reference, consumes admin-generated synthetic sessions in memory, and provisionally creates a separate fixture edition with no public start route. It cleans up fixture identities, objects, applications and the edition. Never use real participant records in test runs.
