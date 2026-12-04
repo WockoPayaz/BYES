@@ -215,7 +215,9 @@ function Account() {
           <p>
             {staffLogin
               ? "Sign in with the Google account assigned to your staff role."
-              : "Only the team leader needs an account."}
+              : params.has("next")
+                ? "Sign in with your team leader’s Google account to continue. Your saved application is available after sign-in."
+                : "Only the team leader needs an account."}
           </p>
           {embedded ? (
             <p>

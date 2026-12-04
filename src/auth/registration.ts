@@ -22,10 +22,13 @@ export type Application = Draft & {
   timeline: { state: Enums<"application_state">; at: string }[];
 };
 export type Snapshot = {
+  verification?: Record<string, string>;
   notices?: {
     id: string;
     at: string;
     code: string;
+    read?: string | null;
+    title?: string | null;
     member: string | null;
     reason: string | null;
   }[];
@@ -67,7 +70,7 @@ export const states = {
   ],
   awaiting_payment: [
     "Eligibility approved",
-    "Your team can now make one combined payment.",
+    "Check the bank instructions below before transferring the locked team fee.",
   ],
   payment_submitted: [
     "Payment under review",
@@ -79,7 +82,7 @@ export const states = {
   ],
   confirmed: [
     "Registration confirmed",
-    "Your team is registered. Confirmed membership is locked.",
+    "Download your registration confirmation. Your confirmed roster is locked.",
   ],
   rejected: [
     "Application rejected",
@@ -186,13 +189,19 @@ export async function compress(file: File): Promise<Blob> {
 }
 
 export async function proofRequest(
-  operation: "upload" | "remove" | "preview" | "review-preview" | "receipt-upload" | "receipt-preview",
+  operation:
+    | "upload"
+    | "remove"
+    | "preview"
+    | "review-preview"
+    | "receipt-upload"
+    | "receipt-preview",
   member: string,
   revision: number,
   kind?: string,
   file?: Blob,
   progress?: (n: number) => void,
-  headers: Record<string,string> = {},
+  headers: Record<string, string> = {},
 ): Promise<Blob | number | string> {
   const {
     data: { session },
@@ -212,7 +221,8 @@ export async function proofRequest(
       "apikey",
       import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
     );
-    for (const [key,value] of Object.entries(headers)) req.setRequestHeader(key,value);
+    for (const [key, value] of Object.entries(headers))
+      req.setRequestHeader(key, value);
     req.setRequestHeader("x-operation", operation);
     req.setRequestHeader("x-member", member);
     req.setRequestHeader("x-revision", String(revision));

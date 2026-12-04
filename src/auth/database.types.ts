@@ -141,32 +141,41 @@ export type Database = {
       }
       notifications: {
         Row: {
+          announcement: string | null
           application_id: string | null
           created_at: string
           id: string
           message_code: string
           participant_name: string | null
+          read_at: string | null
           reason: string | null
           recipient: string
+          title: string | null
         }
         ComputedFields: never
         Insert: {
+          announcement?: string | null
           application_id?: string | null
           created_at?: string
           id?: string
           message_code: string
           participant_name?: string | null
+          read_at?: string | null
           reason?: string | null
           recipient: string
+          title?: string | null
         }
         Update: {
+          announcement?: string | null
           application_id?: string | null
           created_at?: string
           id?: string
           message_code?: string
           participant_name?: string | null
+          read_at?: string | null
           reason?: string | null
           recipient?: string
+          title?: string | null
         }
         Relationships: [
           {
@@ -318,6 +327,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      communications: {
+        Args: { args?: Json; operation: string }
+        Returns: Json
+      }
       finance_action: {
         Args: { operation: string; params?: Json }
         Returns: Json
@@ -327,10 +340,12 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      mail_job: { Args: { args?: Json; operation: string }; Returns: Json }
       my_staff_roles: {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["staff_role"][]
       }
+      portal_action: { Args: { args?: Json; operation: string }; Returns: Json }
       proof_operation: {
         Args: {
           doc_kind?: string

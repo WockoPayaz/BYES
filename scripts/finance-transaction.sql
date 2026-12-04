@@ -81,17 +81,20 @@ do $$ declare f pay_fixture; pid uuid; second_id uuid; args jsonb; d jsonb; stat
  stats:=public.finance_report();assert (stats->'metrics'->>'Verified revenue')::numeric=base+7500;
  assert (public.finance_report(jsonb_build_object('export',true,'state','confirmed','q','TEST-'||f.team))->'rows'->0->>'verified')::int=7500;
  assert exists(select from public.applications where id=f.team and reserved=3 and state='confirmed');
- assert exists(select from public.notifications where application_id=f.team and message_code='confirmed');
+ assert (select count(*) from public.notifications where application_id=f.team and message_code='confirmed')=1;
+ assert (select count(*) from public.notifications where application_id=f.team and message_code='payment_changes_required')=1;
  assert not pg_temp.works('refund',args);
  perform pg_temp.who(f.chief);
  perform public.finance_action('refund',args||'{"amount":100}');
  assert not pg_temp.works('refund',args||'{"amount":100}');
+ assert (select count(*) from public.notifications where application_id=f.team and message_code='refund')=1;
  perform pg_temp.who(f.finance);
  d:=public.finance_action('detail',jsonb_build_object('team',f.second));
  args:=args||jsonb_build_object('team',f.second,'payment',second_id,'amount',12000,'version',d->>'version');
  assert not pg_temp.works('approve',args);
  perform public.finance_action('reject',args);
  assert exists(select from public.applications where id=f.second and state='rejected' and reserved=0);
+ assert exists(select from byes_private.mail_outbox m join public.notifications n on n.id=m.notice where n.application_id=f.second and m.kind='payment_rejected');
 end $$;
 -- Isolate queue pagination from any operational rows.
 create temp table page_fixture as select gen_random_uuid() as owner,gen_random_uuid() as team,n from generate_series(1,21) n;

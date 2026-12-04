@@ -178,3 +178,11 @@ ESLint, TypeScript, Deno checking and the production build passed. The full loca
 The hosted gateway returned HTTP 503 for the oversized-image regression; local size enforcement returned 413, and hosted saved evidence survived. The security advisor reported only the existing leaked-password-protection warning on the Google-only development project. Mobile testing used Chrome viewport emulation. Live bank transfers, physical devices and a fresh human Google sign-in were outside verification. Verified revenue is gross; recorded refunds appear separately. The implementation supports one exceptional refund record per verified payment.
 
 Before collection, the organizer must supply the bank details and combined-payment instructions, assign MFA-enabled finance reviewers with bank-record access, approve financial retention and exceptional refund procedures, and arrange ongoing cleanup. Public registration remains closed.
+
+## Pass 7 · Participant portal and communications
+
+Verified the clean Pass 6 baseline at 4f66c10 and the hosted byes-2026-dev project identity. Existing eligibility and finance notifications remain the source of truth. Additional transitions, read state, audience publication and a held-by-default email outbox extend the same transaction architecture.
+
+### Communications checkpoint
+
+Implemented owner-scoped notification controls and confirmation downloads, role-checked announcement publication and a held-by-default mail queue. The first full local run passed the registration, eligibility and finance journeys, publication, read persistence and confirmation download. The development preflight confirmed zero applications, closed registration and a single pending migration. Applied that migration to byes-2026-dev. All external transport tests use a mock.

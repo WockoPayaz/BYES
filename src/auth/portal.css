@@ -456,3 +456,5 @@ fieldset {
 .proof {
   overflow-wrap: anywhere;
 }
+
+.notice-marker { display: block; margin-block: .2rem; }

@@ -232,8 +232,13 @@ export function ParticipantPayment({
   }
   const bank = detail?.bank;
   return (
-    <section>
-      <h3>Combined payment instructions</h3>
+    <section id="payment">
+      <h3>
+        {state === "confirmed" || state === "payment_submitted"
+          ? "Payment history"
+          : "Combined payment instructions"}
+      </h3>
+      {!detail && !error && <p role="status">Loading payment details…</p>}
       {error && (
         <p role="alert">
           {error}{" "}
@@ -258,54 +263,62 @@ export function ParticipantPayment({
             <p>The organizer will provide bank instructions here.</p>
           ) : (
             <>
-              <dl className="team-facts">
-                {Object.entries({
-                  Bank: bank.bank,
-                  "Account holder": bank.holder,
-                  IBAN: bank.iban,
-                  "Account number": bank.account,
-                })
-                  .filter(([, v]) => v)
-                  .map(([k, v]) => (
-                    <div key={k}>
-                      <dt>{k}</dt>
-                      <dd>{v}</dd>
-                    </div>
-                  ))}
-              </dl>
-              <button
-                className="quiet"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(bank.iban);
-                    setMessage("IBAN copied.");
-                  } catch {
-                    setError("Select the IBAN above to copy it manually.");
-                  }
-                }}
+              <details
+                open={
+                  state === "awaiting_payment" ||
+                  state === "payment_changes_required"
+                }
               >
-                Copy IBAN
-              </button>
-              <button
-                className="quiet"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(
-                      [bank.bank, bank.holder, bank.iban, bank.account]
-                        .filter(Boolean)
-                        .join("\n"),
-                    );
-                    setMessage("Bank details copied.");
-                  } catch {
-                    setError(
-                      "Select the bank details above to copy them manually.",
-                    );
-                  }
-                }}
-              >
-                Copy bank details
-              </button>
-              <p className="bank">{bank.instructions}</p>
+                <summary>Bank transfer details</summary>
+                <dl className="team-facts">
+                  {Object.entries({
+                    Bank: bank.bank,
+                    "Account holder": bank.holder,
+                    IBAN: bank.iban,
+                    "Account number": bank.account,
+                  })
+                    .filter(([, v]) => v)
+                    .map(([k, v]) => (
+                      <div key={k}>
+                        <dt>{k}</dt>
+                        <dd>{v}</dd>
+                      </div>
+                    ))}
+                </dl>
+                <button
+                  className="quiet"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(bank.iban);
+                      setMessage("IBAN copied.");
+                    } catch {
+                      setError("Select the IBAN above to copy it manually.");
+                    }
+                  }}
+                >
+                  Copy IBAN
+                </button>
+                <button
+                  className="quiet"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(
+                        [bank.bank, bank.holder, bank.iban, bank.account]
+                          .filter(Boolean)
+                          .join("\n"),
+                      );
+                      setMessage("Bank details copied.");
+                    } catch {
+                      setError(
+                        "Select the bank details above to copy them manually.",
+                      );
+                    }
+                  }}
+                >
+                  Copy bank details
+                </button>
+                <p className="bank">{bank.instructions}</p>
+              </details>
               {["awaiting_payment", "payment_changes_required"].includes(
                 detail.state,
               ) && (

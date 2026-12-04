@@ -67,3 +67,7 @@ The protected dashboard provides edition totals, a review queue, scoped search a
 ## Pass 6 development implementation
 
 After complete eligibility approval, the leader receives versioned bank instructions for a single team transfer and submits one receipt with its transaction date, reference, amount and payment method. The locked early-bird or regular price applies regardless of payment date. Finance officers manually reconcile credits and can confirm, request a corrected submission or reject an invalid payment. The leader receives the decision in the portal. Super Admins manage bank instructions and record approved exceptional refunds. Public registration remains closed.
+
+## Pass 7 development implementation
+
+Leaders see current-round verification, next steps, durable notices with read state and a downloadable confirmation for a confirmed team. Super Admins can preview recipients and publish scoped portal announcements. Transactional email is implemented behind explicit organizer activation. Launch preparation and remaining approvals are tracked in LAUNCH_CHECKLIST.md.

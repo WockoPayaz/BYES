@@ -1,10 +1,29 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, ClipboardList } from "lucide-react";
+import { client } from "./config";
 import { ParticipantPayment } from "./Payment";
 import { price } from "../event";
 import { editable, registration, states, type Snapshot } from "./registration";
 import { Wizard } from "./Wizard";
 
+const paymentStages = [
+  "awaiting_payment",
+  "payment_submitted",
+  "payment_changes_required",
+  "confirmed",
+];
+function noticeLink(code: string, state: string, open: boolean) {
+  if (code === "confirmed" && state === "confirmed")
+    return ["#confirmation", "Download confirmation"];
+  if (code === "changes_required" && state === "changes_required" && open)
+    return ["#resume", "Review corrections"];
+  if (
+    paymentStages.includes(state) &&
+    (paymentStages.includes(code) || code === "refund")
+  )
+    return ["#payment", "View payment"];
+  return ["#application", "View application"];
+}
 const formatDate = (date: string) =>
   new Intl.DateTimeFormat("en-GB", {
     dateStyle: "medium",
@@ -48,6 +67,45 @@ export function ParticipantPortal({
       active = false;
     };
   }, [attempt, editing, loading]);
+  async function notice(operation: string, id?: string) {
+    if (!app) return;
+    const result = await client!.rpc("portal_action", {
+      operation,
+      args: { team: app.team, id },
+    });
+    if (result.error) setError("Could not update notifications. Please retry.");
+    else setAttempt((n) => n + 1);
+  }
+  async function confirmation() {
+    if (!app) return;
+    const { data, error } = await client!.rpc("portal_action", {
+      operation: "confirmation",
+      args: { team: app.team },
+    });
+    if (error || !data) {
+      setError("Confirmation unavailable. Refresh and retry.");
+      return;
+    }
+    const d = data as Record<string, string>;
+    const content = [
+      d.event + " · " + d.edition,
+      "REGISTRATION CONFIRMATION",
+      "",
+      d.team,
+      "Registration ID: " + d.registration,
+      "Participants: " + d.participants,
+      "Verified team fee: PKR " + d.fee,
+      "Confirmed: " + formatDate(d.confirmed) + " · Karachi",
+    ].join("\r\n");
+    const url = URL.createObjectURL(
+      new Blob([content], { type: "text/plain;charset=utf-8" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = d.registration + "-confirmation.txt";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   async function start() {
     setLoading(true);
     setError("");
@@ -90,14 +148,49 @@ export function ParticipantPortal({
             You are signed in. <strong>{data.email}</strong>
           </p>
           <div className="portal-spread">
-            <section>
+            <section id="application">
               <div className="sheet-heading">
                 <h2>{app?.name || "Team application"}</h2>
               </div>
               {app ? (
                 <>
                   <p className="state-label">{states[app.state][0]}</p>
-                  <p>{states[app.state][1]}</p>
+                  {!!data.notices?.length && (
+                    <a href="#notifications">
+                      Notifications (
+                      {data.notices.filter((n) => !n.read).length} unread)
+                    </a>
+                  )}
+                  <p>
+                    <strong>Next step</strong> · {states[app.state][1]}
+                  </p>
+                  {app.state === "confirmed" && (
+                    <button
+                      id="confirmation"
+                      onClick={() => void confirmation()}
+                    >
+                      Download registration confirmation
+                    </button>
+                  )}
+                  <details>
+                    <summary>Participant verification</summary>
+                    <ul>
+                      {app.members.map((m, i) => (
+                        <li key={m.id || i}>
+                          {m.name || "Unnamed participant"} ·{" "}
+                          {data.verification?.[m.id] ||
+                            ([
+                              "awaiting_payment",
+                              "payment_submitted",
+                              "payment_changes_required",
+                              "confirmed",
+                            ].includes(app.state)
+                              ? "approved"
+                              : "pending verification")}
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
                   <dl className="team-facts">
                     <div>
                       <dt>Team ID</dt>
@@ -130,6 +223,7 @@ export function ParticipantPortal({
               {(!app || editable(app)) &&
                 (data.open ? (
                   <button
+                    id="resume"
                     className="primary"
                     disabled={loading}
                     onClick={() => void start()}
@@ -193,23 +287,60 @@ export function ParticipantPortal({
             <aside className="portal-aside">
               {app ? (
                 <>
-                  {!!data.notices?.length && (
-                    <section aria-label="Notifications">
+                  {!data.notices?.length && (
+                    <section>
                       <h3>Notifications</h3>
+                      <p>
+                        No updates yet. Decisions and organizer messages will
+                        appear here.
+                      </p>
+                    </section>
+                  )}
+                  {!!data.notices?.length && (
+                    <section id="notifications" aria-label="Notifications">
+                      <h3>
+                        Notifications ·{" "}
+                        {data.notices.filter((n) => !n.read).length} unread
+                      </h3>
+                      <button
+                        disabled={data.notices.every((n) => n.read)}
+                        onClick={() => void notice("read_all")}
+                      >
+                        Mark all as read
+                      </button>
                       <ol className="timeline">
                         {data.notices.map((n) => (
                           <li key={n.id}>
                             <strong>
-                              {n.code === "promoted"
-                                ? "Promoted from waitlist"
-                                : states[n.code as keyof typeof states]?.[0] ||
-                                  "Application update"}
+                              {n.title ||
+                                (n.code === "refund"
+                                  ? "Exceptional refund update"
+                                  : n.code === "promoted"
+                                    ? "Promoted from waitlist"
+                                    : states[
+                                        n.code as keyof typeof states
+                                      ]?.[0] || "Application update")}
                             </strong>
-                            {n.member && <span>{n.member}</span>}
+                            {!n.read && (
+                              <small className="notice-marker">Unread</small>
+                            )}
+                            {n.member && (
+                              <span className="notice-marker">{n.member}</span>
+                            )}
                             {n.reason && <p>{n.reason}</p>}
                             <time dateTime={n.at}>
                               {formatDate(n.at)} · Karachi
                             </time>
+                            <a href={noticeLink(n.code, app.state, data.open)[0]}>
+                              {noticeLink(n.code, app.state, data.open)[1]}
+                            </a>{" "}
+                            <button
+                              onClick={() =>
+                                void notice(n.read ? "unread" : "read", n.id)
+                              }
+                            >
+                              Mark {n.read ? "unread" : "read"}
+                            </button>
                           </li>
                         ))}
                       </ol>

@@ -68,6 +68,8 @@ try {
   await query(await readFile("scripts/registration-transaction.sql", "utf8"));
   await query(await readFile("scripts/admin-transaction.sql", "utf8"));
   await query(await readFile("scripts/finance-transaction.sql", "utf8"));
+  await query(await readFile("scripts/communications-transaction.sql","utf8"));
+  console.log("Notifications, publication permissions, outbox leases, retry and duplicate prevention passed.");
   console.log("Payment gating, amount and duplicate checks, finance decisions, idempotence, refunds, reporting and capacity passed.");
   console.log("Admin roles, assurance, review rounds, stale writes, cancellation, promotion, notifications, payment gating, export and audit checks passed.");
   console.log("Registration RPC, persistent drafts, evidence association, optimistic revisions and idempotent submission passed.");

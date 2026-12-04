@@ -168,9 +168,11 @@ try {
           "payment_changes_required",
           "confirmed",
         ].includes(state)
-      )
+      ) {
+        if (["confirmed", "payment_submitted"].includes(state))
+          await p.getByText("Bank transfer details", { exact: true }).click();
         await p.getByText("Synthetic bank instructions").waitFor();
-      else
+      } else
         assert.equal(
           await p.getByText("Synthetic bank instructions").count(),
           0,

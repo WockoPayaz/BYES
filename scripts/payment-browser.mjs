@@ -104,6 +104,46 @@ export async function checkPayments(staff, leader) {
     .getByText("Synthetic bank credit verified.", { exact: true })
     .first()
     .waitFor();
+  const communicationDir = "output/playwright/pass-7";
+  await mkdir(communicationDir, { recursive: true });
+  const downloadConfirmation = leader.waitForEvent("download");
+  await leader
+    .getByRole("button", { name: "Download registration confirmation" })
+    .click();
+  assert.match(
+    await readFile(await (await downloadConfirmation).path(), "utf8"),
+    /REGISTRATION CONFIRMATION/,
+  );
+  await staff
+    .getByRole("button", { name: "Communications", exact: true })
+    .click();
+  await staff.getByLabel("Audience").selectOption("confirmed");
+  await staff.getByLabel("Title", { exact: true }).fill("Arrival information");
+  await staff
+    .getByLabel("Message", { exact: true })
+    .fill(
+      "Your confirmed team can check this portal for arrival instructions.",
+    );
+  await staff.getByRole("button", { name: "Save draft" }).click();
+  await staff.getByRole("button", { name: "Preview recipients" }).click();
+  await staff.getByRole("button", { name: /Confirm publication/ }).click();
+  await staff.getByText(/portal notifications/).waitFor();
+  await staff.setViewportSize({ width: 1440, height: 1000 });
+  await staff.screenshot({
+    path: communicationDir + "/announcements.png",
+    fullPage: true,
+  });
+  await leader.reload();
+  await leader.getByText("Arrival information", { exact: true }).waitFor();
+  await leader.getByRole("button", { name: "Mark all as read" }).click();
+  await leader.getByText("Notifications · 0 unread").waitFor();
+  await leader.screenshot({
+    path: communicationDir + "/confirmed-phone.png",
+    fullPage: true,
+  });
+  console.log(
+    "Published announcement, persistent notification centre and confirmed download passed.",
+  );
   console.log(
     "Mobile receipt upload, interrupted retry, private preview, scoped export, manual confirmation and notification passed.",
   );

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Communications } from "./Communications";
 import { AdminDetail } from "./AdminDetail";
 import { FinanceWorkspace, BankSettings } from "./Finance";
 import { StaffRoles } from "./StaffRoles";
@@ -52,6 +53,7 @@ export function AdminDashboard({
       !management ||
       tab === "staff" ||
       tab === "edition" ||
+      tab === "communications" ||
       tab === "bank" ||
       tab === "finance" ||
       id
@@ -75,6 +77,7 @@ export function AdminDashboard({
       !management ||
       tab === "staff" ||
       tab === "edition" ||
+      tab === "communications" ||
       tab === "bank" ||
       tab === "finance" ||
       id
@@ -128,6 +131,7 @@ export function AdminDashboard({
                 ["staff", "Staff roles"],
                 ["edition", "Edition settings"],
                 ["bank", "Bank account"],
+                ["communications", "Communications"],
               ]
             : []),
         ].map(([key, label]) => (
@@ -140,7 +144,9 @@ export function AdminDashboard({
           </button>
         ))}
       </nav>
-      {tab === "finance" ? (
+      {tab === "communications" ? (
+        <Communications />
+      ) : tab === "finance" ? (
         <FinanceWorkspace admin={admin} />
       ) : tab === "bank" ? (
         <BankSettings />
