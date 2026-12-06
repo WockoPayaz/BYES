@@ -216,3 +216,9 @@ Public registration remains NO-GO. The live Vercel site still serves the earlier
 ### Custom domain deployment · 7 December 2026
 
 Verified Vercel project byes-website-2.5, DNS, HTTPS and path-preserving apex redirect. Applied exact www Auth URLs and deployed JWT-protected worker v2. Production-only Vite variables configured. Chrome origin restrictions, build, lint, TypeScript, Deno, synthetic database and mobile registration checks passed. Registration and external mail remain closed.
+
+[Production](https://www.balochistanyes.site/) runs commit ad242a1bda166ac149f878444a7bf27066662576 from a clean Git archive on byes-website-2.5, [Vercel deployment](https://vercel.com/bmuncommiitteerooms/byes-website-2.5/EALU43TPNo3DtiMjBLf6BqNmLjUy). The production branch remains main. Avoid replacing this deployment with an older main build. The organizer retains hosting eligibility responsibility.
+
+DNS resolved to Vercel. HTTPS and path-preserving apex 308 passed. Chrome returned 200 on home, registration, login, portal, admin and callback. Verified canonical metadata, CSP, no-referrer and account no-store after correcting trailing slash matching. Loaded scripts contained the production reference and no development reference or secret key pattern. Intercepted Google navigation targeted the production project and exact www callback. No human OAuth session yet. Worker v2 rejected apex, former hostname and preview preflights. Production contained no applications or files, so no fixture cleanup was needed.
+
+Full isolated PostgREST and Deno journey passed through confirmation and notification. Google provider setup, verified human sign-in, explicit bootstrap approval and TOTP remain pending. NO-GO for registration.

@@ -2,27 +2,23 @@
 
 **NO-GO for public registration.** Production intake and external email are off. No production administrator was appointed. No hosting migration, purchase, merge or public launch took place.
 
-[Verified release candidate 46ffab89c5473c554f9b712b43415393a3b2183e](https://github.com/WockoPayaz/BYES/commit/46ffab89c5473c554f9b712b43415393a3b2183e) on codex/pass-7-5-release-preparation, based on Pass 7 at 550e8b1. The subsequent handoff commit changes documentation only.
+[Production](https://www.balochistanyes.site/) runs commit ad242a1bda166ac149f878444a7bf27066662576 from a clean Git archive on byes-website-2.5, [Vercel deployment](https://vercel.com/bmuncommiitteerooms/byes-website-2.5/EALU43TPNo3DtiMjBLf6BqNmLjUy). The production branch remains main. Avoid replacing this deployment with an older main build. The organizer retains hosting eligibility responsibility.
 
-## Hosting decision
-
-[Current deployment](https://byes-website-25.vercel.app/) still serves the earlier frontend. GET requests to /, /registration/, /login/, /portal/, /admin/ and /auth/callback/ returned 200. Account pages retained development wording, public revalidation caching and no Referrer-Policy header. The sampled portal bundle contained neither project reference. Authenticated deployment access and the plan were unavailable. The candidate has **not** been deployed or validated on the live host.
-
-Confirm the plan before deployment. [Vercel terms](https://vercel.com/legal/terms) and [fair use guidance](https://vercel.com/docs/limits/fair-use-guidelines) restrict Hobby to personal, noncommercial use. Treat the team fee request as commercial even with manual transfers. If on Hobby, recommend [Cloudflare Pages Free](https://developers.cloudflare.com/pages/platform/limits/) subject to organizer approval and a terms review. Use a static build with npm ci, npm run build and dist, including the supplied _headers and _redirects. Keep account variables out of previews. Before any move obtain approval for one new exact origin, then change the app guard, browser test, worker CORS, Supabase URLs, Google origin and site variables together. Recheck every route, headers and callback before retiring the old deployment. No other origin is authorized today.
+DNS resolved to Vercel. HTTPS and path-preserving apex 308 passed. Chrome returned 200 on home, registration, login, portal, admin and callback. Verified canonical metadata, CSP, no-referrer and account no-store after correcting trailing slash matching. Loaded scripts contained the production reference and no development reference or secret key pattern. Intercepted Google navigation targeted the production project and exact www callback. No human OAuth session yet. Worker v2 rejected apex, former hostname and preview preflights. Production contained no applications or files, so no fixture cleanup was needed.
 
 ## Production checks
 
 - Verified byes-2026-prod in Sydney, reference rhmekfoitvdvsceffano, healthy and initially empty. Applied all 15 migrations through 20261206182942 without seeds. Generated public types matched. No development data copied. Checked zero users, teams, stored objects, audit entries, bank versions, staff assignments, open editions, mail settings and queued work.
 - Verified RLS on all application tables in public and byes_private, public-only API exposure and no client grants for direct team writes, audit edits or mail claims. Both private buckets enforce a 2 MiB limit. Production security advisor returned no findings. The earlier leaked-password warning concerns password credentials. Keep password authentication off.
-- Deployed registration-proof v1 with JWT verification. The authorized origin passed preflight with HTTP 200. Preview and loopback preflights returned 403. Unauthenticated worker, registration, communications, finance_action and mail_job requests returned 401.
-- Supabase Site URL is https://byes-website-25.vercel.app with only https://byes-website-25.vercel.app/auth/callback/ as an additional redirect. No wildcard. Declared configuration matched after applying it. Email and anonymous login are disabled. TOTP enrollment and verification are enabled. The public provider list was empty. Google requires organizer credentials before anyone can sign in.
+- Deployed registration-proof v2 with JWT verification. The authorized origin passed preflight with HTTP 200. Preview and loopback preflights returned 403. Unauthenticated worker, registration, communications, finance_action and mail_job requests returned 401.
+- Supabase Site URL is https://www.balochistanyes.site with only https://www.balochistanyes.site/auth/callback/ as an additional redirect. No wildcard. Declared configuration matched after applying it. Email and anonymous login are disabled. TOTP enrollment and verification are enabled. The public provider list was empty. Google requires organizer credentials before anyone can sign in.
 
 ## Automated verification
 
 | Scope | Result and boundary |
 | --- | --- |
 | Static checks | Lint, TypeScript, Deno check, production build and whitespace checks passed. npm audit reported zero vulnerabilities. Staged credential scan found no matching keys. Compiled asset checks found no development endpoint, secret credential or test fixture markers. |
-| Release browser | Chrome passed the compiled exact-origin, CSP, Google authorize URL and callback, missing-key, preview and unknown-host tests. OAuth navigation was intercepted. This does not verify Google consent or hosting header delivery. |
+| Release browser | Chrome passed the compiled exact-origin, CSP, Google authorize URL and callback, missing-key, preview and unknown-host tests. OAuth navigation was intercepted. This does not verify Google consent. |
 | Isolated journey | Disposable PostgreSQL, PostgREST, Deno worker and Chrome passed with synthetic identities and simulated Auth and Storage. Covered application, proof upload, eligibility, corrections, locked fees, receipt, manual finance verification, confirmation download, notices and announcements with mail disabled. |
 | Access and races | Six API identities, cross-team denials, staff separation, role grant and revocation, MFA, audit integrity, invalid and interrupted uploads, duplicate references, concurrent capacity and payment reviews, repeated approval and revenue checks passed locally. |
 | Frontend regression | Synthetic Google PKCE, expired sessions, mobile registration at five widths and public review at ten widths passed, including motion, navigation, accessibility and fee boundaries. No physical device or live human login was tested. |
@@ -38,7 +34,7 @@ The measured database was 12,424,883 bytes against 500 MB. [Supabase Free](https
 
 ## Organizer decisions in order
 
-1. Confirm eligible hosting or authorize preparation of a specific replacement origin. Approve Sydney data handling, privacy notices, safeguards for minors, retention, cleanup, incident contacts and backup ownership.
+1. Confirm existing hosting eligibility. Approve Sydney data handling, privacy notices, safeguards for minors, retention, cleanup, incident contacts and backup ownership.
 2. Follow the [Google and deployment steps](LAUNCH_CHECKLIST.md#production-operator-steps). Use a Web client with External audience, openid, email and profile only. Google redirects to https://rhmekfoitvdvsceffano.supabase.co/auth/v1/callback. Enter credentials directly in production Supabase. Verify public availability, production-only build variables, headers, real Google return and logout while intake stays closed.
 3. Verify the human administrator's Auth UUID and obtain explicit approval before bootstrap. Require TOTP, test AAL2, onboard separate reviewers and verify revocation. Approve bank details and reconciliation responsibility. The ledger supports one exceptional refund record per verified payment.
 4. Confirm the settings before opening. Super Admin controls availability, staff and bank instructions. Database policy sets 250 seats, provisional reservation on submission, waitlist off, PKR 2,500 per participant through 15 December 2026 Karachi time and PKR 3,000 thereafter until closure at midnight starting 18 December. Fees lock at submission. There is no automatic payment deadline. Any date or policy change requires separate approval.
