@@ -186,3 +186,13 @@ Verified the clean Pass 6 baseline at 4f66c10 and the hosted byes-2026-dev proje
 ### Communications checkpoint
 
 Implemented owner-scoped notification controls and confirmation downloads, role-checked announcement publication and a held-by-default mail queue. The first full local run passed the registration, eligibility and finance journeys, publication, read persistence and confirmation download. The development preflight confirmed zero applications, closed registration and a single pending migration. Applied that migration to byes-2026-dev. All external transport tests use a mock.
+
+### Pass 7 verification and handoff · December 6, 2026
+
+Applied 20261203232057 to byes-2026-dev. The local and hosted rollback suites passed all five announcement audiences across six states, AAL2 authorization, duplicate publication, notification read state, held jobs, retry leases, stale acknowledgement denial, confirmation access and finance notification counts. The hosted synthetic Auth and Storage regression passed TOTP, private uploads and previews, concurrent reviews and idempotent confirmation. Cleanup verification found zero applications, fixture accounts, stored private objects, notices, mail jobs and mail enablement rows. One staff assignment and one verified MFA factor remained. Registration is closed.
+
+Chrome exercised the four-step application at five widths, eligibility correction, payment retry, announcement publishing, read state and the confirmed leader download. The public regression passed all ten viewport sizes, reduced motion, Karachi boundaries and accessibility checks. Google PKCE and session expiry used loopback fixtures. ESLint, TypeScript, the Deno worker check and the production build passed. Mock transport tests covered 14 templates, provider acceptance, throttling, retries, permanent failure and idempotency keys.
+
+[Participant phone](output/playwright/pass-7/confirmed-phone.png) · [Admin communications](output/playwright/pass-7/announcements.png) · [Launch and sender setup](LAUNCH_CHECKLIST.md)
+
+Confirmation downloads use UTF-8 text. Only Super Admins with MFA can publish. All applicants includes submitted teams, excluding unsubmitted drafts. External delivery is disabled. The Resend adapter requires organizer approval, verified sender credentials, a trusted scheduled worker and explicit database enablement. Provider acceptance does not establish inbox delivery. Physical-device checks and a fresh human Google sign-in remain organizer tasks. The hosted oversized-image test returned HTTP 503. The current ledger supports one exceptional refund record per verified payment. The sole security advisor warning concerns leaked-password protection on the Google-only project.
