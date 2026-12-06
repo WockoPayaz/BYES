@@ -41,6 +41,8 @@ do $$ declare f review_fixture; d jsonb; old_version text; member text; res json
  begin perform public.admin_read('list');raise exception 'AAL1 accepted';
  exception when raise_exception then if sqlerrm<>'Staff access denied' then raise;end if;end;
  perform pg_temp.who(f.chief);
+ perform public.edition_controls(jsonb_build_object('version',public.edition_controls('{}')->>'version','reason','rollback test','confirmed',true,'capacity',251));
+ assert public.edition_controls('{}')->>'capacity'='251';
  perform public.admin_registration(false,public.admin_read('edition')->>'version','Temporary rollback-only check',true);
  assert public.admin_read('edition')->>'enabled'='false';
  perform public.admin_registration(true,public.admin_read('edition')->>'version','Restore rollback fixture',true);

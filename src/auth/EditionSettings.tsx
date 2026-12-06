@@ -1,102 +1,158 @@
 import { useEffect, useState } from "react";
 import { client } from "./config";
-import { read } from "./adminData";
-
+import { project } from "../accountConfig";
+const numbers = {
+  capacity: "Participant capacity",
+  min_team: "Minimum team size",
+  max_team: "Maximum team size",
+  max_age: "Maximum age",
+  early_pkr: "Early bird fee (PKR)",
+  regular_pkr: "Regular fee (PKR)",
+};
+const dates = {
+  opens_at: "Registration opens (optional)",
+  early_until: "Regular pricing starts",
+  closes_at: "Registration closes",
+};
+type Edition = Record<string, string | number | boolean | null>;
+function local(value: Edition[string]) {
+  if (!value) return "";
+  const date = new Date(String(value));
+  return new Date(date.getTime() + 18000000).toISOString().slice(0, 19);
+}
 export function EditionSettings() {
-  const [edition, setEdition] = useState<{
-    enabled: boolean;
-    version: string;
-  } | null>(null);
-  const [attempt, refresh] = useState(0);
-  const [reason, setReason] = useState("");
-  const [confirmed, setConfirmed] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    let active = true;
-    setEdition(null);
-    setConfirmed(false);
-    read<{ enabled: boolean; version: string }>("edition")
-      .then((r) => {
-        if (active) setEdition(r);
-      })
-      .catch((e) => {
-        if (active) setError(e.message);
-      });
-    return () => {
-      active = false;
-    };
-  }, [attempt]);
-  async function save() {
-    if (!edition || !confirmed || busy) return;
-    setBusy(true);
-    setError("");
-    const { error } = await client!.rpc("admin_registration", {
-      enabled: !edition.enabled,
-      version: edition.version,
-      reason: reason.trim(),
-      confirmed,
-    });
-    if (error)
-      setError(
-        "Could not verify the change. Check the current edition setting before retrying.",
+  const [data, set] = useState<Edition | null>(null),
+    [confirmed, confirm] = useState(false),
+    [busy, lock] = useState(false),
+    [message, status] = useState("");
+  async function load(payload: Edition = {}) {
+    lock(true);
+    const result = await client!.rpc("edition_controls", { payload });
+    lock(false);
+    confirm(false);
+    if (result.error) {
+      status(
+        result.error.code === "P0001"
+          ? result.error.message
+          : "Unable to verify settings. Reload and check your inputs.",
       );
-    else setReason("");
-    setBusy(false);
-    refresh((n) => n + 1);
+      return;
+    }
+    set(result.data as Edition);
+    status(payload.confirmed ? "Settings saved." : "");
   }
+  useEffect(() => {
+    void load();
+  }, []);
   return (
     <section>
       <h2>Edition settings</h2>
-      {error && (
-        <p role="alert">
-          {error}{" "}
-          <button onClick={() => refresh((n) => n + 1)}>Reload setting</button>
-        </p>
-      )}
-      {edition ? (
+      <p role="status">{message}</p>
+      {data && (
         <form
+          key={String(data.version)}
           className="role-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void save();
+          onChange={() => confirm(false)}
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!confirmed || busy) return;
+            const f = new FormData(event.currentTarget);
+            const p: Edition = {
+              version: data.version,
+              reason: String(f.get("reason")).trim(),
+              confirmed,
+              registration_enabled: f.has("registration_enabled"),
+              waitlist: f.has("waitlist"),
+            };
+            for (const key of Object.keys(numbers)) p[key] = Number(f.get(key));
+            for (const key of Object.keys(dates))
+              p[key] = f.get(key) ? String(f.get(key)) + "+05:00" : null;
+            void load(p);
           }}
         >
           <h3>
-            Development registration is {edition.enabled ? "enabled" : "closed"}
+            {project === "https://rhmekfoitvdvsceffano.supabase.co"
+              ? "Production"
+              : "Development"}{" "}
+            · Registration switch{" "}
+            {data.registration_enabled ? "enabled" : "off"}
           </h3>
           <p>
-            This switch controls whether leaders can start, edit or submit
-            applications during the edition’s registration window.
+            {data.reserved} seats reserved. Existing fees and reservations stay
+            locked. Team and age rules lock after the first submission.
           </p>
+          {Object.entries(numbers).map(([key, label]) => (
+            <label key={key}>
+              {label}
+              <input
+                name={key}
+                type="number"
+                min={1}
+                required
+                defaultValue={Number(data[key])}
+              />
+            </label>
+          ))}
+          <h3>Schedule · Asia/Karachi</h3>
+          <p>
+            Leave opening blank for immediate availability when enabled.
+            Deadlines take effect at the exact time shown.
+          </p>
+          {Object.entries(dates).map(([key, label]) => (
+            <label key={key}>
+              {label}
+              <input
+                name={key}
+                type="datetime-local"
+                step="1"
+                required={key !== "opens_at"}
+                defaultValue={local(data[key])}
+              />
+            </label>
+          ))}
+          <label>
+            <input
+              type="checkbox"
+              name="waitlist"
+              defaultChecked={!!data.waitlist}
+            />{" "}
+            Allow waitlist
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              name="registration_enabled"
+              defaultChecked={!!data.registration_enabled}
+            />{" "}
+            Enable public registration during this window
+          </label>
           <label>
             Reason
-            <textarea
-              value={reason}
-              required
-              maxLength={500}
-              onChange={(e) => {
-                setReason(e.target.value);
-                setConfirmed(false);
-              }}
-            />
+            <textarea required name="reason" maxLength={500} />
           </label>
           <label>
             <input
               type="checkbox"
               checked={confirmed}
-              onChange={(e) => setConfirmed(e.target.checked)}
+              onChange={(e) => {
+                e.stopPropagation();
+                confirm(e.target.checked);
+              }}
             />{" "}
-            Confirm {edition.enabled ? "closing" : "enabling"} development
-            registration.
+            I confirm the settings and public registration status above.
           </label>
-          <button disabled={!confirmed || !reason.trim() || busy}>
-            {edition.enabled ? "Close" : "Enable"} development registration
-          </button>
+          <button disabled={!confirmed || busy}>Save edition settings</button>
         </form>
-      ) : (
-        !error && <p role="status">Loading edition settings…</p>
       )}
+      <button
+        disabled={busy}
+        onClick={() => {
+          set(null);
+          void load();
+        }}
+      >
+        Reload settings
+      </button>
     </section>
   );
 }

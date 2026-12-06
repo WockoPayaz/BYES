@@ -307,6 +307,7 @@ export type Database = {
         Returns: undefined
       }
       admin_read: { Args: { operation: string; params?: Json }; Returns: Json }
+      edition_controls: { Args: { payload: Json }; Returns: Json }
       admin_registration: {
         Args: {
           confirmed: boolean
