@@ -11,8 +11,15 @@ const registrationUrl: Connect.NextHandleFunction = (request, response, next) =>
 };
 
 export default defineConfig(({ mode }) => {
-  const origin = loadEnv(mode, ".", "VITE_").VITE_SITE_URL;
+  const env = loadEnv(mode, ".", "VITE_");
+  const origin = env.VITE_SITE_URL;
+  if (mode === "production" && (
+    (env.VITE_PROD_SUPABASE_URL && env.VITE_PROD_SUPABASE_URL !== "https://rhmekfoitvdvsceffano.supabase.co") ||
+    (env.VITE_PROD_SUPABASE_PUBLISHABLE_KEY && !/^sb_publishable_[A-Za-z0-9_-]+$/.test(env.VITE_PROD_SUPABASE_PUBLISHABLE_KEY))
+  )) throw new Error("Invalid production project URL or publishable key.");
+
   return {
+    envPrefix: mode === "production" ? ["VITE_PROD_", "VITE_SITE_URL"] : "VITE_",
     plugins: [
       react(),
       tailwind(),

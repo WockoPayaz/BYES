@@ -73,3 +73,11 @@ The team leader alone controls their notification read state and can download a 
 Drafting, preview, publication and the delivery summary require Super Admin and AAL2. The mail queue, settings and verified destination lookup are private. Only the service role can claim or acknowledge deliveries. Announcement text and individual correction reasons stay in the portal. Templates contain no private links or arbitrary organizer HTML. No provider credentials, email addresses or message bodies are logged by the worker. Existing lifecycle decisions complete independently of mail transport.
 
 The hosted leaked-password-protection warning concerns password-based accounts. The project uses Google sign-in, with Google managing passwords. Keep email/password authentication disabled and reassess password safeguards before any authentication-policy change. [Supabase password security](https://supabase.com/docs/guides/auth/password-security)
+
+## Pass 7.5 production boundary
+
+Release builds use an explicit project URL and production-only key. The browser requires the exact approved HTTPS origin. The worker checks its own Supabase project URL and allows the approved Vercel origin there. Direct requests without Origin still require a verified JWT, an authenticated owner or an authorized AAL2 role, and database enforcement. CORS only limits browsers.
+
+The production Data API exposes public only. Private buckets retain restrictive policies. Keep RLS and the append-only audit trigger enabled. Registration and mail are separate switches. Production email login is disabled. The production security advisor returned no findings. The earlier development leaked-password warning remains relevant if password authentication is ever introduced.
+
+Keep OAuth secrets in Supabase Auth, storage credentials in the trusted operator environment and backup keys in a separate vault. Exclude request headers, callbacks, receipt details and private objects from telemetry. Recovery extracts contain authentication and safeguarding data. Use a restricted encrypted volume and destroy recovery working copies after reconciliation.

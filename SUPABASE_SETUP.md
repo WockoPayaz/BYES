@@ -21,7 +21,7 @@ The tests in this checkout use an isolated temporary database and generated synt
 
 Copy `.env.example` to the ignored `.env.local`. In the development project's **Connect** dialog copy its Project URL, then under **Settings → API Keys** copy its **publishable** key. Enter them as `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Set `VITE_DEV_AUTH=true`, restart `npm run dev` and open `http://127.0.0.1:5174/login/`. A development key starts with `sb_publishable_`. Keep management tokens, database passwords, service-role keys and provider secrets out of frontend environment variables.
 
-The account entry points are static HTML directories. They remain disabled on all non-loopback hosts, including Vercel and Cloudflare. The public homepage loads independently of the client and requires no database connection.
+The account entry points are static HTML directories. Development credentials are restricted to loopback. Production accounts require the exact approved hostname and separate production build configuration in LAUNCH_CHECKLIST.md. The public homepage loads independently of the client and requires no database connection.
 
 ## First administrator and hosted verification
 

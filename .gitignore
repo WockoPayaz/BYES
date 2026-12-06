@@ -8,3 +8,11 @@ supabase/.temp/
 supabase/.branches/
 *.pem
 *.key
+
+# Operational backups and local recovery volumes
+*.byes
+*.dump
+*.backup
+*-recovered/
+backups/
+release/supabase/.temp/

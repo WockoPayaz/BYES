@@ -95,7 +95,9 @@ export function resendAdapter(key, from, request = fetch) {
         [408, 409, 429].includes(response.status) || response.status >= 500
           ? "retry"
           : "failed",
-      delay: Number.isFinite(delay) ? Math.max(0, Math.ceil(delay)) : 0,
+      delay: Number.isFinite(delay)
+        ? Math.min(86400, Math.max(0, Math.ceil(delay)))
+        : 0,
     };
   };
 }

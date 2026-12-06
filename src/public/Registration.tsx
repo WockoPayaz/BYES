@@ -1,3 +1,4 @@
+import { accountsEnabled } from "../accountConfig";
 import { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import {
@@ -174,11 +175,10 @@ export function RegistrationPage() {
           Team <em>registration.</em>
         </h1>
         <p className="preview-note">
-          <strong>Development preview.</strong> Explore the rules and estimate
-          your team fee. Applications and payments are unavailable here.
+          {!accountsEnabled && <strong>Applications and payments are unavailable here. </strong>}
+          Eligibility approval comes before payment. Finance officers verify each transfer manually. Check the portal for official updates, even if you receive no email.
         </p>
-        {import.meta.env.VITE_DEV_AUTH === "true" &&
-          ["127.0.0.1", "localhost", "[::1]"].includes(location.hostname) && (
+        {accountsEnabled && (
             <a href="/portal/">Open the team leader portal</a>
           )}
       </section>

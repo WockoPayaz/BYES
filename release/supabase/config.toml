@@ -1,0 +1,12 @@
+project_id = "byes-2026-prod"
+[api]
+schemas = ["public"]
+[auth]
+site_url = "https://byes-website-25.vercel.app"
+additional_redirect_urls = ["https://byes-website-25.vercel.app/auth/callback/"]
+enable_anonymous_sign_ins = false
+[auth.email]
+enabled = false
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true

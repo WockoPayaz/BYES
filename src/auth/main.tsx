@@ -205,8 +205,7 @@ function Account() {
       </h1>
       {!client ? (
         <p>
-          Account access is available only in the configured development
-          preview.
+          Account access is currently unavailable on this site.
         </p>
       ) : state === "loading" ? (
         <p role="status">Checking your session…</p>

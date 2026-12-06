@@ -2,11 +2,18 @@ import { createClient } from "@supabase/supabase-js";
 
 // Run in a trusted operator environment to drain overdue abandoned uploads
 // even when no participants are using the development portal.
-const secret = process.env.BYES_DEV_STORAGE_SECRET;
+const production = process.argv.includes("--production");
+const secret = production
+  ? process.env.SUPABASE_SERVICE_ROLE_KEY
+  : process.env.BYES_DEV_STORAGE_SECRET;
 if (!secret)
-  throw new Error("Provide BYES_DEV_STORAGE_SECRET to the operator process.");
+  throw new Error(
+    "Provide the appropriate storage credential to the operator process.",
+  );
 const client = createClient(
-  "https://vtzhmwkhysgnrkhfbsug.supabase.co",
+  production
+    ? "https://rhmekfoitvdvsceffano.supabase.co"
+    : "https://vtzhmwkhysgnrkhfbsug.supabase.co",
   secret,
   { auth: { persistSession: false, autoRefreshToken: false } },
 );

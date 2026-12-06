@@ -196,3 +196,11 @@ Chrome exercised the four-step application at five widths, eligibility correctio
 [Participant phone](output/playwright/pass-7/confirmed-phone.png) · [Admin communications](output/playwright/pass-7/announcements.png) · [Launch and sender setup](LAUNCH_CHECKLIST.md)
 
 Confirmation downloads use UTF-8 text. Only Super Admins with MFA can publish. All applicants includes submitted teams, excluding unsubmitted drafts. External delivery is disabled. The Resend adapter requires organizer approval, verified sender credentials, a trusted scheduled worker and explicit database enablement. Provider acceptance does not establish inbox delivery. Physical-device checks and a fresh human Google sign-in remain organizer tasks. The hosted oversized-image test returned HTTP 503. The current ledger supports one exceptional refund record per verified payment. The sole security advisor warning concerns leaked-password protection on the Google-only project.
+
+## Pass 7.5 · Production readiness
+
+Verified local and remote Pass 7 at 550e8b1. The distinct production project rhmekfoitvdvsceffano in Sydney had zero users, buckets and application tables. The existing mail worker could pass a delay beyond the SQL integer range. Added a bounded adapter and incremental database fix with oversized delay tests.
+
+### Production provisioning
+
+Applied 15 migrations without seeds, compared generated types successfully and deployed registration-proof version 1 with JWT verification. Production schema checks showed private buckets, RLS, closed registration, no bank versions, staff or mail settings. Auth allows the exact approved Vercel origin and callback. Email login is disabled. Google is pending credentials. The production worker accepted the intended preflight, denied preview and loopback origins, and rejected unauthenticated access. The synthetic end-to-end journey passed on disposable PostgreSQL, PostgREST, Deno and Chrome.

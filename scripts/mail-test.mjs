@@ -63,6 +63,19 @@ for (const [code, expected] of [
   assert.equal(calls[1][1].lease, "fixture");
   if (code === 429) assert.equal(calls[1][1].delay, 90);
 }
+const hugeDelay = resendAdapter(
+  "fixture",
+  "fixture@example.invalid",
+  async () =>
+    new Response(null, {
+      status: 429,
+      headers: { "Retry-After": "999999999999" },
+    }),
+);
+assert.equal(
+  (await hugeDelay(job, renderMail("submitted", portal))).delay,
+  86400,
+);
 console.log(
   "14 branded templates, accepted delivery, retry, rate limit, permanent failure and stable provider key passed with mocked transport.",
 );

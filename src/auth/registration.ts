@@ -1,3 +1,4 @@
+import {project,publishableKey} from "../accountConfig";
 import type { Enums, Json } from "./database.types";
 import { client } from "./config";
 
@@ -214,12 +215,12 @@ export async function proofRequest(
     const req = new XMLHttpRequest();
     req.open(
       "POST",
-      import.meta.env.VITE_SUPABASE_URL + "/functions/v1/registration-proof",
+      project + "/functions/v1/registration-proof",
     );
     req.setRequestHeader("Authorization", "Bearer " + session.access_token);
     req.setRequestHeader(
       "apikey",
-      import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+      publishableKey,
     );
     for (const [key, value] of Object.entries(headers))
       req.setRequestHeader(key, value);

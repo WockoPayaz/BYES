@@ -52,8 +52,9 @@ do $$ declare job jsonb; begin
  if exists(select from byes_private.mail_outbox where status in ('queued','sending') and notice not in(select n.id from public.notifications n,comm_fixture f where n.application_id=f.team)) then raise exception 'Active delivery queue; stop fixture';end if;
  job:=public.mail_job('claim');assert job->>'kind'='announcement';
  assert public.mail_job('claim') is null;
- assert (public.mail_job('retry',job||'{"delay":120}'))::boolean;
+ assert (public.mail_job('retry',job||'{"delay":999999999999}'))::boolean;
  assert public.mail_job('claim') is null;
+ assert (select due=now()+interval '24 hours' from byes_private.mail_outbox where notice=(job->>'id')::uuid);
  update byes_private.mail_outbox set due=now() where notice=(job->>'id')::uuid;
  job:=public.mail_job('claim');assert (public.mail_job('accepted',job))::boolean;
  assert not (public.mail_job('accepted',job))::boolean;
