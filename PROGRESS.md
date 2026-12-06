@@ -222,3 +222,7 @@ Verified Vercel project byes-website-2.5, DNS, HTTPS and path-preserving apex re
 DNS resolved to Vercel. HTTPS and path-preserving apex 308 passed. Chrome returned 200 on home, registration, login, portal, admin and callback. Verified canonical metadata, CSP, no-referrer and account no-store after correcting trailing slash matching. Loaded scripts contained the production reference and no development reference or secret key pattern. Intercepted Google navigation targeted the production project and exact www callback. No human OAuth session yet. Worker v2 rejected apex, former hostname and preview preflights. Production contained no applications or files, so no fixture cleanup was needed.
 
 Full isolated PostgREST and Deno journey passed through confirmation and notification. Google provider setup, verified human sign-in, explicit bootstrap approval and TOTP remain pending. NO-GO for registration.
+
+### Edition controls · 7 December 2026
+
+Deployed affed90 after TypeScript, lint, build, disposable database and rollback-only hosted development checks. Production registration was enabled despite a hardcoded Development label. Audit records show opening at 01:43:48 and operator closure at 01:46:00 Karachi time. Zero applications at closure. Only the intake flag changed. Staff assignments untouched. Verified MFA session and administrator dashboard access.
