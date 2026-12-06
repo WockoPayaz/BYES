@@ -226,3 +226,20 @@ Full isolated PostgREST and Deno journey passed through confirmation and notific
 ### Edition controls · 7 December 2026
 
 Deployed affed90 after TypeScript, lint, build, disposable database and rollback-only hosted development checks. Production registration was enabled despite a hardcoded Development label. Audit records show opening at 01:43:48 and operator closure at 01:46:00 Karachi time. Zero applications at closure. Only the intake flag changed. Staff assignments untouched. Verified MFA session and administrator dashboard access.
+
+## Pass 7.6 · 7 December 2026
+
+**NO-GO pending organizer checks.** Deployed de3517c94017bda7a622c52f334283ef24a7be84 to [production](https://www.balochistanyes.site/). The verified production hold byes_2026_prelaunch_hold remains mandatory until explicit launch approval. No external mail. The separate access action requires an AAL2 Super Admin, reason and confirmation. Routine edition saves reject registration_enabled. Only after written authorization may the operator release the hold and the signed-in administrator enable intake. Verify the audit, live endpoint, sign-in and application access immediately. Reapply the hold if activation fails while closed.
+
+**Emergency closure** — In Admin → Edition settings → Public registration access, enter an incident reason, choose Close registration and confirm. Verify registration.closed, registration_info available=false and a fresh closed portal. Restore the production-only hold after closure. Preserve applications and bank evidence.
+
+Production and mobile Chrome agree on 298 seats, age 25, 3–5 participants, PKR 2,500 through 13 December and PKR 3,000 from 14 December until 19 December 00:00 Karachi. Reservations on submission, waitlist off, one team transfer, exceptional refunds only and no automatic payment deadline. Public values load on page entry. Refresh after changes. Unavailable configuration shows an unavailable page. The 298 ceiling and fee boundaries were verified from configuration and lifecycle logic, not by filling production.
+
+Development anonymous API and isolated SQL, six-identity PostgREST, Chrome, Deno upload, concurrency, locked pricing, eligibility, payment, notification and synthetic recovery regressions passed. Ten responsive widths, motion, deadline and accessibility review, lint, TypeScript, build and staged credential scan passed. Live home, guide, privacy, admin and simulated lookup failure checked. Prior human Google and MFA success does not prove public Google audience.
+
+### Open gates
+- Confirm bank ownership independently. Required fields present. Registration Officer and Super Admin MFA verified. A distinct Finance Officer must sign in, receive finance_officer by verified UUID, enroll TOTP and demonstrate bank-record access. Verify departmental isolation with controlled staging evidence.
+- Confirm Google External / In production with an unlisted user, Vercel eligibility and actual receipt at contact@balochistanyes.site. Hostinger MX records alone cannot prove delivery.
+- Approve guardian authorization before any under-18 upload, who verifies it, minimal consent records and escalation to a named safeguarding lead. The existing leader acknowledgment does not prove guardian consent. Implement the approved process before opening.
+- Organizer is primary backup custodian. No production snapshot taken. Confirm encrypted destination and separate vault, provide operator credentials locally and verify isolated restoration following the checklist. Only synthetic restore passed.
+- Record Android Chrome and iPhone Safari results. Test camera, gallery and retake on the [protected preview](https://byes-website-25-nxu3tqhfu-bmuncommiitteerooms.vercel.app). Test authenticated upload retry, receipt and download in isolated staging with synthetic files. Open from Instagram in external browser for Google sign-in.
