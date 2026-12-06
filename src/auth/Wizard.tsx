@@ -582,7 +582,7 @@ export function Wizard({
                       checked={authority}
                       onChange={(e) => setAuthority(e.target.checked)}
                     />
-                    I confirm the details are correct and I have authority to
+                    I acknowledge the <a href="/privacy/" target="_blank" rel="noreferrer">privacy notice</a>. I confirm the details are correct and I have authority to
                     submit each member’s information and document.
                   </label>
                 </>

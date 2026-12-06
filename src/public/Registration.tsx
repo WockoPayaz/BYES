@@ -2,6 +2,7 @@ import { accountsEnabled } from "../accountConfig";
 import { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import {
+  available,
   cutoffs,
   dateLabel,
   price,
@@ -22,11 +23,11 @@ function useClock() {
 function Countdown() {
   const now = useClock();
   const phase = registrationPhase(now);
-  if (phase === "closed")
+  if (!available || phase === "closed")
     return (
       <div className="clock">
         <p className="mono">Registration closed</p>
-        <p>The final registration date was {dateLabel(e.deadlines.close)}.</p>
+        <p>Check the portal for existing applications.</p>
       </div>
     );
   const seconds = Math.max(
@@ -175,12 +176,16 @@ export function RegistrationPage() {
           Team <em>registration.</em>
         </h1>
         <p className="preview-note">
-          {!accountsEnabled && <strong>Applications and payments are unavailable here. </strong>}
-          Eligibility approval comes before payment. Finance officers verify each transfer manually. Check the portal for official updates, even if you receive no email.
-        </p>
-        {accountsEnabled && (
-            <a href="/portal/">Open the team leader portal</a>
+          {!available && <strong>Registration is closed. </strong>}
+          <a href="/privacy/">Privacy and safeguarding</a>{" "}
+          {!accountsEnabled && (
+            <strong>Applications and payments are unavailable here. </strong>
           )}
+          Eligibility approval comes before payment. Finance officers verify
+          each transfer manually. Check the portal for official updates, even if
+          you receive no email.
+        </p>
+        {accountsEnabled && <a href="/portal/">Open the team leader portal</a>}
       </section>
       <div className="wrap reg-spread">
         <section className="requirements">

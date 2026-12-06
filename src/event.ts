@@ -26,18 +26,32 @@ export const summit: Summit = {
   shortName: "BYES",
   year: 2026,
   team: { min: 3, max: 5, leaderIncluded: true },
-  maxAge: 19,
+  maxAge: 25,
   currency: "PKR",
   fees: { early: 2500, regular: 3000 },
-  deadlines: { early: "2026-12-15", close: "2026-12-17" },
+  deadlines: { early: "2026-12-13", close: "2026-12-18" },
   cutoffOverrides: { early: null, close: null },
-  capacity: 250,
+  capacity: 298,
   instagram: "balochistanyes",
   timeZone: "Asia/Karachi",
   venue: null,
   eventDates: null,
 };
 
+const info = window.byesEdition;
+export const available = info?.available ?? import.meta.env.DEV;
+if (info) {
+  const day = (instant: string) =>
+    new Date(Date.parse(instant) + 18000000 - 1).toISOString().slice(0, 10);
+  Object.assign(summit, {
+    capacity: info.capacity,
+    maxAge: info.age,
+    team: { ...summit.team, min: info.min, max: info.max },
+    fees: { early: info.early, regular: info.regular },
+    deadlines: { early: day(info.earlyEnd), close: day(info.close) },
+    cutoffOverrides: { early: info.earlyEnd, close: info.close },
+  });
+}
 export const teamSize = `${summit.team.min}–${summit.team.max}`;
 export const price = (amount: number) =>
   `${summit.currency} ${amount.toLocaleString("en-GB")}`;

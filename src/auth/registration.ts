@@ -109,7 +109,7 @@ const messages: Record<string, string> = {
   "Capacity reached":
     "There are too few places for this team. Your draft is saved.",
   "Incomplete or ineligible roster":
-    "Check each birth date and document. Every member must be 19 or younger on the submission date.",
+    "Check each birth date and document. Every member must meet the published age limit on the submission date.",
   "Member details incomplete": "Complete the required participant details.",
   "Team details incomplete":
     "Enter a team name and a valid leader contact number.",

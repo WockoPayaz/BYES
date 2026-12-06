@@ -61,7 +61,6 @@ export function EditionSettings() {
               version: data.version,
               reason: String(f.get("reason")).trim(),
               confirmed,
-              registration_enabled: f.has("registration_enabled"),
               waitlist: f.has("waitlist"),
             };
             for (const key of Object.keys(numbers)) p[key] = Number(f.get(key));
@@ -118,14 +117,7 @@ export function EditionSettings() {
             />{" "}
             Allow waitlist
           </label>
-          <label>
-            <input
-              type="checkbox"
-              name="registration_enabled"
-              defaultChecked={!!data.registration_enabled}
-            />{" "}
-            Enable public registration during this window
-          </label>
+
           <label>
             Reason
             <textarea required name="reason" maxLength={500} />
@@ -139,9 +131,55 @@ export function EditionSettings() {
                 confirm(e.target.checked);
               }}
             />{" "}
-            I confirm the settings and public registration status above.
+            I confirm the settings above. This does not change the registration
+            switch.
           </label>
           <button disabled={!confirmed || busy}>Save edition settings</button>
+        </form>
+      )}
+      {data && (
+        <form
+          className="role-form"
+          key={"switch" + data.version}
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (busy) return;
+            const reason = String(
+              new FormData(e.currentTarget).get("reason"),
+            ).trim();
+            if (
+              !reason ||
+              !window.confirm(
+                data.registration_enabled
+                  ? "Close public registration now?"
+                  : "Enable public registration for the configured window?",
+              )
+            )
+              return;
+            lock(true);
+            const result = await client!.rpc("admin_registration", {
+              enabled: !data.registration_enabled,
+              version: String(data.version),
+              reason,
+              confirmed: true,
+            });
+            await load();
+            if (result.error)
+              status(
+                "Registration change refused. Check launch hold, MFA and current status.",
+              );
+          }}
+        >
+          <h3>Public registration access</h3>
+          <label>
+            Reason for access change
+            <textarea name="reason" required maxLength={500} />
+          </label>
+          <button disabled={busy}>
+            {data.registration_enabled
+              ? "Close registration"
+              : "Enable registration"}
+          </button>
         </form>
       )}
       <button

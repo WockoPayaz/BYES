@@ -216,7 +216,7 @@ export function ParticipantPortal({
                 </>
               ) : (
                 <p>
-                  Apply together with 3–5 participants. Only the leader needs to
+                  Apply together with {data.min}–{data.max} participants. Only the leader needs to
                   sign in. You can save a draft and return here to finish it.
                 </p>
               )}
