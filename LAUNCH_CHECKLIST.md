@@ -9,7 +9,8 @@ Production project byes-2026-prod is provisioned. Registration and external emai
 - [x] Production variables, deployment, account headers, worker preflight and OAuth request destination verified on www.
 - [x] Organizer signed in on the canonical domain. Production confirmed Google-only authentication and verified email.
 - [ ] Verify authenticated uploads in controlled staging and record physical-device results.
-- [ ] Confirm public Google audience, logout, session expiry and return destinations.
+- [x] Google OAuth launch requirement complete. Organizer confirmed domain ownership, branding verification, External audience, In production status and successful sign-in by a user outside the test list. The live login button redirected to Google with only email and profile scopes. No explicit openid scope or additional Google API permissions were requested.
+- [ ] Check logout, session expiry and return destinations on physical devices.
 - [ ] Only the project URL and publishable key belong in frontend configuration. Keep OAuth secrets, service-role credentials, mail API credentials and database access in the hosting secret manager. Restrict access, rotate on exposure and exclude tokens and contact details from logs.
 - [x] Verified Google identity, received explicit authorization and checked one production Super Admin assignment and matching audit entry. Confirmed the deployed role lookup requires AAL2.
 - [x] Verified production TOTP and AAL2. Organizer confirmed dashboard access.
