@@ -12,7 +12,7 @@ const registrationUrl: Connect.NextHandleFunction = (request, response, next) =>
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, ".", "VITE_");
-  const origin = env.VITE_SITE_URL;
+  const origin = mode === "production" ? "https://www.balochistanyes.site" : undefined;
   if (mode === "production" && (
     (env.VITE_PROD_SUPABASE_URL && env.VITE_PROD_SUPABASE_URL !== "https://rhmekfoitvdvsceffano.supabase.co") ||
     (env.VITE_PROD_SUPABASE_PUBLISHABLE_KEY && !/^sb_publishable_[A-Za-z0-9_-]+$/.test(env.VITE_PROD_SUPABASE_PUBLISHABLE_KEY))
@@ -30,7 +30,11 @@ export default defineConfig(({ mode }) => {
       },
       {
         name: "public-site-origin",
-        transformIndexHtml(html) {
+        transformIndexHtml(html, ctx) {
+          if (origin && ["/index.html", "/registration/index.html"].includes(ctx.path)) {
+            const href = origin + ctx.path.replace("index.html", "");
+            html = html.replace("</head>", `<link rel="canonical" href="${href}" />\n    <meta property="og:url" content="${href}" />\n  </head>`);
+          }
           return origin
             ? html.replaceAll(
                 'content="/brand/share.png"',

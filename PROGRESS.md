@@ -212,3 +212,7 @@ Candidate 46ffab89c5473c554f9b712b43415393a3b2183e passed lint, type checking, D
 [Launch readiness and remaining decisions](LAUNCH_READINESS.md) · [Operator checklist](LAUNCH_CHECKLIST.md)
 
 Public registration remains NO-GO. The live Vercel site still serves the earlier build. Hosting eligibility, Google credentials, a verified human administrator, operational approvals and physical-device checks remain outstanding. No merge, email activation, registration opening or hosting migration occurred.
+
+### Custom domain deployment · 7 December 2026
+
+Verified Vercel project byes-website-2.5, DNS, HTTPS and path-preserving apex redirect. Applied exact www Auth URLs and deployed JWT-protected worker v2. Production-only Vite variables configured. Chrome origin restrictions, build, lint, TypeScript, Deno, synthetic database and mobile registration checks passed. Registration and external mail remain closed.

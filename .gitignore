@@ -16,3 +16,5 @@ supabase/.branches/
 *-recovered/
 backups/
 release/supabase/.temp/
+
+.vercel

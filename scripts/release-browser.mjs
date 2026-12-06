@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { chromium } from "playwright";
 import { build } from "vite";
 
-const site = "https://byes-website-25.vercel.app";
+const site = "https://www.balochistanyes.site";
 const project = "https://rhmekfoitvdvsceffano.supabase.co";
 const chrome = "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const browser = await chromium.launch({
@@ -42,6 +42,8 @@ try {
     );
     for (const origin of [
       site,
+      "https://balochistanyes.site",
+      "https://byes-website-25.vercel.app",
       "https://byes-preview.vercel.app",
       "https://other.example.invalid",
     ]) {

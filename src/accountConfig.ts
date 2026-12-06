@@ -3,7 +3,7 @@ const local =
   ["127.0.0.1", "localhost", "[::1]"].includes(location.hostname);
 const production =
   import.meta.env.PROD &&
-  location.origin === "https://byes-website-25.vercel.app" &&
+  location.origin === "https://www.balochistanyes.site" &&
   import.meta.env.VITE_PROD_ACCOUNTS === "true" &&
   import.meta.env.VITE_PROD_SUPABASE_URL ===
     "https://rhmekfoitvdvsceffano.supabase.co";

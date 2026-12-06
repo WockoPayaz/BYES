@@ -2,8 +2,8 @@ project_id = "byes-2026-prod"
 [api]
 schemas = ["public"]
 [auth]
-site_url = "https://byes-website-25.vercel.app"
-additional_redirect_urls = ["https://byes-website-25.vercel.app/auth/callback/"]
+site_url = "https://www.balochistanyes.site"
+additional_redirect_urls = ["https://www.balochistanyes.site/auth/callback/"]
 enable_anonymous_sign_ins = false
 [auth.email]
 enabled = false
