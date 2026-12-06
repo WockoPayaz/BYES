@@ -204,3 +204,11 @@ Verified local and remote Pass 7 at 550e8b1. The distinct production project rhm
 ### Production provisioning
 
 Applied 15 migrations without seeds, compared generated types successfully and deployed registration-proof version 1 with JWT verification. Production schema checks showed private buckets, RLS, closed registration, no bank versions, staff or mail settings. Auth allows the exact approved Vercel origin and callback. Email login is disabled. Google is pending credentials. The production worker accepted the intended preflight, denied preview and loopback origins, and rejected unauthenticated access. The synthetic end-to-end journey passed on disposable PostgreSQL, PostgREST, Deno and Chrome.
+
+### Release verification · 7 December 2026
+
+Candidate 46ffab89c5473c554f9b712b43415393a3b2183e passed lint, type checking, Deno, build, dependency audit, mail, database, synthetic journey, responsive public review and compiled Chrome origin checks. Staged credential patterns were clear. The isolated encrypted restore recovered synthetic records and both bucket payloads, rejected a wrong key and verified rotated snapshot reuse.
+
+[Launch readiness and remaining decisions](LAUNCH_READINESS.md) · [Operator checklist](LAUNCH_CHECKLIST.md)
+
+Public registration remains NO-GO. The live Vercel site still serves the earlier build. Hosting eligibility, Google credentials, a verified human administrator, operational approvals and physical-device checks remain outstanding. No merge, email activation, registration opening or hosting migration occurred.
