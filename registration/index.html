@@ -22,9 +22,84 @@
     />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/brand/tie.svg" type="image/svg+xml" />
+    <style>
+      body { margin: 0; }
+      #byes-loader { position: fixed; inset: 0; z-index: 1000; overflow: hidden; display: grid; place-items: center; background: #162833; color: #f1e7d4; opacity: 1; transition: opacity 240ms ease-out; }
+      #byes-loader[data-exiting] { opacity: 0; pointer-events: none; }
+      .byes-loader-market { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .4; animation: byes-market-in 1.25s ease-out both; }
+      .byes-loader-trend { stroke-dasharray: 100; animation: byes-trend-in 1.7s ease-out both; }
+      .byes-loader-lockup { position: relative; display: grid; justify-items: center; width: min(85vw, 320px); }
+      .byes-loader-tie { display: block; width: clamp(110px, 24vw, 175px); height: auto; overflow: visible; }
+      .byes-loader-facet { transform-box: fill-box; transform-origin: center; animation: byes-fold-in .75s cubic-bezier(.2,.65,.25,1) var(--delay) both; }
+      .byes-loader-title { margin: 24px 0 18px; font: 400 15px/1.4 Georgia, serif; letter-spacing: .4em; text-indent: .4em; white-space: nowrap; }
+      .byes-loader-track { width: 130px; height: 2px; overflow: hidden; background: #665c55; }
+      .byes-loader-track::after { display: block; content: ""; width: 42%; height: 100%; background: #d9b18b; animation: byes-loading 1.3s ease-in-out infinite; }
+      .byes-load-error { min-height: 100vh; min-height: 100dvh; display: grid; place-content: center; gap: 16px; padding: 32px; background: #162833; color: #f1e7d4; font: 16px/1.6 Arial, sans-serif; text-align: center; box-sizing: border-box; }
+      .byes-load-error p { margin: 0; max-width: 38ch; }
+      .byes-load-error strong { font: 400 32px/1.2 Georgia, serif; letter-spacing: .08em; }
+      .byes-load-error a { color: #e3bf9a; text-decoration: underline; text-underline-offset: 4px; }
+      .byes-load-error button { justify-self: center; padding: 12px 22px; color: #fff; background: #a22720; border: 0; font: inherit; cursor: pointer; }
+      @keyframes byes-market-in { from { opacity: 0; transform: translateX(10px); } to { opacity: .4; transform: none; } }
+      @keyframes byes-trend-in { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+      @keyframes byes-fold-in { from { opacity: 0; transform: translate(var(--x),var(--y)) rotate(var(--r)) scale(.4); } to { opacity: 1; transform: none; } }
+      @keyframes byes-loading { from { transform: translateX(-110%); } to { transform: translateX(340%); } }
+      @media (prefers-reduced-motion: reduce) {
+        #byes-loader, .byes-loader-market, .byes-loader-trend, .byes-loader-facet, .byes-loader-track::after { animation: none; transition: none; }
+      }
+      #byes-loader[data-reduced] *, #byes-loader[data-reduced] *::after { animation: none; }
+    </style>
   </head>
   <body>
-    <div id="root"><p role="status">Loading registration information…</p></div>
+    <div id="root"></div>
+    <div id="byes-loader" role="status" aria-label="Loading BYES">
+      <svg class="byes-loader-market" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs><pattern id="byes-loader-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#dbbb97" stroke-width=".5" opacity=".35"/></pattern></defs>
+        <rect width="640" height="400" fill="url(#byes-loader-grid)"/>
+        <g stroke-width="1">
+          <g stroke="#c3b18d" fill="#c3b18d"><path d="M8 255V288"/><rect x="4" y="265" width="8" height="12" opacity=".6"/></g>
+          <g stroke="#ae4b40" fill="#ae4b40"><path d="M36 262V312"/><rect x="32" y="272" width="8" height="29" opacity=".6"/></g>
+          <g stroke="#c3b18d" fill="#c3b18d"><path d="M64 216V254"/><rect x="60" y="226" width="8" height="17" opacity=".6"/></g>
+          <g stroke="#c3b18d" fill="#c3b18d"><path d="M92 262V317"/><rect x="88" y="272" width="8" height="34" opacity=".6"/></g>
+          <g stroke="#ae4b40" fill="#ae4b40"><path d="M120 204V247"/><rect x="116" y="214" width="8" height="22" opacity=".6"/></g>
+          <g stroke="#c3b18d" fill="#c3b18d"><path d="M148 232V292"/><rect x="144" y="242" width="8" height="39" opacity=".6"/></g>
+          <g stroke="#c3b18d" fill="#c3b18d"><path d="M176 216V264"/><rect x="172" y="226" width="8" height="27" opacity=".6"/></g>
+          <g stroke="#ae4b40" fill="#ae4b40"><path d="M204 189V225"/><rect x="200" y="199" width="8" height="15" opacity=".6"/></g>
+          <g stroke="#c3b18d" fill="#c3b18d"><path d="M232 225V278"/><rect x="228" y="235" width="8" height="32" opacity=".6"/></g>
+          <g stroke="#c3b18d" fill="#c3b18d"><path d="M260 164V205"/><rect x="256" y="174" width="8" height="20" opacity=".6"/></g>
+          <g stroke="#ae4b40" fill="#ae4b40"><path d="M288 206V264"/><rect x="284" y="216" width="8" height="37" opacity=".6"/></g>
+          <g stroke="#c3b18d" fill="#c3b18d"><path d="M316 169V215"/><rect x="312" y="179" width="8" height="25" opacity=".6"/></g>
+          <g stroke="#c3b18d" fill="#c3b18d"><path d="M344 165V199"/><rect x="340" y="175" width="8" height="13" opacity=".6"/></g>
+          <g stroke="#ae4b40" fill="#ae4b40"><path d="M372 183V234"/><rect x="368" y="193" width="8" height="30" opacity=".6"/></g>
+          <g stroke="#c3b18d" fill="#c3b18d"><path d="M400 130V169"/><rect x="396" y="140" width="8" height="18" opacity=".6"/></g>
+          <g stroke="#c3b18d" fill="#c3b18d"><path d="M428 177V233"/><rect x="424" y="187" width="8" height="35" opacity=".6"/></g>
+          <g stroke="#ae4b40" fill="#ae4b40"><path d="M456 124V168"/><rect x="452" y="134" width="8" height="23" opacity=".6"/></g>
+          <g stroke="#c3b18d" fill="#c3b18d"><path d="M484 142V203"/><rect x="480" y="152" width="8" height="40" opacity=".6"/></g>
+          <g stroke="#c3b18d" fill="#c3b18d"><path d="M512 138V187"/><rect x="508" y="148" width="8" height="28" opacity=".6"/></g>
+          <g stroke="#ae4b40" fill="#ae4b40"><path d="M540 101V138"/><rect x="536" y="111" width="8" height="16" opacity=".6"/></g>
+          <g stroke="#c3b18d" fill="#c3b18d"><path d="M568 143V197"/><rect x="564" y="153" width="8" height="33" opacity=".6"/></g>
+          <g stroke="#c3b18d" fill="#c3b18d"><path d="M596 82V124"/><rect x="592" y="92" width="8" height="21" opacity=".6"/></g>
+          <g stroke="#ae4b40" fill="#ae4b40"><path d="M624 118V177"/><rect x="620" y="128" width="8" height="38" opacity=".6"/></g>
+          <g stroke="#c3b18d" fill="#c3b18d"><path d="M652 91V138"/><rect x="648" y="101" width="8" height="26" opacity=".6"/></g>
+          <path class="byes-loader-trend" d="M0 290 L50 266 L85 285 L120 229 L163 249 L203 195 L245 213 L282 151 L327 182 L368 132 L407 157 L450 94 L490 120 L539 62 L580 88 L640 31" fill="none" stroke="#d9b18b" stroke-width="1.8" pathLength="100"/>
+        </g>
+      </svg>
+      <div class="byes-loader-lockup" aria-hidden="true">
+        <svg class="byes-loader-tie" viewBox="-60 -115 120 225">
+          <polygon class="byes-loader-facet" points="-34,-109 34,-109 0,-88" fill="#d94031" style="--x:-24px;--y:-38px;--r:-45deg;--delay:0.000s"/>
+          <polygon class="byes-loader-facet" points="-34,-109 0,-88 -16,-72" fill="#a9221b" style="--x:-66px;--y:-12px;--r:-60deg;--delay:0.065s"/>
+          <polygon class="byes-loader-facet" points="34,-109 0,-88 16,-72" fill="#831812" style="--x:66px;--y:-12px;--r:60deg;--delay:0.130s"/>
+          <polygon class="byes-loader-facet" points="-16,-72 0,-88 16,-72" fill="#ee5946" style="--x:0px;--y:-50px;--r:90deg;--delay:0.195s"/>
+          <polygon class="byes-loader-facet" points="-15,-69 15,-69 0,18" fill="#cb2c22" style="--x:0px;--y:30px;--r:15deg;--delay:0.260s"/>
+          <polygon class="byes-loader-facet" points="-15,-69 -31,72 0,18" fill="#ed4935" style="--x:-95px;--y:10px;--r:-35deg;--delay:0.325s"/>
+          <polygon class="byes-loader-facet" points="15,-69 31,72 0,18" fill="#a11c17" style="--x:95px;--y:10px;--r:35deg;--delay:0.390s"/>
+          <polygon class="byes-loader-facet" points="-31,72 0,104 0,18" fill="#bb211b" style="--x:-50px;--y:65px;--r:-40deg;--delay:0.455s"/>
+          <polygon class="byes-loader-facet" points="31,72 0,104 0,18" fill="#7e1814" style="--x:50px;--y:65px;--r:40deg;--delay:0.520s"/>
+        </svg>
+        <p class="byes-loader-title">BYES 2026</p>
+        <div class="byes-loader-track"></div>
+      </div>
+    </div>
+    <noscript><style>#byes-loader { display: none; }</style><div class="byes-load-error"><strong>BYES 2026</strong><p>Please enable JavaScript to view the summit website.</p></div></noscript>
     <script type="module" src="/src/bootstrap.ts"></script>
   </body>
 </html>
