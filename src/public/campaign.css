@@ -1235,3 +1235,20 @@ html:has(.opening-sequence) {
   .edition-line { flex-wrap: wrap; }
 }
 @media (max-width: 390px) { .nav-year { display: none; } }
+
+/* Paid confirmations only: public seat-count meter. */
+.seat-availability {
+  grid-column: 1 / -1;
+  padding: 18px 0 24px;
+  border-top: 1px solid #ad977b;
+  min-width: 0;
+}
+.seat-count { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; }
+.seat-count p { font-weight: 600; font-size: clamp(1rem, 1.5vw, 1.35rem); }
+.seat-count strong { font-size: clamp(1.6rem, 2.6vw, 2.3rem); letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
+.seat-count .mono { font-size: .78rem; }
+.seat-availability progress { display: block; width: 100%; height: 12px; margin: 12px 0; border: 0; border-radius: 2px; overflow: hidden; background: #c9b69b; accent-color: #a22720; appearance: none; }
+.seat-availability progress::-webkit-progress-bar { background: #c9b69b; }
+.seat-availability progress::-webkit-progress-value { background: #a22720; }
+.seat-availability progress::-moz-progress-bar { background: #a22720; }
+.seat-note { font-size: .8rem; line-height: 1.45; }
