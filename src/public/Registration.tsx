@@ -1,5 +1,5 @@
 import { Register, useRegistrationOpen } from "../components/Summit";
-import { accountsEnabled } from "../accountConfig";
+import { accountsEnabled, project, publishableKey } from "../accountConfig";
 import { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import {
@@ -79,6 +79,67 @@ function LedgerPrice({ amount }: { amount: number }) {
     </>
   );
 }
+function paidSeatCount(info: { capacity?: number; confirmedSeats?: number } | undefined) {
+  if (!info || typeof info.capacity !== "number" ||
+      typeof info.confirmedSeats !== "number" ||
+      !Number.isInteger(info.capacity) || info.capacity <= 0 ||
+      !Number.isInteger(info.confirmedSeats) || info.confirmedSeats < 0 ||
+      info.confirmedSeats > info.capacity) return null;
+  return { capacity: info.capacity, confirmed: info.confirmedSeats };
+}
+
+function ConfirmedSeats() {
+  const [seats, setSeats] = useState(() => paidSeatCount(window.byesEdition));
+  useEffect(() => {
+    if (!accountsEnabled) return;
+    let active = true;
+    let pending: AbortController | undefined;
+    async function refresh() {
+      if (document.hidden || pending) return;
+      const controller = new AbortController();
+      pending = controller;
+      const timeout = window.setTimeout(() => controller.abort(), 8000);
+      try {
+        const response = await fetch(project + "/rest/v1/rpc/registration_info", {
+          headers: { apikey: publishableKey }, cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!response.ok) throw Error();
+        const next = paidSeatCount(await response.json());
+        if (active) setSeats(next);
+      } catch {
+        if (active) setSeats(null);
+      } finally {
+        window.clearTimeout(timeout);
+        pending = undefined;
+      }
+    }
+    const timer = window.setInterval(() => void refresh(), 60000);
+    function onVisible() { if (!document.hidden) void refresh(); }
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      active = false;
+      pending?.abort();
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, []);
+  return (
+    <section className="seat-availability" aria-label="Participant seats" aria-live="polite">
+      {seats ? (
+        <>
+          <div className="seat-count">
+            <p><strong>{seats.capacity - seats.confirmed}</strong> of {seats.capacity} seats remaining</p>
+            <span className="mono">{seats.confirmed} confirmed</span>
+          </div>
+          <progress max={seats.capacity} value={seats.confirmed} aria-label="Paid and confirmed participant seats" />
+          <p className="seat-note">Based on verified payments only. Pending reservations may temporarily limit registration availability.</p>
+        </>
+      ) : <p className="seat-note">Live seat count temporarily unavailable.</p>}
+    </section>
+  );
+}
+
 export function RegistrationStrip() {
   return (
     <section id="entry" className="registration-strip" aria-labelledby="strip-title">
@@ -109,6 +170,7 @@ export function RegistrationStrip() {
           </div>
         </dl>
         <Countdown />
+        <ConfirmedSeats />
       </div>
     </section>
   );
