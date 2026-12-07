@@ -47,5 +47,5 @@ async function start() {
 }
 start().catch(() => {
   document.getElementById("root")!.innerHTML =
-    '<p>Registration information is temporarily unavailable. Please refresh. <a href="/portal/">Existing applications</a> · <a href="/privacy/">Privacy</a></p>';
+    '<div class="byes-load-error" role="alert"><img src="/brand/byes-cream.png" alt="BYES"><h1>Registration information unavailable</h1><p>Please refresh the page to try again.</p><p><a href="">Try again</a> · <a href="/portal/">Existing applications</a> · <a href="/privacy/">Privacy</a></p></div>';
 });
