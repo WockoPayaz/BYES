@@ -179,7 +179,8 @@ export function People() {
             <ul>
               {publication.sponsors.map((s) => (
                 <li key={s.name}>
-                  <img src={s.logo} alt={s.name} loading="lazy" />
+                  {s.logo && <img src={s.logo} alt="" loading="lazy" width="160" height="160" />}
+                  <span>{s.name}</span>
                 </li>
               ))}
             </ul>
