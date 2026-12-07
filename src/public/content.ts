@@ -53,30 +53,12 @@ export const ageDocumentsLabel = new Intl.ListFormat("en-GB", {
   type: "disjunction",
 }).format(policies.ageDocuments);
 export const registrationSteps = [
-  [
-    "Apply as a team",
-    "The leader submits one application for the entire team.",
-  ],
-  [
-    "Eligibility review",
-    `BYES checks each participant’s eligibility using a ${ageDocumentsLabel}.`,
-  ],
-  [
-    "Receive transfer instructions",
-    "Approved teams receive the bank details, including the IBAN, from BYES.",
-  ],
-  [
-    "Make one payment",
-    "The leader makes one combined bank transfer for the whole team.",
-  ],
-  [
-    "Payment review",
-    "BYES manually verifies the transfer against the team’s application.",
-  ],
-  [
-    "Receive confirmation",
-    "BYES confirms registration after payment verification.",
-  ],
+  ["Form your team", `Gather ${teamSize} participants, including one team leader.`],
+  ["Apply with Google", "Only the leader signs in with Google and submits one application for everyone."],
+  ["Check the portal", "Registration officers verify eligibility. If they request corrections, update your application and resubmit it."],
+  ["Pay as one team", "Once approved, follow the payment instructions in the portal. Make one combined bank transfer and submit the receipt and transfer details."],
+  ["Get confirmation", "Finance checks the transfer against bank records. Once verified, your team receives its registration confirmation."],
+  ["Check in at BYES", "Bring your confirmation to the summit. Present it at check-in to collect your participant ID cards."],
 ] as const;
 
 export const faqs = [
@@ -106,7 +88,7 @@ export const faqs = [
   ],
   [
     "When does early bird pricing end?",
-    `The early bird deadline is ${dateLabel(e.deadlines.early)} in ${e.timeZone}.`,
+    `The early bird deadline is ${dateLabel(e.deadlines.early)} (PKT).`,
   ],
   [
     "Which documents are accepted for age verification?",
@@ -120,6 +102,6 @@ export const faqs = [
   ["Can we change team members after confirmation?", policies.changes],
   [
     "When does registration close?",
-    `The final registration date is ${dateLabel(e.deadlines.close)} in ${e.timeZone}.`,
+    `The final registration date is ${dateLabel(e.deadlines.close)} (PKT).`,
   ],
 ] as const;

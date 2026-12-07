@@ -1,3 +1,4 @@
+import {project,publishableKey} from "../accountConfig";
 import type { Enums, Json } from "./database.types";
 import { client } from "./config";
 
@@ -22,6 +23,16 @@ export type Application = Draft & {
   timeline: { state: Enums<"application_state">; at: string }[];
 };
 export type Snapshot = {
+  verification?: Record<string, string>;
+  notices?: {
+    id: string;
+    at: string;
+    code: string;
+    read?: string | null;
+    title?: string | null;
+    member: string | null;
+    reason: string | null;
+  }[];
   email: string;
   open: boolean;
   min: number;
@@ -48,35 +59,35 @@ export const states = {
   ],
   submitted: [
     "Submitted",
-    "Your application is in the eligibility queue. Check here for the review decision.",
+    "We received your application. No payment is due yet. Check here for updates.",
   ],
   under_review: [
     "Under eligibility review",
-    "The eligibility team is checking your roster and age evidence.",
+    "We’re checking each participant’s details and age document. No action is needed for now.",
   ],
   changes_required: [
     "Corrections requested",
-    "Review your roster and documents, make the requested corrections and submit again.",
+    "Update the requested details, keep any correct documents and submit again.",
   ],
   awaiting_payment: [
     "Eligibility approved",
-    "Your team can now make one combined payment. Receipt submission will be available in a later release.",
+    "Payment due. Follow the bank instructions and send one combined payment for the whole team.",
   ],
   payment_submitted: [
     "Payment under review",
-    "The finance team is checking your combined payment.",
+    "We’re checking your transfer. Please wait for confirmation before taking any further action.",
   ],
   payment_changes_required: [
     "Payment correction requested",
-    "Check the payment instructions and contact the organizer about the requested correction.",
+    "Check the payment instructions and resubmit the corrected transfer details.",
   ],
   confirmed: [
     "Registration confirmed",
-    "Your team is registered. Confirmed membership is locked.",
+    "Download your admission pass and present it to collect participant ID cards.",
   ],
   rejected: [
     "Application rejected",
-    "The eligibility review has ended. Contact the organizer with your team ID if you have questions.",
+    "The review has ended. Contact the organizer with your team ID if you have questions.",
   ],
   cancelled: [
     "Application cancelled",
@@ -89,6 +100,8 @@ export const states = {
 } satisfies Record<Enums<"application_state">, [string, string]>;
 
 const messages: Record<string, string> = {
+  "Correct the named participant only":
+    "Change identity details only for the participant named in your correction notice.",
   "Registration closed":
     "Registration is closed. Your last saved draft is available in the portal.",
   "Draft changed":
@@ -96,7 +109,7 @@ const messages: Record<string, string> = {
   "Capacity reached":
     "There are too few places for this team. Your draft is saved.",
   "Incomplete or ineligible roster":
-    "Check each birth date and document. Every member must be 19 or younger on the submission date.",
+    "Check each birth date and document. Every member must meet the published age limit on the submission date.",
   "Member details incomplete": "Complete the required participant details.",
   "Team details incomplete":
     "Enter a team name and a valid leader contact number.",
@@ -177,13 +190,20 @@ export async function compress(file: File): Promise<Blob> {
 }
 
 export async function proofRequest(
-  operation: "upload" | "remove" | "preview",
+  operation:
+    | "upload"
+    | "remove"
+    | "preview"
+    | "review-preview"
+    | "receipt-upload"
+    | "receipt-preview",
   member: string,
   revision: number,
   kind?: string,
   file?: Blob,
   progress?: (n: number) => void,
-): Promise<Blob | number> {
+  headers: Record<string, string> = {},
+): Promise<Blob | number | string> {
   const {
     data: { session },
   } = await client!.auth.getSession();
@@ -195,18 +215,20 @@ export async function proofRequest(
     const req = new XMLHttpRequest();
     req.open(
       "POST",
-      import.meta.env.VITE_SUPABASE_URL + "/functions/v1/registration-proof",
+      project + "/functions/v1/registration-proof",
     );
     req.setRequestHeader("Authorization", "Bearer " + session.access_token);
     req.setRequestHeader(
       "apikey",
-      import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+      publishableKey,
     );
+    for (const [key, value] of Object.entries(headers))
+      req.setRequestHeader(key, value);
     req.setRequestHeader("x-operation", operation);
     req.setRequestHeader("x-member", member);
     req.setRequestHeader("x-revision", String(revision));
     if (kind) req.setRequestHeader("x-document-type", kind);
-    req.responseType = operation === "preview" ? "blob" : "json";
+    req.responseType = operation.endsWith("preview") ? "blob" : "json";
     req.timeout = 60_000;
     req.upload.onprogress = (e) => {
       if (e.lengthComputable)
@@ -226,11 +248,15 @@ export async function proofRequest(
           new Error(
             req.status === 401
               ? "Session expired. Sign in again."
-              : req.status === 409
-                ? "The application changed or is closed. Reload the saved draft."
-                : req.status === 422
-                  ? "The server could not verify this image. Choose another JPEG or PNG."
-                  : "Document request failed. Retry or choose another image.",
+              : req.status === 413
+                ? "The upload exceeds 2 MiB. Crop the document and try again."
+                : req.status === 503 && operation === "upload"
+                  ? "Upload interrupted. Retry, or crop the photo and try a smaller image."
+                  : req.status === 409
+                    ? "The application changed or is closed. Reload the saved draft."
+                    : req.status === 422
+                      ? "The server could not verify this image. Choose another JPEG or PNG."
+                      : "Document request failed. Retry or choose another image.",
           ),
         );
     };

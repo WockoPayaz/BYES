@@ -121,3 +121,151 @@ Final hosted inventory showed ten migration versions, both private buckets, one 
 ESLint, frontend TypeScript, Deno worker type checking and the production build passed. The local end-to-end browser run used real PostgREST, PostgreSQL and worker code with synthetic Auth and Storage contracts. Separate hosted tests exercised real Auth and Storage services. Browser regressions covered all requested widths, draft reload and return after logout, a dropped response after a committed save, failed-save retry, photo retry, eligibility and payment visibility, and the existing auth and public-site suites. See [registration screenshots](output/playwright/pass-4). Screenshots use synthetic records. Camera capture and OAuth inside Instagram were not exercised on physical devices. No new human Google sign-in was required for the synthetic tests.
 
 Before opening collection, the organizer must approve safeguarding, privacy contact and retention arrangements, confirm provisional seat reservations and the correction window, assign private-file cleanup and review responsibilities, and complete the pending administrator authenticator enrollment. Verify camera capture and external-browser sign-in on target devices. Receipt submission and staff review interfaces are outside Pass 4.
+
+## Pass 5 · Admin dashboard and eligibility verification
+
+Verified the clean Pass 4 checkout against the GitHub branch tip at b78911a. Created codex/pass-5-admin-eligibility at that commit. The management interface will use the existing stage-scoped roles, independent review, edition seat ledger and loopback account gate.
+
+### Implementation checkpoint
+
+Added stage-scoped case search, aggregate seat counts, CSV projection, participant decisions by review round and revision-bound lifecycle actions. Role changes use the existing assignments and MFA lookup. The participant snapshot includes owner-scoped persistent notices. The worker streams approved review requests, and the browser offers temporary zoom and rotation. Initial TypeScript and ESLint checks passed. Verified the development name and project reference. Its dry run listed only the Pass 5 migration.
+
+### Local and browser verification
+
+The disposable PostgreSQL suite passed the role and edition-setting guards, participant correction restrictions, resubmission, stale versions, complete-team approval, release and waitlist promotion. It checked a second page of results with 21 synthetic applications. Chrome exercised search, queue selection, CSV download, preview zoom and rotation, mobile approval and a leader notification against real PostgREST and the Deno worker. Two simultaneous review requests using one version produced exactly one successful write. The public motion, navigation, fee calculator, Karachi cutoff and accessibility regression passed at all ten existing viewport sizes.
+
+The hosted preflight found the closed 2026 edition, zero applications and one Super Admin in byes-2026-dev. Applied the review migration and deployed only registration-proof with JWT verification enabled. The hosted rollback-only registration and review suites passed. A follow-up migration orders multiple transitions within one transaction by insertion time.
+
+### Hosted development verification and handoff · December 3, 2026
+
+The final database has 12 migrations. The registration-proof worker is version 3 with JWT verification enabled. The final hosted review transaction passed, including chronological correction history, fixed membership, locked prices, promotion, approval and payment instructions. Two synthetic teams competing for the last three seats produced one reservation.
+
+The hosted direct API suite used temporary Auth accounts and real TOTP enrollment and verification. It passed AAL1 denial, AAL2 role grant and revocation, self-edit denial, dashboard counts and scoped export, finance isolation, no-store private JPEG preview, two-administrator concurrency, complete-team approval and persistent leader notification. The oversized upload again received HTTP 503 at the hosted gateway versus HTTP 413 from the local worker. The existing object and revision survived. The client now distinguishes a size rejection from a service interruption and suggests retrying with a smaller image when appropriate.
+
+After cleanup, the closed development edition had zero applications, member reviews, notifications, proof objects, queued objects, fixture editions or synthetic Auth accounts. One staff assignment and one verified factor remained for the existing Super Admin. Immutable audit entries retain opaque synthetic IDs, actions and test reasons. The waitlist is disabled and bank instructions are unconfigured. The security advisor's sole finding was the prior leaked-password protection warning on this Google-only project.
+
+TypeScript, ESLint, Deno worker checking and the production build passed. Chrome verified authenticator setup, the four-step registration regression at five widths, participant-specific correction and resubmission, private preview controls, mobile review, the CSV download and updated portal. A compiled public-hostname smoke test for login, portal, administration and the registration guide made zero external requests. Physical mobile devices, a fresh human Google sign-in and a production deployment were outside this verification.
+
+| Dashboard | Review | Leader portal |
+| --- | --- | --- |
+| [Desktop](output/playwright/pass-5/dashboard-desktop.png) · [Phone](output/playwright/pass-5/dashboard-phone.png) | [Desktop](output/playwright/pass-5/review-desktop.png) · [Phone](output/playwright/pass-5/review-phone.png) | [Correction](output/playwright/pass-5/portal-correction.png) · [Approval](output/playwright/pass-5/portal-approved.png) |
+
+Before opening registration, the organizer should assign the intended reviewers, supply approved combined-payment instructions and settle safeguarding, privacy contact, retention, cleanup ownership and the correction window. Confirm reservation and waitlist policy before changing either operational setting. The current review round requires verification of the resubmitted roster. Identity correction and possible substitution require an officer's judgment against the evidence. Receipt submission remains outside Pass 5.
+
+## Pass 6 · Payments and finance
+
+Verified the clean Pass 5 branch and tracking reference at e5e4416. Created codex/pass-6-payments-finance. The existing private receipt bucket, locked application price, staff assurance checks and application row lock provide the payment workflow foundation.
+
+### Payment implementation and database checks
+
+Implemented versioned bank instructions, private receipt upload and preview, locked-fee submissions and independent finance review. Confirmation records the officer-entered bank credit in the transaction that changes registration state. The finance workspace reports verified and outstanding amounts and exports the filtered selection. Exceptional refunds are manual Super Admin records.
+
+The rollback SQL suite passed against fresh PostgreSQL, including corrections, mismatched amounts, duplicate references, terminal rejection, idempotence, refunds and reserved seats. Browser testing found two issues: an empty bank record appeared configured and the receipt input overflowed the phone viewport. Corrected both and started the full regression again. The hosted preflight matched the project name and reference, one Super Admin, zero applications and closed registration; only the Pass 6 migration was pending.
+
+
+### Final verification · December 4, 2026
+
+Applied migration 20261203204204 to byes-2026-dev and deployed registration-proof version 4 with JWT verification enabled. Regenerated the public types against that project. The hosted registration, admin and finance rollback suites passed, including historical bank instructions, fee locking, correction and resubmission, duplicate references, a 21-team paginated export, rejection, independent confirmation, reservations, notifications and exceptional refund authorization. The hosted Auth and Storage suite used real TOTP sessions on synthetic users. It verified cross-team receipt denial, malformed image rejection, streamed finance preview, registration-officer isolation and two concurrent officers attempting confirmation. Exactly one officer succeeded, and the winning officer could retry idempotently.
+
+After cleanup the hosted development edition was closed. Counts were zero for applications, payment attempts, bank versions, fixture editions, synthetic users, queued proof and receipt objects, and stored private objects. The existing staff assignment and verified MFA factor remained. Immutable audit entries retain the synthetic actions.
+
+ESLint, TypeScript, Deno checking and the production build passed. The full local PostgreSQL, PostgREST, Deno and Chrome suite passed, including interrupted receipt retry, private preview and manual confirmation through the UI. Google PKCE and MFA fixture regressions passed. Public navigation, motion, pricing, time boundaries and accessibility passed at ten viewport sizes. Four compiled routes tested on a synthetic public hostname made zero external requests.
+
+| Participant | Finance | Review |
+| --- | --- | --- |
+| [Phone transfer form](output/playwright/pass-6/participant-phone.png) | [Desktop workspace](output/playwright/pass-6/finance-desktop.png) | [Phone review](output/playwright/pass-6/review-phone.png) |
+
+The hosted gateway returned HTTP 503 for the oversized-image regression; local size enforcement returned 413, and hosted saved evidence survived. The security advisor reported only the existing leaked-password-protection warning on the Google-only development project. Mobile testing used Chrome viewport emulation. Live bank transfers, physical devices and a fresh human Google sign-in were outside verification. Verified revenue is gross; recorded refunds appear separately. The implementation supports one exceptional refund record per verified payment.
+
+Before collection, the organizer must supply the bank details and combined-payment instructions, assign MFA-enabled finance reviewers with bank-record access, approve financial retention and exceptional refund procedures, and arrange ongoing cleanup. Public registration remains closed.
+
+## Pass 7 · Participant portal and communications
+
+Verified the clean Pass 6 baseline at 4f66c10 and the hosted byes-2026-dev project identity. Existing eligibility and finance notifications remain the source of truth. Additional transitions, read state, audience publication and a held-by-default email outbox extend the same transaction architecture.
+
+### Communications checkpoint
+
+Implemented owner-scoped notification controls and confirmation downloads, role-checked announcement publication and a held-by-default mail queue. The first full local run passed the registration, eligibility and finance journeys, publication, read persistence and confirmation download. The development preflight confirmed zero applications, closed registration and a single pending migration. Applied that migration to byes-2026-dev. All external transport tests use a mock.
+
+### Pass 7 verification and handoff · December 6, 2026
+
+Applied 20261203232057 to byes-2026-dev. The local and hosted rollback suites passed all five announcement audiences across six states, AAL2 authorization, duplicate publication, notification read state, held jobs, retry leases, stale acknowledgement denial, confirmation access and finance notification counts. The hosted synthetic Auth and Storage regression passed TOTP, private uploads and previews, concurrent reviews and idempotent confirmation. Cleanup verification found zero applications, fixture accounts, stored private objects, notices, mail jobs and mail enablement rows. One staff assignment and one verified MFA factor remained. Registration is closed.
+
+Chrome exercised the four-step application at five widths, eligibility correction, payment retry, announcement publishing, read state and the confirmed leader download. The public regression passed all ten viewport sizes, reduced motion, Karachi boundaries and accessibility checks. Google PKCE and session expiry used loopback fixtures. ESLint, TypeScript, the Deno worker check and the production build passed. Mock transport tests covered 14 templates, provider acceptance, throttling, retries, permanent failure and idempotency keys.
+
+[Participant phone](output/playwright/pass-7/confirmed-phone.png) · [Admin communications](output/playwright/pass-7/announcements.png) · [Launch and sender setup](LAUNCH_CHECKLIST.md)
+
+Confirmation downloads use UTF-8 text. Only Super Admins with MFA can publish. All applicants includes submitted teams, excluding unsubmitted drafts. External delivery is disabled. The Resend adapter requires organizer approval, verified sender credentials, a trusted scheduled worker and explicit database enablement. Provider acceptance does not establish inbox delivery. Physical-device checks and a fresh human Google sign-in remain organizer tasks. The hosted oversized-image test returned HTTP 503. The current ledger supports one exceptional refund record per verified payment. The sole security advisor warning concerns leaked-password protection on the Google-only project.
+
+## Pass 7.5 · Production readiness
+
+Verified local and remote Pass 7 at 550e8b1. The distinct production project rhmekfoitvdvsceffano in Sydney had zero users, buckets and application tables. The existing mail worker could pass a delay beyond the SQL integer range. Added a bounded adapter and incremental database fix with oversized delay tests.
+
+### Production provisioning
+
+Applied 15 migrations without seeds, compared generated types successfully and deployed registration-proof version 1 with JWT verification. Production schema checks showed private buckets, RLS, closed registration, no bank versions, staff or mail settings. Auth allows the exact approved Vercel origin and callback. Email login is disabled. Google is pending credentials. The production worker accepted the intended preflight, denied preview and loopback origins, and rejected unauthenticated access. The synthetic end-to-end journey passed on disposable PostgreSQL, PostgREST, Deno and Chrome.
+
+### Release verification · 7 December 2026
+
+Candidate 46ffab89c5473c554f9b712b43415393a3b2183e passed lint, type checking, Deno, build, dependency audit, mail, database, synthetic journey, responsive public review and compiled Chrome origin checks. Staged credential patterns were clear. The isolated encrypted restore recovered synthetic records and both bucket payloads, rejected a wrong key and verified rotated snapshot reuse.
+
+[Launch readiness and remaining decisions](LAUNCH_READINESS.md) · [Operator checklist](LAUNCH_CHECKLIST.md)
+
+Public registration remains NO-GO. The live Vercel site still serves the earlier build. Hosting eligibility, Google credentials, a verified human administrator, operational approvals and physical-device checks remain outstanding. No merge, email activation, registration opening or hosting migration occurred.
+
+### Custom domain deployment · 7 December 2026
+
+Verified Vercel project byes-website-2.5, DNS, HTTPS and path-preserving apex redirect. Applied exact www Auth URLs and deployed JWT-protected worker v2. Production-only Vite variables configured. Chrome origin restrictions, build, lint, TypeScript, Deno, synthetic database and mobile registration checks passed. Registration and external mail remain closed.
+
+[Production](https://www.balochistanyes.site/) runs commit ad242a1bda166ac149f878444a7bf27066662576 from a clean Git archive on byes-website-2.5, [Vercel deployment](https://vercel.com/bmuncommiitteerooms/byes-website-2.5/EALU43TPNo3DtiMjBLf6BqNmLjUy). The production branch remains main. Avoid replacing this deployment with an older main build. The organizer retains hosting eligibility responsibility.
+
+DNS resolved to Vercel. HTTPS and path-preserving apex 308 passed. Chrome returned 200 on home, registration, login, portal, admin and callback. Verified canonical metadata, CSP, no-referrer and account no-store after correcting trailing slash matching. Loaded scripts contained the production reference and no development reference or secret key pattern. Intercepted Google navigation targeted the production project and exact www callback. No human OAuth session yet. Worker v2 rejected apex, former hostname and preview preflights. Production contained no applications or files, so no fixture cleanup was needed.
+
+Full isolated PostgREST and Deno journey passed through confirmation and notification. Google provider setup, verified human sign-in, explicit bootstrap approval and TOTP remain pending. NO-GO for registration.
+
+### Edition controls · 7 December 2026
+
+Deployed affed90 after TypeScript, lint, build, disposable database and rollback-only hosted development checks. Production registration was enabled despite a hardcoded Development label. Audit records show opening at 01:43:48 and operator closure at 01:46:00 Karachi time. Zero applications at closure. Only the intake flag changed. Staff assignments untouched. Verified MFA session and administrator dashboard access.
+
+## Pass 7.6 · 7 December 2026
+
+**NO-GO pending organizer checks.** Deployed de3517c94017bda7a622c52f334283ef24a7be84 to [production](https://www.balochistanyes.site/). The verified production hold byes_2026_prelaunch_hold remains mandatory until explicit launch approval. No external mail. The separate access action requires an AAL2 Super Admin, reason and confirmation. Routine edition saves reject registration_enabled. Only after written authorization may the operator release the hold and the signed-in administrator enable intake. Verify the audit, live endpoint, sign-in and application access immediately. Reapply the hold if activation fails while closed.
+
+**Emergency closure** — In Admin → Edition settings → Public registration access, enter an incident reason, choose Close registration and confirm. Verify registration.closed, registration_info available=false and a fresh closed portal. Restore the production-only hold after closure. Preserve applications and bank evidence.
+
+Production and mobile Chrome agree on 298 seats, age 25, 3–5 participants, PKR 2,500 through 13 December and PKR 3,000 from 14 December until 19 December 00:00 Karachi. Reservations on submission, waitlist off, one team transfer, exceptional refunds only and no automatic payment deadline. Public values load on page entry. Refresh after changes. Unavailable configuration shows an unavailable page. The 298 ceiling and fee boundaries were verified from configuration and lifecycle logic, not by filling production.
+
+Development anonymous API and isolated SQL, six-identity PostgREST, Chrome, Deno upload, concurrency, locked pricing, eligibility, payment, notification and synthetic recovery regressions passed. Ten responsive widths, motion, deadline and accessibility review, lint, TypeScript, build and staged credential scan passed. Live home, guide, privacy, admin and simulated lookup failure checked. Prior human Google and MFA success does not prove public Google audience.
+
+### Open gates
+- Confirm bank ownership independently. Required fields present. Registration Officer and Super Admin MFA verified. A distinct Finance Officer must sign in, receive finance_officer by verified UUID, enroll TOTP and demonstrate bank-record access. Verify departmental isolation with controlled staging evidence.
+- Confirm Google External / In production with an unlisted user, Vercel eligibility and actual receipt at contact@balochistanyes.site. Hostinger MX records alone cannot prove delivery.
+- Approve guardian authorization before any under-18 upload, who verifies it, minimal consent records and escalation to a named safeguarding lead. The existing leader acknowledgment does not prove guardian consent. Implement the approved process before opening.
+- Organizer is primary backup custodian. No production snapshot taken. Confirm encrypted destination and separate vault, provide operator credentials locally and verify isolated restoration following the checklist. Only synthetic restore passed.
+- Record Android Chrome and iPhone Safari results. Test camera, gallery and retake on the [protected preview](https://byes-website-25-nxu3tqhfu-bmuncommiitteerooms.vercel.app). Test authenticated upload retry, receipt and download in isolated staging with synthetic files. Open from Instagram in external browser for Google sign-in.
+
+## Pass 8A · 7 December 2026
+
+Promoted staged deployment dpl_GN9CHjncZUxw5ojM343egvXizm7y to www.balochistanyes.site from the release-preparation working tree based on 11e80be. Previous deployment dpl_3eFRyWkxZeajfGGhEoFsPHtXqzKF. Production intake was already open and remains open. This supersedes the historical hold status above. Verified production migration 20261206214028 and absence of the temporary constraint. The local history marker intentionally performs no schema or intake changes. Never replay the production-only operation.
+
+Summit dates are 22–23 December 2026. Registration follows the animated hero. Added three competition descriptions, shared application steps, portal links, Google guidance and PKT labels. No changes to submission-based age, locked pricing, reservations, auth destinations, upload behavior or payment processing.
+
+Build, lint, disposable Postgres, synthetic Google PKCE and wizard tests passed. Chrome passed ten responsive sizes, axe, motion, touch, navigation, calculator and cutoff checks. Protected release assets were tested at the canonical browser origin with intercepted synthetic open, closed and failed configuration responses. The CLI-created automation credential was revoked. Live Chrome at 390 and 1440 px verified open registration, fees through 13 and 18 December and the portal login destination. No live account session or submission was used. Physical device checks and remaining organizer gates in LAUNCH_READINESS.md remain outstanding.
+
+## Pass 8B · 7 December 2026
+
+Promoted verified Vercel deployment dpl_HQbREVgyCxV6vLr9NsJDNiAuigvU to www.balochistanyes.site. Previous deployment dpl_GN9CHjncZUxw5ojM343egvXizm7y. Built from the existing Pass 8A working tree with a website-only staging directory. No database, worker, storage, auth, event or mail configuration changes.
+
+Identity photos now validate, compress and upload on selection. Writes share one revision queue. The portal highlights next actions, current corrections and unread updates. Eligibility and finance queues now have explicit application controls, decision feedback and clearer status. Reviewed privacy copy retains the full notice link.
+
+TypeScript, lint, build and isolated Chrome flows passed. Tested five wizard widths from 360 to 1440 px, including overlapping selections, failed replacement, retry, camera input, draft recovery and submission. Axe WCAG A/AA checks passed on participant and payment corrections at 390 and 1440 px. Disposable PostgreSQL, six-identity PostgREST, Deno proof worker and browser tests passed with synthetic Auth and Storage. Covered independent review, correction and resubmission, conflicting decisions, payment retry and verification, announcements and confirmation.
+
+Protected staged assets passed synthetic Chrome registration and portal tests at the canonical origin. The temporary CLI automation credential was revoked before promotion. The production alias was verified after promotion. Public Chrome at 390 and 1440 px confirmed open intake and the portal Google sign-in destination. Live registration_info matched 298 places, 3–5 members, age 25, PKR 2,500 through 13 December and PKR 3,000 thereafter through 18 December inclusive in Pakistan. Event remains 22–23 December. No live sign-in, submission or payment test. Native camera and gallery behavior on physical iOS and Android devices remains unverified. Earlier launch-readiness follow-ups still apply.
+
+## Pass 8C · 7 December 2026
+
+Handoff commit 4d13596 preserved the previously deployed Pass 8A/8B changes and partial admission implementation. Homepage registration now follows How to Apply; the animated tie docks into About BYES. Confirmed leaders receive a branded A4 PDF with roster, verified fee, dates and opaque QR token. Explicit MFA-enabled Check-in Officers can verify a pass and record individual attendance and ID card collection; successful decisions are audited and duplicates rejected.
+
+Development migration applied through Supabase MCP as 20261207122726; production applied as 20261207123604. Both correspond to repository migration 20261207063000_admission_check_in.sql. Reconcile migration version history before any future CLI db push; do not replay this DDL. Production verification showed intake open, five existing applications unchanged, zero passes/arrivals, anonymous RPC and direct table read denied.
+
+Rollback-only development synthetic checks passed for ownership, unpaid denial, stable token, QR lookup, explicit role and AAL2, duplicate prevention, collection ordering, audit and private table restrictions. Chromium smoke test using actual PDF renderer and fictional five-member roster generated a valid one-page A4 PDF (508152 bytes) and decoded its QR token. The initial handoff and audit-patch Vercel previews built successfully. Physical phone camera/QR scanning, human authenticated production download and visual review remain outstanding. No real records used as fixtures. Existing organizer safeguards remain outstanding.

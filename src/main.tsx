@@ -4,13 +4,14 @@ import { MotionConfig } from "motion/react";
 import { Nav, Footer } from "./components/Summit";
 import Monument from "./concepts/A";
 import {
+  Challenges,
   Programme,
   Resources,
   FAQs,
   People,
   Invitation,
 } from "./public/Sections";
-import { RegistrationPage, RegistrationStrip } from "./public/Registration";
+import { RegistrationPage, RegistrationStrip, Process } from "./public/Registration";
 import "@fontsource-variable/dm-sans";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "@fontsource/instrument-serif/latin-400.css";
@@ -72,6 +73,8 @@ function App() {
           ) : (
             <>
               <Monument key={String(reduced)} reduced={reduced} />
+              <Challenges />
+              <Process />
               <RegistrationStrip />
               <div className="wrap summit-index">
                 <Programme />

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Instagram, Menu, X } from "lucide-react";
 import { navLinks } from "../public/content";
-import { summit } from "../event";
+import { available, cutoffs, summit } from "../event";
 
 export function Brand({ light = false }: { light?: boolean }) {
   return (
@@ -27,7 +27,19 @@ export function InstagramLink({ handle = false }: { handle?: boolean }) {
     </a>
   );
 }
+export function useRegistrationOpen() {
+  const [beforeDeadline, setBeforeDeadline] = useState(() => Date.now() < cutoffs.close);
+  useEffect(() => {
+    if (!beforeDeadline) return;
+    const timer = setInterval(() => {
+      if (Date.now() >= cutoffs.close) setBeforeDeadline(false);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [beforeDeadline]);
+  return available && beforeDeadline;
+}
 export function Nav({ reduced, changeMotion }: { reduced: boolean; changeMotion: () => void }) {
+  const open = useRegistrationOpen();
   const [expanded, setExpanded] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -62,7 +74,7 @@ export function Nav({ reduced, changeMotion }: { reduced: boolean; changeMotion:
           {motionControl}
         </nav>
         <a href="/registration/" className="nav-cta">
-          Register <ArrowUpRight size={16} />
+          {open ? "Register" : "Guide"} <ArrowUpRight size={16} />
         </a>
         <button
           className="menu-toggle"
@@ -89,13 +101,13 @@ export function Nav({ reduced, changeMotion }: { reduced: boolean; changeMotion:
   );
 }
 export function Register({
-  children = "Registration guide",
+  children = "Register Your Team",
 }: {
   children?: string;
 }) {
   return (
     <a className="cta" href="/registration/">
-      {children}
+      {useRegistrationOpen() ? children : "Registration guide"}
       <ArrowUpRight size={19} />
     </a>
   );

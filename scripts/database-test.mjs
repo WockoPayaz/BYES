@@ -1,3 +1,5 @@
+import {backup,restore} from "./recovery.mjs";
+import {randomBytes} from "node:crypto";
 import { checkDataAPI } from "./test-data-api.mjs";
 import EmbeddedPostgres from "embedded-postgres";
 import { randomUUID } from "node:crypto";
@@ -66,6 +68,12 @@ try {
   assert.equal((await query("select member from byes_private.proof_queue where object_id=$1",[pending])).rows[0].member,null);
   await query("select public.proof_operation('collected',object_key=>$1)",[pending]);
   await query(await readFile("scripts/registration-transaction.sql", "utf8"));
+  await query(await readFile("scripts/admin-transaction.sql", "utf8"));
+  await query(await readFile("scripts/finance-transaction.sql", "utf8"));
+  await query(await readFile("scripts/communications-transaction.sql","utf8"));
+  console.log("Notifications, publication permissions, outbox leases, retry and duplicate prevention passed.");
+  console.log("Payment gating, amount and duplicate checks, finance decisions, idempotence, refunds, reporting and capacity passed.");
+  console.log("Admin roles, assurance, review rounds, stale writes, cancellation, promotion, notifications, payment gating, export and audit checks passed.");
   console.log("Registration RPC, persistent drafts, evidence association, optimistic revisions and idempotent submission passed.");
   for (const id of ids) await query("insert into auth.users values($1)", [id]);
   await query("select byes_private.bootstrap_super_admin($1)", [superAdmin]);
@@ -109,6 +117,24 @@ try {
   await query(
     "insert into storage.objects(bucket_id,name) values('byes-age-proofs','synthetic'),('byes-payment-receipts','synthetic')",
   );
+  const archive = join(tmpdir(), "byes-recovery-"+randomUUID());
+  const archiveKey = randomBytes(32);
+  const storage = {from: bucket=>({download: async name=>({data:new Blob([bucket+":"+name])})})};
+  await backup(c,storage,archive,archiveKey);
+  await assert.rejects(restore(c,archive,randomBytes(32),()=>{}));
+  const nextArchive = archive+"-next";
+  const nextKey = randomBytes(32);
+  await backup(c,null,nextArchive,nextKey,{dir:archive,key:archiveKey});
+  const recovered=[];
+  await restore(c,nextArchive,nextKey,({bucket_id,name},bytes)=>{
+    assert.equal(bytes.toString(),bucket_id+":"+name);
+    recovered.push(bucket_id);
+  });
+  assert.equal(recovered.length,2);
+  assert.equal((await query("select * from byes_recovery.public_participants")).rowCount,6);
+  assert.equal((await query("select * from byes_recovery.public_applications")).rowCount,2);
+  assert.equal((await query("select * from byes_recovery.byes_private_roles")).rowCount,3);
+  console.log("Encrypted restore passed for applications, participants, roles and both synthetic private buckets. Incorrect key rejected.");
   for (const [i, id] of ids.entries()) {
     await query("select set_config('request.jwt.claims',$1,false)", [
       claims(id),

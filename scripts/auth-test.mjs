@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
@@ -26,7 +27,8 @@ try {
     executablePath:
       process.env.BYES_BROWSER || (existsSync(chrome) ? chrome : undefined),
   });
-  const p = await browser.newPage();
+  const context = await browser.newContext();
+  const p = await context.newPage();
   const errors = [];
   p.on("pageerror", (err) => errors.push(err.message));
   const user = {
@@ -50,6 +52,7 @@ try {
     "synthetic",
   ].join(".");
   let staff = false,
+    needsEnrollment = false,
     expired = false,
     exchange = false;
   const wizardTest = process.argv.includes("--registration");
@@ -79,8 +82,19 @@ try {
     if (url.pathname.endsWith("/logout")) return json({});
     if (url.pathname.endsWith("/my_staff_roles"))
       return json(staff ? ["event_staff"] : []);
-    if (url.pathname.endsWith("/has_staff_assignment")) return json(false);
-    if (url.pathname.endsWith("/team_payment_instructions")) {
+    if (url.pathname.endsWith("/has_staff_assignment"))
+      return json(needsEnrollment);
+    if (url.pathname.endsWith("/factors") && req.method() === "POST")
+      return json({
+        id: randomUUID(),
+        type: "totp",
+        totp: {
+          qr_code: "<svg xmlns='http://www.w3.org/2000/svg'/>",
+          secret: "TESTONLY",
+          uri: "otpauth://totp/test",
+        },
+      });
+    if (url.pathname.endsWith("/finance_action")) {
       assert(
         [
           "awaiting_payment",
@@ -89,7 +103,20 @@ try {
           "confirmed",
         ].includes(registration.data.application.state),
       );
-      return json("Synthetic bank instructions");
+      return json({
+        state: registration.data.application.state,
+        unit: 2500,
+        total: 7500,
+        version: "fixture",
+        history: [],
+        bank: {
+          id: "fixture",
+          iban: "PK00TEST0000000000000000",
+          bank: "Synthetic bank",
+          holder: "Example",
+          instructions: "Synthetic bank instructions",
+        },
+      });
     }
     if (
       url.pathname.endsWith("/registration") ||
@@ -134,8 +161,45 @@ try {
       payment_changes_required: "Payment correction requested",
     })) {
       registration.data.application.state = state;
-      await p.reload();
+      if (
+        state === "changes_required" ||
+        state === "payment_changes_required"
+      ) {
+        registration.data.notices = [
+          {
+            id: randomUUID(),
+            code: state,
+            at: new Date().toISOString(),
+            member: state === "changes_required" ? "Amina Example" : null,
+            reason: "Correct the synthetic entry.",
+          },
+        ];
+        await p.getByRole("button", { name: "Refresh status" }).click();
+      } else if (state === "under_review")
+        await p.evaluate(() => window.dispatchEvent(new Event("focus")));
+      else await p.reload();
       await p.locator(".state-label").filter({ hasText: label }).waitFor();
+      if (state.includes("changes_required")) {
+        await p
+          .locator(".correction")
+          .getByText(/Correct the synthetic entry/)
+          .waitFor();
+        for (const width of [390, 1440]) {
+          await p.setViewportSize({ width, height: 900 });
+          assert(
+            await p.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth,
+            ),
+          );
+          const result = await new AxeBuilder({ page: p })
+            .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+            .analyze();
+          assert.deepEqual(
+            result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+            [],
+          );
+        }
+      }
       if (
         [
           "awaiting_payment",
@@ -143,9 +207,11 @@ try {
           "payment_changes_required",
           "confirmed",
         ].includes(state)
-      )
+      ) {
+        if (["confirmed", "payment_submitted"].includes(state))
+          await p.getByText("Bank transfer details", { exact: true }).click();
         await p.getByText("Synthetic bank instructions").waitFor();
-      else
+      } else
         assert.equal(
           await p.getByText("Synthetic bank instructions").count(),
           0,
@@ -157,6 +223,15 @@ try {
   await p.getByRole("button", { name: "Sign out" }).waitFor();
   await p.goto(origin + "/admin/");
   await p.getByText("This account has no staff assignment.").waitFor();
+  needsEnrollment = true;
+  await p.reload();
+  await p
+    .getByRole("button", { name: "Set up or verify authenticator" })
+    .click();
+  await p.getByLabel("Six-digit code").waitFor();
+  await p.getByText("Enter the setup key manually").click();
+  await p.getByText("TESTONLY").waitFor();
+  needsEnrollment = false;
   staff = true;
   await p.reload();
   await p

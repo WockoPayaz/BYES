@@ -11,8 +11,15 @@ const registrationUrl: Connect.NextHandleFunction = (request, response, next) =>
 };
 
 export default defineConfig(({ mode }) => {
-  const origin = loadEnv(mode, ".", "VITE_").VITE_SITE_URL;
+  const env = loadEnv(mode, ".", "VITE_");
+  const origin = mode === "production" ? "https://www.balochistanyes.site" : undefined;
+  if (mode === "production" && (
+    (env.VITE_PROD_SUPABASE_URL && env.VITE_PROD_SUPABASE_URL !== "https://rhmekfoitvdvsceffano.supabase.co") ||
+    (env.VITE_PROD_SUPABASE_PUBLISHABLE_KEY && !/^sb_publishable_[A-Za-z0-9_-]+$/.test(env.VITE_PROD_SUPABASE_PUBLISHABLE_KEY))
+  )) throw new Error("Invalid production project URL or publishable key.");
+
   return {
+    envPrefix: mode === "production" ? ["VITE_PROD_", "VITE_SITE_URL"] : "VITE_",
     plugins: [
       react(),
       tailwind(),
@@ -23,7 +30,11 @@ export default defineConfig(({ mode }) => {
       },
       {
         name: "public-site-origin",
-        transformIndexHtml(html) {
+        transformIndexHtml(html, ctx) {
+          if (origin && ["/index.html", "/registration/index.html"].includes(ctx.path)) {
+            const href = origin + ctx.path.replace("index.html", "");
+            html = html.replace("</head>", `<link rel="canonical" href="${href}" />\n    <meta property="og:url" content="${href}" />\n  </head>`);
+          }
           return origin
             ? html.replaceAll(
                 'content="/brand/share.png"',

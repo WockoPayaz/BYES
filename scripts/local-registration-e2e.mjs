@@ -7,12 +7,24 @@ import { chromium } from "playwright";
 import { createServer as vite } from "vite";
 import assert from "node:assert/strict";
 import { checkWizard } from "./registration-browser.mjs";
+import { checkPayments } from "./payment-browser.mjs";
+import { checkAdmin } from "./admin-browser.mjs";
 
 // Disposable Auth and Storage contracts. PostgREST, the migration, the Edge
 // handler, the image codecs, the browser client and the HTTP transfers are real.
 export async function localRegistration({ query, token, endpoint, edgePort }) {
   const id = randomUUID(),
     email = "fixture@example.invalid";
+  const reviewer = randomUUID();
+  await query(
+    "insert into auth.users(id,email) values($1,'reviewer@example.invalid')",
+    [reviewer],
+  );
+  await query(
+    "insert into byes_private.roles(user_id,role) values($1,'registration_officer')",
+    [reviewer],
+  );
+  const reviewToken = token(reviewer);
   await query("insert into auth.users(id,email) values($1,$2)", [id, email]);
   await query(
     "update public.events set registration_enabled=true,early_until=now()+interval '1 day',closes_at=now()+interval '2 days',capacity=100 where edition=2026",
@@ -50,9 +62,15 @@ export async function localRegistration({ query, token, endpoint, edgePort }) {
       for await (const chunk of req) chunks.push(chunk);
       const bytes = Buffer.concat(chunks);
       if (path === "/auth/v1/user")
-        return req.headers.authorization === "Bearer " + access
-          ? send(200, user)
-          : send(401, {});
+        return req.headers.authorization === "Bearer " + reviewToken
+          ? send(200, {
+              ...user,
+              id: reviewer,
+              email: "reviewer@example.invalid",
+            })
+          : req.headers.authorization === "Bearer " + access
+            ? send(200, user)
+            : send(401, {});
       if (path.startsWith("/storage/v1/object/")) {
         if (req.headers.authorization !== "Bearer " + secret)
           return send(403, {});
@@ -60,12 +78,12 @@ export async function localRegistration({ query, token, endpoint, edgePort }) {
           .slice("/storage/v1/object/".length)
           .replace(/^authenticated\//, "")
           .split("/");
-        if (parts[0] !== "byes-age-proofs") return send(404, {});
+        if (!["byes-age-proofs","byes-payment-receipts"].includes(parts[0])) return send(404, {});
         const key = parts[1];
         if (req.method === "POST") {
           await query(
-            "insert into storage.objects(bucket_id,name) values('byes-age-proofs',$1)",
-            [key],
+            "insert into storage.objects(bucket_id,name) values($2,$1)",
+            [key,parts[0]],
           );
           objects.set(key, bytes);
           return send(200, { Key: parts.join("/") });
@@ -79,8 +97,8 @@ export async function localRegistration({ query, token, endpoint, edgePort }) {
           for (const removed of JSON.parse(bytes).prefixes) {
             objects.delete(removed);
             await query(
-              "delete from storage.objects where bucket_id='byes-age-proofs' and name=$1",
-              [removed],
+              "delete from storage.objects where bucket_id=$2 and name=$1",
+              [removed,parts[0]],
             );
           }
           return send(200, []);
@@ -142,6 +160,7 @@ export async function localRegistration({ query, token, endpoint, edgePort }) {
         ...process.env,
         SUPABASE_URL: api,
         SUPABASE_SERVICE_ROLE_KEY: secret,
+        SUPABASE_ANON_KEY: "sb_publishable_fixture",
       },
       windowsHide: true,
       stdio: ["ignore", "ignore", "pipe"],
@@ -221,6 +240,55 @@ export async function localRegistration({ query, token, endpoint, edgePort }) {
       total_pkr: "7500",
     });
     assert.equal(objects.size, 3);
+    const staffPage = await browser.newPage();
+    await staffPage.addInitScript(
+      (s) => localStorage.setItem("sb-127-auth-token", JSON.stringify(s)),
+      {
+        ...session,
+        access_token: reviewToken,
+        user: { ...user, id: reviewer, email: "reviewer@example.invalid" },
+      },
+    );
+    const team = (
+      await query("select id from public.applications where leader_id=$1", [id])
+    ).rows[0].id;
+    await checkAdmin({
+      page: staffPage,
+      leaderPage: page,
+      team,
+      endpoint,
+      access: reviewToken,
+    });
+    await query("insert into byes_private.roles(user_id,role) values($1,'super_admin')",[reviewer]);
+    const admission=async (jwt,operation,lookup,member_id)=>fetch(endpoint+"rpc/admission",{method:"POST",headers:{Authorization:"Bearer "+jwt,"Content-Type":"application/json"},body:JSON.stringify({operation,lookup,member_id})});
+    assert(!(await admission(access,"pass",team)).ok);
+    await checkPayments(staffPage,page);
+    const pass=await (await admission(access,"pass",team)).json();
+    assert.equal(pass.members.length,3);
+    assert.deepEqual(Object.keys(pass.members[0]).sort(),["leader","name"]);
+    assert(!(await admission(reviewToken,"pass",team)).ok);
+    assert(!(await admission(reviewToken,"scan",pass.token)).ok);
+    await query("insert into byes_private.roles(user_id,role) values($1,'check_in_officer')",[reviewer]);
+    assert(!(await admission(reviewToken,"scan",randomUUID())).ok);
+    const found=await (await admission(reviewToken,"scan",pass.token)).json();
+    assert.equal(found.registration,pass.registration);
+    const act=(op,member=found.members[0].id)=>admission(reviewToken,op,pass.registration,member);
+    assert(!(await act("attend",randomUUID())).ok);
+    assert(!(await act("collect")).ok);
+    for(const op of ["attend","collect"]){
+      const results=await Promise.all([act(op),act(op)]);
+      assert.equal(results.filter(r=>r.ok).length,1);
+    }
+    const record=(await query("select * from byes_private.arrivals where member=$1",[found.members[0].id])).rows[0];
+    assert.equal(record.arrived_by,reviewer);assert.equal(record.collected_by,reviewer);
+    assert(record.arrived_at && record.collected_at);
+    await staffPage.reload();
+    await staffPage.getByRole("button",{name:"Check-in",exact:true}).click();
+    await staffPage.getByLabel("Registration ID").fill(pass.registration);
+    await staffPage.getByRole("button",{name:"Search",exact:true}).click();
+    await staffPage.getByText(/ID card collected/).waitFor();
+    assert.equal(await staffPage.getByRole("button",{name:"Check in",exact:true}).count(),2);
+    console.log("Admission authorization, opaque QR, serial search and concurrent attendance/card writes passed.");
     console.log(
       "Full browser flow passed through real local PostgREST, PostgreSQL and Deno proof processing with synthetic Auth/Storage contracts.",
     );

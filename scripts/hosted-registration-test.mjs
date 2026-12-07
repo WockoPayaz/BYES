@@ -6,6 +6,7 @@ import { randomUUID, randomInt } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
 import assert from "node:assert/strict";
+import { checkHostedAdmin } from "./hosted-admin-test.mjs";
 
 const ref = "vtzhmwkhysgnrkhfbsug",
   remote = "--remote=" + ref;
@@ -74,7 +75,7 @@ async function account() {
   );
   return { id: user.id, client, token: signed.session.access_token };
 }
-const proof = (account, op, rev, body, member = person) =>
+const proof = (account, op, rev, body, member = person, headers = {}) =>
   fetch(url + "/functions/v1/registration-proof", {
     method: "POST",
     headers: {
@@ -85,6 +86,7 @@ const proof = (account, op, rev, body, member = person) =>
       "x-revision": String(rev),
       "x-document-type": "passport",
       "Content-Type": "image/jpeg",
+      ...headers,
     },
     body,
   });
@@ -291,6 +293,18 @@ try {
   console.log(
     "Hosted direct API passed: closed edition, synthetic sessions, PNG/JPEG validation, private preview, malformed/truncated/oversize rejection, cross-team isolation, replacement, removal, expired session and denied protected writes.",
   );
+  if (process.argv.includes("--admin"))
+    await checkHostedAdmin({
+      account,
+      owner,
+      other,
+      checked,
+      sql,
+      proof,
+      fixture,
+      teams: [team, otherTeam],
+      png,
+    });
 } finally {
   if (seeded) {
     // Remove any remaining fixture bytes via Storage before releasing their references.
@@ -300,6 +314,17 @@ try {
       `select object_id from byes_private.eligibility_documents where participant_id in (${memberIds}) and object_id is not null union select object_id from byes_private.proof_queue where member in (${memberIds})`,
       true,
     );
+    const receipts = sql(
+      `select receipt_id as id from byes_private.payments where application_id in (${teamIds}) union select id from byes_private.receipt_uploads where team in (${teamIds})`,
+      true,
+    );
+    if (receipts.length)
+      checked(
+        await admin.storage
+          .from("byes-payment-receipts")
+          .remove(receipts.map((r) => r.id)),
+        "Clean fixture receipts",
+      );
     if (objects.length)
       checked(
         await admin.storage
@@ -309,12 +334,15 @@ try {
       );
     sql(`begin;
       update public.applications set state='draft',reserved=0 where id in (${teamIds}) and event_id='${fixture}';
+      delete from byes_private.receipt_uploads where team in (${teamIds});
+      delete from byes_private.payments where application_id in (${teamIds});
+      delete from byes_private.bank_versions where event_id='${fixture}';
       delete from byes_private.eligibility_documents where participant_id in (${memberIds});
       delete from byes_private.proof_queue where member in (${memberIds});
       delete from public.participants where id in (${memberIds}) and application_id in (${teamIds});
       delete from byes_private.registration_details where team in (${teamIds});
       delete from public.status_history where application_id in (${teamIds});
-      delete from byes_private.audit where target in (${teamIds}) or actor in (select leader_id from public.applications where event_id='${fixture}');
+      delete from public.notifications where application_id in (${teamIds});
       delete from public.applications where id in (${teamIds}) and event_id='${fixture}';
       delete from byes_private.event_settings where event_id='${fixture}';
       delete from public.events where id='${fixture}' and edition<0;commit;`);

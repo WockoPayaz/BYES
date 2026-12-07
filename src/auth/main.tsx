@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { callbackUrl, client, destination } from "./config";
 import { ParticipantPortal } from "./ParticipantPortal";
+import { AdminDashboard } from "./AdminDashboard";
+import type { Role } from "./adminData";
 import "./portal.css";
 
 const path = location.pathname.replace(/\/?$/, "/");
@@ -11,6 +13,7 @@ const code = callback ? params.get("code") : null;
 if (callback) history.replaceState(null, "", path);
 const login = path === "/login/";
 const admin = path === "/admin/";
+const staffLogin = login && destination(params.get("next")) === "/admin/";
 const embedded = /Instagram|FBAN|FBAV|; wv\)/i.test(navigator.userAgent);
 
 function Account() {
@@ -19,14 +22,17 @@ function Account() {
   const [busy, setBusy] = useState(false);
   const [factor, setFactor] = useState("");
   const [qr, setQr] = useState("");
+  const [setupKey, setSetupKey] = useState("");
   const [otp, setOtp] = useState("");
   const [accountId, setAccountId] = useState("");
+  const [roles, setRoles] = useState<Role[]>([]);
   const [protectDraft, setProtectDraft] = useState(false);
   useEffect(() => {
     if (!client) return;
     const db = client;
     let active = true,
       generation = 0;
+    let sessionUser: string | undefined;
     const redirectLogin = () =>
       location.replace(
         "/login/?next=" + encodeURIComponent(admin ? "/admin/" : "/portal/"),
@@ -59,12 +65,16 @@ function Account() {
         return;
       }
       if (result.data.length) {
+        setAccountId(user.id);
+        setRoles(result.data);
         setState("admin");
         return;
       }
       const assignment = await db.rpc("has_staff_assignment");
       if (active && attempt === generation)
-        setState(assignment.data ? "mfa" : "denied");
+        setState(
+          assignment.error ? "unavailable" : assignment.data ? "mfa" : "denied",
+        );
     }
     if (callback) {
       (async () => {
@@ -93,7 +103,16 @@ function Account() {
     };
     const {
       data: { subscription },
-    } = db.auth.onAuthStateChange((event) => {
+    } = db.auth.onAuthStateChange((event, session) => {
+      if (sessionUser !== session?.user.id) {
+        sessionUser = session?.user.id;
+        ++generation;
+        setState("loading");
+        setFactor("");
+        setQr("");
+        setSetupKey("");
+        setOtp("");
+      }
       if (event === "SIGNED_OUT") {
         ++generation;
         setState("login");
@@ -159,9 +178,14 @@ function Account() {
     if (enrollment.error) throw enrollment.error;
     setFactor(enrollment.data.id);
     setQr(enrollment.data.totp.qr_code);
+    setSetupKey(enrollment.data.totp.secret);
   }
   return (
-    <main className={state === "portal" ? "account portal" : "account"}>
+    <main
+      className={
+        ["portal", "admin"].includes(state) ? "account portal" : "account"
+      }
+    >
       <header className="account-head">
         <a href="/" aria-label="BYES 2026 home">
           <img src="/brand/byes-ink.png" alt="BYES" />
@@ -172,21 +196,26 @@ function Account() {
         {admin
           ? "Administration"
           : login
-            ? "Team leader sign-in"
+            ? staffLogin
+              ? "Staff sign-in"
+              : "Team leader sign-in"
             : callback
               ? "Sign-in callback"
               : "Participant portal"}
       </h1>
       {!client ? (
         <p>
-          Account access is available only in the configured development
-          preview.
+          Account access is currently unavailable on this site.
         </p>
       ) : state === "loading" ? (
         <p role="status">Checking your session…</p>
       ) : state === "login" ? (
         <>
-          <p>Only the team leader needs an account.</p>
+          <p>
+            {staffLogin
+              ? "Sign in with the Google account assigned to your staff role."
+              : "Only the team leader signs in with Google. Use the same Google account to start or resume your team’s application."}
+          </p>
           {embedded ? (
             <p>
               Open the browser menu and select Open in Chrome or Open in Safari,
@@ -194,7 +223,7 @@ function Account() {
             </p>
           ) : (
             <button disabled={busy} onClick={signIn}>
-              Continue with Google
+              {busy ? "Connecting to Google…" : "Continue with Google"}
             </button>
           )}
         </>
@@ -207,7 +236,11 @@ function Account() {
         <>
           {state === "mfa" ? (
             <>
-              <p>Verify your authenticator to continue.</p>
+              <p>
+                Use an authenticator app to verify your staff account. For
+                first-time setup, add a new account in your app, scan the QR
+                code here and enter its six-digit code.
+              </p>
               {!factor ? (
                 <button disabled={busy} onClick={() => act(startMfa)}>
                   Set up or verify authenticator
@@ -235,6 +268,12 @@ function Account() {
                       height="180"
                     />
                   )}
+                  {setupKey && (
+                    <details>
+                      <summary>Enter the setup key manually</summary>
+                      <code>{setupKey}</code>
+                    </details>
+                  )}
                   <label>
                     Six-digit code
                     <input
@@ -252,13 +291,17 @@ function Account() {
             </>
           ) : state === "portal" ? (
             <ParticipantPortal key={accountId} protect={setProtectDraft} />
+          ) : state === "admin" ? (
+            <AdminDashboard
+              key={accountId + roles.join(",")}
+              assigned={roles}
+              userId={accountId}
+            />
           ) : (
             <p>
-              {state === "admin"
-                ? "Staff authorization verified. Administrative workflows are in development."
-                : state === "denied"
-                  ? "This account has no staff assignment."
-                  : "Account access could not be verified."}
+              {state === "denied"
+                ? "This account has no staff assignment."
+                : "Account access could not be verified."}
             </p>
           )}
           <button

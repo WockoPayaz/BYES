@@ -28,6 +28,9 @@ export function registrationFixture(email) {
     get data() {
       return data;
     },
+    failReplacement() {
+      failUpload = true;
+    },
     interrupt() {
       failSave = true;
     },
@@ -102,6 +105,7 @@ export function registrationFixture(email) {
             failUpload = false;
             return route.abort();
           }
+          await new Promise((resolve) => setTimeout(resolve, 200));
           assert(req.postDataBuffer().length > 100);
           m.kind = h["x-document-type"];
         } else if (h["x-operation"] === "remove") m.kind = null;
@@ -219,9 +223,37 @@ export async function checkWizard(p, fixture, signInAgain) {
       mimeType: "image/png",
       buffer: Buffer.from(doc, "base64"),
     });
-    await field.getByRole("button", { name: "Upload photo" }).click();
+    assert.equal(
+      await field.getByRole("button", { name: "Upload photo" }).count(),
+      0,
+    );
     if (!i) await field.getByRole("button", { name: "Retry upload" }).click();
-    await field.getByText("B-form saved").waitFor();
+    if (!i) await field.getByText("B-form saved").waitFor();
+  }
+  await p
+    .locator(".proof-status")
+    .filter({ hasText: "saved securely" })
+    .nth(2)
+    .waitFor();
+  if (fixture.failReplacement) {
+    const field = p.locator("fieldset.proof").first();
+    await field.locator("select").selectOption("CNIC");
+    fixture.failReplacement();
+    await field
+      .locator("input[capture]")
+      .setInputFiles({
+        name: "replacement.png",
+        mimeType: "image/png",
+        buffer: Buffer.from(doc, "base64"),
+      });
+    await field.getByRole("alert").waitFor();
+    assert.equal(fixture.data.application.members[0].kind, "B-form");
+    assert(
+      await p.getByRole("button", { name: "Save and continue" }).isDisabled(),
+    );
+    await field.getByRole("button", { name: "Retry upload" }).click();
+    await field.getByText("CNIC saved securely").waitFor();
+    assert.equal(fixture.data.application.members[0].kind, "CNIC");
   }
   await next();
   await inspect("review");

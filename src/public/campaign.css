@@ -1156,3 +1156,68 @@
 html:has(.opening-sequence) {
   scrollbar-gutter: stable both-edges;
 }
+
+.entry-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 20px;
+}
+.entry-actions .cta, .apply-now .cta {
+  color: white;
+  text-decoration: none;
+  min-height: 54px;
+  font-size: 1rem;
+}
+.nav-cta, .entry-actions .cta, .apply-now .cta { background: #a22720; }
+.about-spread .type-mask em { font-size: .9em; }
+.challenges section, .apply-now { padding-block: clamp(40px, 6vw, 96px); }
+.challenges section + section { border-top: 1px solid currentColor; }
+.challenges h2, .apply-now h2 {
+  font-size: clamp(2.45rem, 6vw, 6rem);
+  letter-spacing: -.065em;
+  line-height: 1;
+}
+.challenges em {
+  font: italic 400 1em/1.1 var(--serif);
+  color: #94291e;
+  letter-spacing: -.025em;
+}
+.challenges p, .apply-now p {
+  max-width: 65ch;
+  line-height: 1.55;
+  margin-top: 1em;
+}
+.challenges section > p { font-size: clamp(1.1rem, 1.6vw, 1.55rem); }
+.challenges article {
+  border-top: 1px solid #aa9983;
+  margin-top: 36px;
+  padding-top: 30px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6%;
+}
+.challenges article p:first-child { margin-top: 0; }
+.challenges h3 {
+  font-size: clamp(1.7rem, 3vw, 3.5rem);
+  line-height: 1.04;
+  letter-spacing: -.05em;
+  margin-block: 12px;
+}
+.challenges article em { font-size: 1.65rem; }
+.apply-now .cta, .return-link {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 20px;
+  padding: 16px 24px;
+  font-weight: 700;
+}
+.return-link { border: 2px solid currentColor; }
+.apply-now .cta { font-size: 1.2rem; min-height: 64px; }
+@media (max-width: 740px) {
+  .challenges article { grid-template-columns: 1fr; gap: 18px; }
+  .apply-now .cta, .return-link { width: 100%; justify-content: center; }
+  .edition-line { flex-wrap: wrap; }
+}
+@media (max-width: 390px) { .nav-year { display: none; } }

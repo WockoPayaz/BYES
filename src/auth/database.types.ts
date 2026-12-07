@@ -20,6 +20,7 @@ export type Database = {
           event_id: string
           id: string
           leader_id: string
+          pricing_category: string | null
           registration_id: string | null
           reserved: number
           state: Database["public"]["Enums"]["application_state"]
@@ -35,6 +36,7 @@ export type Database = {
           event_id: string
           id?: string
           leader_id: string
+          pricing_category?: string | null
           registration_id?: string | null
           reserved?: number
           state?: Database["public"]["Enums"]["application_state"]
@@ -49,6 +51,7 @@ export type Database = {
           event_id?: string
           id?: string
           leader_id?: string
+          pricing_category?: string | null
           registration_id?: string | null
           reserved?: number
           state?: Database["public"]["Enums"]["application_state"]
@@ -138,25 +141,50 @@ export type Database = {
       }
       notifications: {
         Row: {
+          announcement: string | null
+          application_id: string | null
           created_at: string
           id: string
           message_code: string
+          participant_name: string | null
+          read_at: string | null
+          reason: string | null
           recipient: string
+          title: string | null
         }
         ComputedFields: never
         Insert: {
+          announcement?: string | null
+          application_id?: string | null
           created_at?: string
           id?: string
           message_code: string
+          participant_name?: string | null
+          read_at?: string | null
+          reason?: string | null
           recipient: string
+          title?: string | null
         }
         Update: {
+          announcement?: string | null
+          application_id?: string | null
           created_at?: string
           id?: string
           message_code?: string
+          participant_name?: string | null
+          read_at?: string | null
+          reason?: string | null
           recipient?: string
+          title?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "notifications_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "notifications_recipient_fkey"
             columns: ["recipient"]
@@ -274,14 +302,52 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_decide: {
+        Args: { operation: string; params: Json }
+        Returns: undefined
+      }
+      admin_read: { Args: { operation: string; params?: Json }; Returns: Json }
+      edition_controls: { Args: { payload: Json }; Returns: Json }
+      admin_registration: {
+        Args: {
+          confirmed: boolean
+          enabled: boolean
+          reason: string
+          version: string
+        }
+        Returns: undefined
+      }
+      admin_role: {
+        Args: {
+          assignment: Database["public"]["Enums"]["staff_role"]
+          confirmed: boolean
+          enabled: boolean
+          expected: Database["public"]["Enums"]["staff_role"][]
+          reason: string
+          target: string
+        }
+        Returns: undefined
+      }
+      communications: {
+        Args: { args?: Json; operation: string }
+        Returns: Json
+      }
+      finance_action: {
+        Args: { operation: string; params?: Json }
+        Returns: Json
+      }
+      finance_report: { Args: { params?: Json }; Returns: Json }
       has_staff_assignment: {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      mail_job: { Args: { args?: Json; operation: string }; Returns: Json }
       my_staff_roles: {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["staff_role"][]
       }
+      admission: { Args: { operation: string; lookup: string; member_id?: string }; Returns: Json }
+      portal_action: { Args: { args?: Json; operation: string }; Returns: Json }
       proof_operation: {
         Args: {
           doc_kind?: string
@@ -293,9 +359,14 @@ export type Database = {
         }
         Returns: Json
       }
+      receipt_cleanup: { Args: { removed?: string }; Returns: Json }
       registration: {
         Args: { action: string; expected?: number; payload?: Json }
         Returns: Json
+      }
+      review_proof: {
+        Args: { person: string; verified_aal: string; verified_actor: string }
+        Returns: string
       }
       team_payment_instructions: { Args: { team: string }; Returns: string }
     }
@@ -319,6 +390,7 @@ export type Database = {
         | "academics_manager"
         | "content_manager"
         | "event_staff"
+        | "check_in_officer"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -466,6 +538,7 @@ export const Constants = {
         "academics_manager",
         "content_manager",
         "event_staff",
+        "check_in_officer",
       ],
     },
   },

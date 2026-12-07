@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { price, summit } from "../event";
-import { Proof } from "./Proof";
+import { Proof, DraftChanged } from "./Proof";
 import {
   emptyMember,
   fields,
@@ -41,7 +41,7 @@ export function Wizard({
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [status, setStatus] = useState("Saved");
   const [error, setError] = useState("");
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(app.state === "changes_required" ? 1 : 0);
   const [authority, setAuthority] = useState(false);
   const [staged, setStaged] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
@@ -168,6 +168,57 @@ export function Wizard({
       members: draft.members.map((m, k) => (k === i ? { ...m, ...update } : m)),
     });
   }
+  // All proofs share one optimistic revision. Read it only at the head of the queue.
+  const writes = useRef(Promise.resolve());
+  const uncertain = useRef(false);
+  const generation = useRef(0);
+  function enqueue(
+    id: string,
+    kind: string | null,
+    write: (revision: number) => Promise<unknown>,
+  ) {
+    const queued = generation.current;
+    const job = writes.current.then(async () => {
+      if (!mounted.current) return;
+      if (queued !== generation.current) throw new DraftChanged();
+      if (uncertain.current) {
+        const previous = server.current.application!.revision;
+        await refresh();
+        if (server.current.application!.revision !== previous) {
+          generation.current++;
+          throw new DraftChanged();
+        }
+      }
+      const base = server.current.application!;
+      if (!base.members.some((m) => m.id === id))
+        throw Error("Reload the saved draft.");
+      uncertain.current = true;
+      try {
+        const revision = await write(base.revision);
+        if (revision !== base.revision + 1)
+          throw Error("Could not confirm the saved version.");
+        const application = {
+          ...base,
+          revision: base.revision + 1,
+          members: base.members.map((m) => (m.id === id ? { ...m, kind } : m)),
+        };
+        server.current = { ...server.current, application };
+        latest.current = application;
+        setSnapshot(server.current);
+        setDraft(application);
+        uncertain.current = false;
+      } catch (error) {
+        await refresh().catch(() => {});
+        if (server.current.application!.revision !== base.revision) {
+          generation.current++;
+          throw new DraftChanged();
+        }
+        throw error;
+      }
+    });
+    writes.current = job.catch(() => {});
+    return job;
+  }
   async function refresh() {
     const next = await registration("read");
     if (
@@ -176,8 +227,11 @@ export function Wizard({
       !["draft", "changes_required"].includes(next.application.state)
     ) {
       done(next);
-      return;
+      throw Error("Application no longer editable.");
     }
+    if (next.application.team !== app.team)
+      throw Error("Reload the saved draft.");
+    uncertain.current = false;
     server.current = next;
     setSnapshot(next);
     latest.current = next.application;
@@ -200,7 +254,7 @@ export function Wizard({
   function selectStep(n: number) {
     if (staged.size) {
       setValidation(
-        "Upload or discard your selected photo before leaving this step.",
+        "Finish or discard pending uploads before leaving this step.",
       );
       return;
     }
@@ -211,7 +265,7 @@ export function Wizard({
   async function next() {
     if (!form.current?.reportValidity()) return;
     if (staged.size) {
-      setValidation("Upload or discard your selected photo before continuing.");
+      setValidation("Finish or discard pending uploads before continuing.");
       return;
     }
     await action(async () => {
@@ -221,7 +275,7 @@ export function Wizard({
         !server.current.application!.members.every((m) => m.kind)
       ) {
         setValidation(
-          "Upload one document for each participant before continuing.",
+          "Save one document for each participant before continuing.",
         );
         return;
       }
@@ -235,8 +289,24 @@ export function Wizard({
       } else selectStep(step + 1);
     });
   }
+  const correction =
+    app.state === "changes_required"
+      ? initial.notices?.find((n) => n.code === "changes_required")
+      : null;
   return (
     <section className="wizard">
+      {correction && (
+        <aside aria-label="Requested correction">
+          <h3>
+            Requested correction
+            {correction.member ? " · " + correction.member : ""}
+          </h3>
+          <p>
+            {correction.reason ||
+              "Review your details and submit the corrected application."}
+          </p>
+        </aside>
+      )}
       <nav aria-label="Application steps">
         <ol className="steps">
           {titles.map((t, i) => (
@@ -375,6 +445,8 @@ export function Wizard({
                   <fieldset className="member" key={i}>
                     <legend>
                       {i === 0 ? "1. Team leader" : i + 1 + ". Participant"}
+                      {initial.verification?.[m.id] === "correction" &&
+                        " · Correction required"}
                     </legend>
                     <div className="field-grid">
                       <label>
@@ -463,7 +535,8 @@ export function Wizard({
                     Choose a CNIC, B-form or passport photo for each person. You
                     can cover identity numbers, addresses and unrelated details
                     before uploading. Keep the full name and date of birth
-                    visible.
+                    visible. Choose the document type first. Photos upload
+                    automatically.
                   </p>
                   {draft.members.map((m, i) => (
                     <Proof
@@ -472,8 +545,7 @@ export function Wizard({
                       index={i}
                       revision={snapshot.application!.revision}
                       locked={busy}
-                      busy={setBusy}
-                      refresh={refresh}
+                      enqueue={enqueue}
                       stagePhoto={(active) =>
                         setStaged((old) => {
                           const next = new Set(old);
@@ -550,8 +622,7 @@ export function Wizard({
                   <p>
                     BYES uses these details to manage your application and
                     verify age eligibility. Authorized eligibility reviewers can
-                    view the private documents. Google handles sign-in and
-                    Supabase stores the application.
+                    view the private documents.
                   </p>
                   <p>
                     Submission sends your application for review. Registration
@@ -566,7 +637,11 @@ export function Wizard({
                       checked={authority}
                       onChange={(e) => setAuthority(e.target.checked)}
                     />
-                    I confirm the details are correct and I have authority to
+                    I acknowledge the{" "}
+                    <a href="/privacy/" target="_blank" rel="noreferrer">
+                      privacy notice
+                    </a>
+                    . I confirm the details are correct and I have authority to
                     submit each member’s information and document.
                   </label>
                 </>
@@ -607,8 +682,19 @@ export function Wizard({
               </div>
             )}
             <div className="form-actions">
-              <button className="primary" disabled={busy}>
-                {step === 3 ? "Submit application" : "Save and continue"}
+              <button
+                className="primary"
+                disabled={
+                  busy ||
+                  staged.size > 0 ||
+                  (step === 2 && draft.members.some((m) => !m.kind))
+                }
+              >
+                {step === 3
+                  ? correction
+                    ? "Resubmit application"
+                    : "Submit application"
+                  : "Save and continue"}
               </button>
               <button
                 className="quiet"

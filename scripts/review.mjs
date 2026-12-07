@@ -248,10 +248,10 @@ try {
   }
   await touch.close();
   for (const [time, label] of [
-    ["2026-12-15T18:59:59Z", "Early bird deadline in"],
-    ["2026-12-15T19:00:00Z", "Registration deadline in"],
-    ["2026-12-17T18:59:59Z", "Registration deadline in"],
-    ["2026-12-17T19:00:00Z", "Registration closed"],
+    ["2026-12-13T18:59:59Z", "Early bird deadline in"],
+    ["2026-12-13T19:00:00Z", "Registration deadline in"],
+    ["2026-12-18T18:59:59Z", "Registration deadline in"],
+    ["2026-12-18T19:00:00Z", "Registration closed"],
   ]) {
     await page.clock.setFixedTime(new Date(time));
     await page.reload({ waitUntil: "networkidle" });

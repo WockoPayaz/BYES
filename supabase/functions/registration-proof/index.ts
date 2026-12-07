@@ -7,7 +7,9 @@ const service = createClient(url, secret, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 const bucket = service.storage.from("byes-age-proofs");
-const allowedOrigins = ["http://127.0.0.1:5174", "http://localhost:5174"];
+const allowedOrigins = url === "https://rhmekfoitvdvsceffano.supabase.co"
+  ? ["https://www.balochistanyes.site"]
+  : ["http://127.0.0.1:5174", "http://localhost:5174"];
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
 async function collect() {
@@ -57,7 +59,7 @@ Deno.serve(async (req) => {
   if (origin) headers.set("Access-Control-Allow-Origin", origin);
   headers.set(
     "Access-Control-Allow-Headers",
-    "authorization,apikey,content-type,x-operation,x-member,x-revision,x-document-type",
+    "authorization,apikey,content-type,x-operation,x-member,x-revision,x-document-type,x-bank-version,x-application-version,x-payment",
   );
   headers.set("Access-Control-Allow-Methods", "POST, OPTIONS");
   if (req.method === "OPTIONS") return reply(200, "");
@@ -78,10 +80,51 @@ Deno.serve(async (req) => {
     const op = req.headers.get("x-operation");
     const expected = Number(req.headers.get("x-revision"));
     const kind = req.headers.get("x-document-type");
+    if (op === "receipt-upload" || op === "receipt-preview") {
+      if (!uuid.test(person)) return reply(400, "Invalid team");
+      const caller = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, {
+        global: { headers: { Authorization: "Bearer " + bearer } },
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      const receipts = service.storage.from("byes-payment-receipts");
+      const { data: key, error } = await caller.rpc("finance_action", {
+        operation: op === "receipt-preview" ? "preview" : "prepare",
+        params: {
+          team: person,
+          payment: req.headers.get("x-payment"),
+          version: req.headers.get("x-application-version"),
+          bank: req.headers.get("x-bank-version"),
+        },
+      });
+      if (error)
+        return reply(403, "Receipt unavailable. Refresh your application.");
+      if (op === "receipt-preview") {
+        const file = await receipts.download(key);
+        if (file.error) return reply(404, "Receipt unavailable");
+        headers.set("Content-Type", "image/jpeg");
+        return new Response(file.data, { headers });
+      }
+      let image;
+      try {
+        image = await readImage(req);
+      } catch {
+        return reply(
+          422,
+          "Choose a readable JPEG or PNG within the size limit",
+        );
+      }
+      const written = await receipts.upload(key, image, {
+        contentType: "image/jpeg",
+        upsert: false,
+        cacheControl: "0",
+      });
+      if (written.error) return reply(503, "Receipt upload interrupted");
+      return reply(200, JSON.stringify(key));
+    }
     if (
       !uuid.test(person) ||
       !Number.isSafeInteger(expected) ||
-      !["upload", "preview", "remove"].includes(op || "")
+      !["upload", "preview", "review-preview", "remove"].includes(op || "")
     )
       return reply(400, "Invalid document request");
     const call = (operation: string, extra: Record<string, unknown> = {}) =>
@@ -92,8 +135,20 @@ Deno.serve(async (req) => {
         expected,
         ...extra,
       });
-    if (op === "preview") {
-      const { data: key, error } = await call("preview");
+    if (op === "preview" || op === "review-preview") {
+      // getUser above validated this exact bearer with Auth. Read assurance
+      // only from its signed payload, never user metadata or request headers.
+      const claims = JSON.parse(
+        atob(bearer.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")),
+      );
+      const { data: key, error } =
+        op === "preview"
+          ? await call("preview")
+          : await service.rpc("review_proof", {
+              person,
+              verified_actor: user.id,
+              verified_aal: claims.aal ?? "",
+            });
       if (error) return reply(403, "Document unavailable");
       const file = await bucket.download(key);
       if (file.error || !file.data) return reply(404, "Document unavailable");

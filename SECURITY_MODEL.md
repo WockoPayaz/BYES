@@ -49,3 +49,35 @@ The Pass 3 statements about future upload and draft endpoints describe the earli
 Draft access checks confirmed Auth email and ownership, independently of staff roles. Team IDs and revisions bind writes to the displayed application. The worker derives the owner from a verified bearer. User input cannot select a bucket or object key or mark evidence validated. The image endpoint accepts single-frame JPEG or supported PNG within 2 MiB, bounds decoded dimensions and pixel count and re-encodes to JPEG. The browser compresses photos towards 500 KB and offers local preview. Server byte limits apply independently. Camera selection depends on device support. Upload progress reaches verification before the server reports success. Expired credentials, stale writes and failed uploads leave the last committed draft available.
 
 The review step explains private eligibility processing and asks the leader to confirm authority for all members. The organizer still needs to approve the safeguarding procedure, privacy contact, retention periods, vendor arrangements and responsible reviewers before collecting real documents. No parental consent form has been introduced. The development edition remains closed.
+
+## Pass 5 staff review controls
+
+The application verifies Google sessions through Auth and checks staff assignments and signed AAL2 on each privileged database call. Review officers cannot decide their own application. Finance-only sessions cannot open age evidence or read member details through the dashboard. The export RPC shares the case selection rules and returns an allowlist of operational fields. The CSV writer quotes fields and escapes spreadsheet formula prefixes.
+
+For a staff preview, the existing worker validates the bearer with Auth, reads the assurance claim from that same signed token and supplies the verified actor to a service-only bridge. PostgreSQL checks current assignments, independent review, document validity and the team's stage, then invokes the existing audited file authorizer. The worker streams the bytes with no-store. The browser revokes the temporary object URL on close, tab hide, unmount or after 60 seconds. Zoom and rotation affect only the displayed image.
+
+Staff decisions, their reasons and their targets are recorded in private audit history. Audit rows reject update, delete and truncate. Historical Pass 3 and Pass 4 entries may lack reasons. An application decision and its member decision, notification and seat effects share a transaction. Leaders can read only their own notices. Staff should write participant-facing reasons without identity numbers or unnecessary personal details.
+
+Role management requires an independent Super Admin at AAL2. The database locks assignments, rechecks authorization, denies self-edits, checks the expected assignments and protects the last Super Admin. Removing a staff assignment takes effect on subsequent privileged calls. Production account access still requires a separate deployment decision and approved privacy and safeguarding arrangements.
+
+## Pass 6 finance authorization
+
+A team leader can access transfer instructions only after eligibility approval. Registration and finance assignments retain separate permissions. The private receipt worker verifies the session and passes the original signed token to the finance RPC, which checks ownership or the current finance assignment and AAL2. Preview streams a private JPEG with no-store headers. Receipt keys grant no direct bucket access. Audit records use opaque IDs. Officers should use the reason field for the decision, keeping bank details and personal identifiers in their dedicated fields.
+
+A receipt and client-reported amount never authorize confirmation. The reviewer must independently check bank records. The application lock, single-review index, unique verified bank reference and unique confirmed team protect concurrent decisions and revenue. A retry of the same committed review is idempotent. A Super Admin can record an already approved exceptional refund with an amount and reason, once per payment. BYES never moves the funds. Scope storage cleanup to expired upload leases and retain submitted receipts under the organizer’s financial retention policy.
+
+## Pass 7 communications
+
+The team leader alone controls their notification read state and can download a confirmation only while their team is confirmed. The document contains the event, edition, team name, ID, size, fee and confirmation timestamp. No personal roster details or evidence are included.
+
+Drafting, preview, publication and the delivery summary require Super Admin and AAL2. The mail queue, settings and verified destination lookup are private. Only the service role can claim or acknowledge deliveries. Announcement text and individual correction reasons stay in the portal. Templates contain no private links or arbitrary organizer HTML. No provider credentials, email addresses or message bodies are logged by the worker. Existing lifecycle decisions complete independently of mail transport.
+
+The hosted leaked-password-protection warning concerns password-based accounts. The project uses Google sign-in, with Google managing passwords. Keep email/password authentication disabled and reassess password safeguards before any authentication-policy change. [Supabase password security](https://supabase.com/docs/guides/auth/password-security)
+
+## Pass 7.5 production boundary
+
+Release builds use an explicit project URL and production-only key. The browser requires the exact approved HTTPS origin. The worker checks its own Supabase project URL and allows the approved Vercel origin there. Direct requests without Origin still require a verified JWT, an authenticated owner or an authorized AAL2 role, and database enforcement. CORS only limits browsers.
+
+The production Data API exposes public only. Private buckets retain restrictive policies. Keep RLS and the append-only audit trigger enabled. Registration and mail are separate switches. Production email login is disabled. The production security advisor returned no findings. The earlier development leaked-password warning remains relevant if password authentication is ever introduced.
+
+Keep OAuth secrets in Supabase Auth, storage credentials in the trusted operator environment and backup keys in a separate vault. Exclude request headers, callbacks, receipt details and private objects from telemetry. Recovery extracts contain authentication and safeguarding data. Use a restricted encrypted volume and destroy recovery working copies after reconciliation.
