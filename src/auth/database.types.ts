@@ -346,6 +346,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["staff_role"][]
       }
+      admission: { Args: { operation: string; lookup: string; member_id?: string }; Returns: Json }
       portal_action: { Args: { args?: Json; operation: string }; Returns: Json }
       proof_operation: {
         Args: {
@@ -389,6 +390,7 @@ export type Database = {
         | "academics_manager"
         | "content_manager"
         | "event_staff"
+        | "check_in_officer"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -536,6 +538,7 @@ export const Constants = {
         "academics_manager",
         "content_manager",
         "event_staff",
+        "check_in_officer",
       ],
     },
   },

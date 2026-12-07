@@ -264,3 +264,21 @@ caption {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+.admin-workspace .queue-action {
+  display: flex;
+  margin: 0.5rem 0;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+.review-count,
+.member-review header strong {
+  color: var(--navy);
+  font-weight: 700;
+  border-bottom: 2px solid var(--copper);
+  padding-block: 0.5rem;
+}
+.check-in {max-width:48rem;overflow-wrap:anywhere}
+.check-in video {display:block;width:min(100%,22rem);aspect-ratio:1;object-fit:cover;background:var(--ink);margin-block:1rem}
+.check-in form,.check-in article {display:flex;align-items:end;gap:1rem;flex-wrap:wrap;margin-block:1rem}
+.check-in label,.check-in article div {flex:1 1 14rem;min-width:0}
+.check-in article {align-items:center;border-top:1px solid var(--rule);padding-top:1rem}

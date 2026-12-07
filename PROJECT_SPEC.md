@@ -1,6 +1,6 @@
 # BYES 2026 · Public website
 
-## Pass 2 scope
+## Pass 8A scope
 
 Monument Tie is the selected public identity for the Balochistan Youth Entrepreneurship Summit. The static homepage introduces the summit, explains team entry and links to a dedicated registration guide. The implementation uses React, TypeScript, Vite, Tailwind, Motion and locally hosted assets. It can run on free static hosting.
 
@@ -9,13 +9,13 @@ Monument Tie is the selected public identity for the Balochistan Youth Entrepren
 | Topic | Policy |
 | --- | --- |
 | Team size | 3–5 participants in total, including one leader |
-| Age | Maximum 19 inclusive on the application submission date |
+| Age | Maximum 25 inclusive on the application submission date |
 | Age verification | CNIC, B-form or passport |
 | Institutions | Mixed-institution teams and private candidates are allowed |
-| Admission | First come, first served, subject to an approximate capacity of 250 participants |
-| Assessment and consent | No screening assessment. No parental consent form is currently planned |
-| Early bird | PKR 2,500 per participant through December 15, 2026 |
-| Regular | PKR 3,000 per participant. Registration closes December 17, 2026 |
+| Admission | First come, first served, subject to an approximate capacity of 298 participants |
+| Assessment and consent | No screening assessment. See LAUNCH_READINESS.md for safeguarding requirements |
+| Early bird | PKR 2,500 per participant through December 13, 2026 |
+| Regular | PKR 3,000 per participant. Registration closes December 18, 2026 |
 | Pricing basis | The registration submission date determines the rate |
 | Payment | After eligibility approval, the leader receives an IBAN and makes one combined bank transfer. BYES manually verifies it |
 | Refunds | Only in exceptional circumstances |
@@ -23,11 +23,11 @@ Monument Tie is the selected public identity for the Balochistan Youth Entrepren
 | Timezone | Asia/Karachi |
 | Official Instagram | @balochistanyes |
 
-The registration guide explains six steps from team application through confirmation. It provides a team fee calculator and explicitly identifies applications and payments as unavailable in this development preview. No payment deadline has been approved.
+The homepage and guide share six steps from team formation to check-in. Returning leaders can go directly to /portal/ with the same Google account.
 
 ## Dates and availability
 
-`src/event.ts` holds confirmed dates, fees and team constraints. With no precise cutoff hours supplied, the interface includes each entire local deadline date. The early bird period ends at the start of December 16 in Karachi and registration ends at the start of December 18. The clock advances from the early bird deadline to the final deadline, then displays a closed state. A later approved cutoff instant can be configured in `cutoffOverrides`. This frontend clock is informational. A future backend must enforce eligibility, capacity and pricing from trusted submission timestamps.
+BYES runs 22–23 December 2026. Every team competes in Investomania, Marketing Madness and CartCraft. Session times remain unpublished. Production loads registration_info on entry and fails closed if unavailable. Pricing and eligibility depend on submission, independent of event dates. The early and final cutoffs are 14 and 19 December at 00:00 PKT respectively.
 
 ## Public destinations
 
@@ -42,7 +42,7 @@ The registration guide explains six steps from team application through confirma
 | Sponsors | `/#sponsors` | Sponsor announcement space |
 | Our team | `/#team` | One combined organizing committee section |
 
-Venue, event dates, programme, academic materials, sponsors and committee identities await approved content. Typed publication arrays remain empty until supplied. Reference artwork informed composition only.
+Venue, detailed programme, academic materials, sponsors and committee identities await approved content. Typed publication arrays remain empty until supplied. Reference artwork informed composition only.
 
 ## Later development
 

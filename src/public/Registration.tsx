@@ -1,3 +1,4 @@
+import { useRegistrationOpen } from "../components/Summit";
 import { accountsEnabled } from "../accountConfig";
 import { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
@@ -65,7 +66,7 @@ function Countdown() {
       </div>
       <small>
         {dateLabel(phase === "early" ? e.deadlines.early : e.deadlines.close)} ·{" "}
-        {e.timeZone}
+        PKT
       </small>
     </div>
   );
@@ -80,7 +81,7 @@ function LedgerPrice({ amount }: { amount: number }) {
 }
 export function RegistrationStrip() {
   return (
-    <section className="registration-strip" aria-labelledby="strip-title">
+    <section id="entry" className="registration-strip" aria-labelledby="strip-title">
       <div className="wrap strip-grid">
         <div>
           <h2 id="strip-title">Team registration</h2>
@@ -114,7 +115,8 @@ export function RegistrationStrip() {
 
 function FeeCalculator() {
   const [size, setSize] = useState(e.team.min);
-  const phase = registrationPhase(useClock());
+  const now = useClock();
+  const phase = available ? registrationPhase(now) : "closed";
   return (
     <section
       className="calculator"
@@ -165,18 +167,19 @@ function FeeCalculator() {
   );
 }
 export function RegistrationPage() {
+  const open = useRegistrationOpen();
   return (
     <>
       <section className="reg-title wrap">
         <a href="/" className="back-link">
           <ArrowLeft size={16} /> Back to the summit
         </a>
-        <p className="mono">BYES / {e.year}</p>
+        <p className="mono">BYES / {e.eventDates}</p>
         <h1>
           Team <em>registration.</em>
         </h1>
         <p className="preview-note">
-          {!available && <strong>Registration is closed. </strong>}
+          {!open && <strong>Registration is closed. </strong>}
           <a href="/privacy/">Privacy and safeguarding</a>{" "}
           {!accountsEnabled && (
             <strong>Applications and payments are unavailable here. </strong>
@@ -185,7 +188,7 @@ export function RegistrationPage() {
           each transfer manually. Check the portal for official updates, even if
           you receive no email.
         </p>
-        {accountsEnabled && <a href="/portal/">Open the team leader portal</a>}
+        {accountsEnabled && <a className="return-link" href="/portal/">Sign in / Continue application</a>}
       </section>
       <div className="wrap reg-spread">
         <section className="requirements">
@@ -203,17 +206,37 @@ export function RegistrationPage() {
             <li>{policies.eligibility}</li>
             <li>{policies.capacity} There is no screening assessment.</li>
             <li>
-              Registration closes {dateLabel(e.deadlines.close)} ({e.timeZone}).
+              Registration closes {dateLabel(e.deadlines.close)} (PKT).
             </li>
           </ul>
         </section>
         <FeeCalculator />
       </div>
-      <section className="reg-process">
+      <Process />
+      <section className="wrap apply-now">
+        <h2>{open ? "Ready to apply?" : "Registration closed"}</h2>
+        <p>Only the leader needs an account. Sign in with Google to start the whole team’s application or return with the same account to continue.</p>
+        {accountsEnabled && open && <a className="cta" href="/portal/">Register Your Team</a>}
+        {accountsEnabled && !open && <a href="/portal/">Continue application</a>}
+      </section>
+      <section className="wrap reg-terms">
+        <h2>After confirmation</h2>
+        <p>
+          {policies.changes} {policies.refunds}
+        </p>
+        <a href="/#faqs">Read registration FAQs</a>
+      </section>
+    </>
+  );
+}
+
+export function Process() {
+  return (
+      <section id="how-to-apply" className="reg-process">
         <div className="wrap process-grid">
           <div>
-            <span className="mono">Application to confirmation</span>
-            <h2>How registration works.</h2>
+            <span className="mono">From team formation to check-in</span>
+            <h2>How to Apply</h2>
           </div>
           <ol>
             {registrationSteps.map(([heading, copy]) => (
@@ -227,13 +250,5 @@ export function RegistrationPage() {
           </ol>
         </div>
       </section>
-      <section className="wrap reg-terms">
-        <h2>After confirmation</h2>
-        <p>
-          {policies.changes} {policies.refunds}
-        </p>
-        <a href="/#faqs">Read registration FAQs</a>
-      </section>
-    </>
   );
 }

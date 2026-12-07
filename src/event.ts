@@ -35,7 +35,7 @@ export const summit: Summit = {
   instagram: "balochistanyes",
   timeZone: "Asia/Karachi",
   venue: null,
-  eventDates: null,
+  eventDates: "22–23 December 2026",
 };
 
 const info = window.byesEdition;

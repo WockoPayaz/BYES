@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import { Register, Tie } from "../components/Summit";
-import { About } from "../public/Sections";
+import { AboutIntro } from "../public/Sections";
 import { summit } from "../event";
 const quotation =
   "M-30 605 48 575 97 581 149 540 189 550 229 527 284 544 336 489 389 504 441 462 492 475 538 431 569 446 616 390 672 414 716 358 761 381 810 337 857 349 913 292 945 312 989 274 1032 289 1079 243 1124 260 1173 207 1208 216 1255 168 1302 184 1362 128 1408 145 1470 92";
@@ -127,8 +127,8 @@ export default function Monument({ reduced }: { reduced: boolean }) {
               <div className="running-head">
                 <p className="hero-name">{summit.name}</p>
                 <div className="edition-line mono">
-                  <span>Balochistan, Pakistan</span>
-                  <span>{summit.year}</span>
+                  <span>Quetta, Balochistan</span>
+                  <span>{summit.eventDates}</span>
                 </div>
               </div>
               <div className="monument-stage">
@@ -142,12 +142,12 @@ export default function Monument({ reduced }: { reduced: boolean }) {
                 <h1 id="monument-title">
                   Ambition takes <em>shape.</em>
                 </h1>
-                <Register>Explore registration</Register>
+                <Register />
               </div>
             </div>
           </div>
         </section>
-        <About staticArt={reduced} />
+        <AboutIntro staticArt={reduced} />
         {!reduced && (
           <div className="tie-origin">
             <Tie />

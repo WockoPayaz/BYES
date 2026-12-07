@@ -1,10 +1,10 @@
 import { Plus } from "lucide-react";
 
 import { Register } from "../components/Summit";
-import { dateLabel, summit, teamSize } from "../event";
+import { dateLabel, summit } from "../event";
 import { faqs, publication, type CommitteeMember } from "./content";
 
-export function About({ staticArt }: { staticArt: boolean }) {
+export function AboutIntro({ staticArt }: { staticArt: boolean }) {
   return (
     <section
       id={staticArt ? "about" : undefined}
@@ -13,27 +13,20 @@ export function About({ staticArt }: { staticArt: boolean }) {
     >
       <div className="wrap about-spread">
         <div>
-          <p className="section-label">About BYES</p>
+          <p className="section-label">Quetta / {summit.year}</p>
           <h2>
             <span className="type-mask">
-              <span>Ideas</span>
+              <span>About </span>
             </span>
             <span className="type-mask">
-              <em>into action.</em>
+              <em>BYES</em>
             </span>
           </h2>
         </div>
         <div className="about-story">
-          <p>
-            The {summit.name} is a gathering for young people who want to
-            explore entrepreneurship together.
-          </p>
-          <p>
-            You take part as a team of {teamSize}. Bring an idea you care about
-            and people who see it differently. Your leader coordinates the
-            application, and everyone joins as a participant.
-          </p>
-          <a href="#itinerary">Explore the itinerary</a>
+          <p>BYES is a student-organized business summit in Quetta, Balochistan.</p>
+          <p>At the first entrepreneurial summit of its kind in the city, you’ll learn how businesses grow by making decisions together, from managing an investment portfolio to running an online store.</p>
+          <div className="entry-actions"><Register /><a href="#how-to-apply">How to Apply</a></div>
         </div>
         <div className="about-dock">
           {staticArt && (
@@ -58,7 +51,7 @@ export function Programme() {
         <div>
           <h2>Event itinerary</h2>
         </div>
-        <span className="mono">{summit.year}</span>
+        <span className="mono">{summit.eventDates}</span>
       </div>
       {publication.itinerary.length ? (
         publication.itinerary.map((day) => (
@@ -67,7 +60,7 @@ export function Programme() {
             <table>
               <thead>
                 <tr>
-                  <th>Time ({summit.timeZone})</th>
+                  <th>Time (PKT)</th>
                   <th>Session</th>
                   <th>Type</th>
                 </tr>
@@ -88,8 +81,7 @@ export function Programme() {
         <div className="programme-empty">
           <span className="mono">Schedule forthcoming</span>
           <p>
-            Event days and session times will appear here once the programme is
-            confirmed.
+            Across both days, work together on all three challenges, develop practical business solutions and present your work to compete for recognition. Session times will follow.
           </p>
         </div>
       )}
@@ -232,8 +224,41 @@ export function Invitation() {
           alt=""
           loading="lazy"
         />
-        <Register>View registration guide</Register>
+        <Register />
       </div>
     </section>
+  );
+}
+
+const challenges = [
+  ["CCX Trading: Investomania", "The market is yours.",
+    "Invest virtual capital in company stocks throughout the summit. React to economic news, market swings and simulated crises as you decide when to trade and how much risk to take.",
+    "An automated trading system tracks your transactions, portfolio value and live leaderboard position. The highest final portfolio value wins."],
+  ["Marketing Madness", "Reimagine the brand.",
+    "Run a marketing agency for an existing brand assigned to your team. Study its audience, then rethink its logo, slogan and visual identity. Build an advertising campaign around your marketing strategy.",
+    "Pitch your work to professional judges who assess creativity, originality, practicality and presentation."],
+  ["CartCraft — The E-Commerce Challenge", "Build it. Brand it. Sell it.",
+    "Choose products, develop a business concept and build a digital storefront on a suitable e-commerce platform. Shape your brand through product displays, plan store operations and decide how to reach customers online.",
+    "Your store is assessed on creativity, functionality, presentation and execution."],
+];
+
+export function Challenges() {
+  return (
+    <div className="wrap challenges">
+      <section aria-labelledby="modules">
+        <h2 id="modules">Three challenges. <em>One team.</em></h2>
+        <p>Every team competes in all three modules. There’s no need to choose one.</p>
+        {challenges.map(([name, tagline, task, result], i) => (
+          <article key={name}>
+            <div>
+              <span className="mono">Module / 0{i + 1}</span>
+              <h3>{name}</h3>
+              <em>{tagline}</em>
+            </div>
+            <div><p>{task}</p><p>{result}</p></div>
+          </article>
+        ))}
+      </section>
+    </div>
   );
 }

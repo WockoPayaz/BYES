@@ -175,7 +175,7 @@ export function Communications() {
                 {new Date(h.at).toLocaleString("en-GB", {
                   timeZone: "Asia/Karachi",
                 })}{" "}
-                Karachi · {h.actor}
+                PKT · {h.actor}
               </p>
             ))}
           </details>

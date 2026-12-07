@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
@@ -26,7 +27,8 @@ try {
     executablePath:
       process.env.BYES_BROWSER || (existsSync(chrome) ? chrome : undefined),
   });
-  const p = await browser.newPage();
+  const context = await browser.newContext();
+  const p = await context.newPage();
   const errors = [];
   p.on("pageerror", (err) => errors.push(err.message));
   const user = {
@@ -159,8 +161,45 @@ try {
       payment_changes_required: "Payment correction requested",
     })) {
       registration.data.application.state = state;
-      await p.reload();
+      if (
+        state === "changes_required" ||
+        state === "payment_changes_required"
+      ) {
+        registration.data.notices = [
+          {
+            id: randomUUID(),
+            code: state,
+            at: new Date().toISOString(),
+            member: state === "changes_required" ? "Amina Example" : null,
+            reason: "Correct the synthetic entry.",
+          },
+        ];
+        await p.getByRole("button", { name: "Refresh status" }).click();
+      } else if (state === "under_review")
+        await p.evaluate(() => window.dispatchEvent(new Event("focus")));
+      else await p.reload();
       await p.locator(".state-label").filter({ hasText: label }).waitFor();
+      if (state.includes("changes_required")) {
+        await p
+          .locator(".correction")
+          .getByText(/Correct the synthetic entry/)
+          .waitFor();
+        for (const width of [390, 1440]) {
+          await p.setViewportSize({ width, height: 900 });
+          assert(
+            await p.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth,
+            ),
+          );
+          const result = await new AxeBuilder({ page: p })
+            .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+            .analyze();
+          assert.deepEqual(
+            result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+            [],
+          );
+        }
+      }
       if (
         [
           "awaiting_payment",

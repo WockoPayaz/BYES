@@ -260,7 +260,35 @@ export async function localRegistration({ query, token, endpoint, edgePort }) {
       access: reviewToken,
     });
     await query("insert into byes_private.roles(user_id,role) values($1,'super_admin')",[reviewer]);
+    const admission=async (jwt,operation,lookup,member_id)=>fetch(endpoint+"rpc/admission",{method:"POST",headers:{Authorization:"Bearer "+jwt,"Content-Type":"application/json"},body:JSON.stringify({operation,lookup,member_id})});
+    assert(!(await admission(access,"pass",team)).ok);
     await checkPayments(staffPage,page);
+    const pass=await (await admission(access,"pass",team)).json();
+    assert.equal(pass.members.length,3);
+    assert.deepEqual(Object.keys(pass.members[0]).sort(),["leader","name"]);
+    assert(!(await admission(reviewToken,"pass",team)).ok);
+    assert(!(await admission(reviewToken,"scan",pass.token)).ok);
+    await query("insert into byes_private.roles(user_id,role) values($1,'check_in_officer')",[reviewer]);
+    assert(!(await admission(reviewToken,"scan",randomUUID())).ok);
+    const found=await (await admission(reviewToken,"scan",pass.token)).json();
+    assert.equal(found.registration,pass.registration);
+    const act=(op,member=found.members[0].id)=>admission(reviewToken,op,pass.registration,member);
+    assert(!(await act("attend",randomUUID())).ok);
+    assert(!(await act("collect")).ok);
+    for(const op of ["attend","collect"]){
+      const results=await Promise.all([act(op),act(op)]);
+      assert.equal(results.filter(r=>r.ok).length,1);
+    }
+    const record=(await query("select * from byes_private.arrivals where member=$1",[found.members[0].id])).rows[0];
+    assert.equal(record.arrived_by,reviewer);assert.equal(record.collected_by,reviewer);
+    assert(record.arrived_at && record.collected_at);
+    await staffPage.reload();
+    await staffPage.getByRole("button",{name:"Check-in",exact:true}).click();
+    await staffPage.getByLabel("Registration ID").fill(pass.registration);
+    await staffPage.getByRole("button",{name:"Search",exact:true}).click();
+    await staffPage.getByText(/ID card collected/).waitFor();
+    assert.equal(await staffPage.getByRole("button",{name:"Check in",exact:true}).count(),2);
+    console.log("Admission authorization, opaque QR, serial search and concurrent attendance/card writes passed.");
     console.log(
       "Full browser flow passed through real local PostgREST, PostgreSQL and Deno proof processing with synthetic Auth/Storage contracts.",
     );

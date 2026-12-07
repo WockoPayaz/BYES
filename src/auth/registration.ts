@@ -59,23 +59,23 @@ export const states = {
   ],
   submitted: [
     "Submitted",
-    "Your application is in the eligibility queue. Check here for the review decision.",
+    "We received your application. No payment is due yet. Check here for updates.",
   ],
   under_review: [
     "Under eligibility review",
-    "The eligibility team is checking your roster and age evidence.",
+    "We’re checking each participant’s details and age document. No action is needed for now.",
   ],
   changes_required: [
     "Corrections requested",
-    "Review your roster and documents, make the requested corrections and submit again.",
+    "Update the requested details, keep any correct documents and submit again.",
   ],
   awaiting_payment: [
     "Eligibility approved",
-    "Check the bank instructions below before transferring the locked team fee.",
+    "Payment due. Follow the bank instructions and send one combined payment for the whole team.",
   ],
   payment_submitted: [
     "Payment under review",
-    "The finance team is checking your combined payment.",
+    "We’re checking your transfer. Please wait for confirmation before taking any further action.",
   ],
   payment_changes_required: [
     "Payment correction requested",
@@ -83,7 +83,7 @@ export const states = {
   ],
   confirmed: [
     "Registration confirmed",
-    "Download your registration confirmation. Your confirmed roster is locked.",
+    "Download your admission pass and present it to collect participant ID cards.",
   ],
   rejected: [
     "Application rejected",

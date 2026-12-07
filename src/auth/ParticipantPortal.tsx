@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, ClipboardList } from "lucide-react";
 import { client } from "./config";
 import { ParticipantPayment } from "./Payment";
-import { price } from "../event";
+import { price, summit } from "../event";
 import { editable, registration, states, type Snapshot } from "./registration";
 import { Wizard } from "./Wizard";
 
@@ -14,7 +14,7 @@ const paymentStages = [
 ];
 function noticeLink(code: string, state: string, open: boolean) {
   if (code === "confirmed" && state === "confirmed")
-    return ["#confirmation", "Download confirmation"];
+    return ["#confirmation", "View admission pass"];
   if (code === "changes_required" && state === "changes_required" && open)
     return ["#resume", "Review corrections"];
   if (
@@ -39,17 +39,40 @@ export function ParticipantPortal({
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [paymentRefresh, setPaymentRefresh] = useState(0);
   const [attempt, setAttempt] = useState(0);
   const app = data?.application;
+  const [refreshing, setRefreshing] = useState(false);
+  const [receipt, setReceipt] = useState("");
+  const correcting = app?.state === "changes_required";
+  const paymentFix = app?.state === "payment_changes_required";
+  const request = data?.notices?.find((n) => n.code === app?.state);
+  const unread = data?.notices?.filter((n) => !n.read).length ?? 0;
   useEffect(() => {
     if (editing || loading) return;
-    const refresh = () => setAttempt((n) => n + 1);
+    let timer: ReturnType<typeof setTimeout>;
+    const refresh = () => {
+      clearTimeout(timer);
+      if (!document.hidden && !refreshing)
+        timer = setTimeout(() => {
+          setAttempt((n) => n + 1);
+          setPaymentRefresh((n) => n + 1);
+        }, 250);
+    };
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("pageshow", refresh);
     window.addEventListener("focus", refresh);
-    return () => window.removeEventListener("focus", refresh);
-  }, [editing, loading]);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("pageshow", refresh);
+    };
+  }, [editing, loading, refreshing]);
   useEffect(() => {
     if (editing || loading) return;
     let active = true;
+    setRefreshing(true);
     registration("read")
       .then((result) => {
         if (active) {
@@ -62,6 +85,9 @@ export function ParticipantPortal({
           setError(
             "Your application could not be loaded. Check your connection and retry.",
           );
+      })
+      .finally(() => {
+        if (active) setRefreshing(false);
       });
     return () => {
       active = false;
@@ -76,42 +102,26 @@ export function ParticipantPortal({
     if (result.error) setError("Could not update notifications. Please retry.");
     else setAttempt((n) => n + 1);
   }
-  async function confirmation() {
-    if (!app) return;
-    const { data, error } = await client!.rpc("portal_action", {
-      operation: "confirmation",
-      args: { team: app.team },
-    });
-    if (error || !data) {
-      setError("Confirmation unavailable. Refresh and retry.");
-      return;
-    }
-    const d = data as Record<string, string>;
-    const content = [
-      d.event + " · " + d.edition,
-      "REGISTRATION CONFIRMATION",
-      "",
-      d.team,
-      "Registration ID: " + d.registration,
-      "Participants: " + d.participants,
-      "Verified team fee: PKR " + d.fee,
-      "Confirmed: " + formatDate(d.confirmed) + " · Karachi",
-    ].join("\r\n");
-    const url = URL.createObjectURL(
-      new Blob([content], { type: "text/plain;charset=utf-8" }),
-    );
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = d.registration + "-confirmation.txt";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const [printing,setPrinting] = useState(false);
+  async function confirmation(){
+    if (!app || printing) return;
+    setPrinting(true);
+    setError("");
+    try {
+      const {downloadPass}=await import("./pass");
+      await downloadPass(app.team);
+    } catch {
+      setError("Admission pass unavailable. Refresh status and check your payment confirmation before retrying.");
+    } finally {setPrinting(false);}
   }
   async function start() {
+    setReceipt("");
     setLoading(true);
     setError("");
     try {
       const next = await registration(app ? "read" : "start");
       setData(next);
+      window.scrollTo(0, 0);
       setEditing(!!next.application && next.open && editable(next.application));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Please retry.");
@@ -126,7 +136,10 @@ export function ParticipantPortal({
         protect={protect}
         done={(next) => {
           setData(next);
+          if (correcting && next.application?.state === "submitted")
+            setReceipt("Corrections resubmitted successfully.");
           setEditing(false);
+          window.scrollTo(0, 0);
         }}
       />
     );
@@ -144,56 +157,119 @@ export function ParticipantPortal({
         !error && <p role="status">Loading your application…</p>
       ) : (
         <>
-          <p className="identity">
-            You are signed in. <strong>{data.email}</strong>
-          </p>
+          <div className="portal-tools">
+            <p className="identity">
+              You are signed in. <strong>{data.email}</strong>
+            </p>
+            <button
+              disabled={loading || refreshing}
+              onClick={() => {
+                setAttempt((n) => n + 1);
+                setPaymentRefresh((n) => n + 1);
+              }}
+            >
+              {refreshing ? "Refreshing…" : "Refresh status"}
+            </button>
+          </div>
+          {receipt && app?.state === "submitted" && (
+            <p role="status">{receipt}</p>
+          )}
           <div className="portal-spread">
             <section id="application">
               <div className="sheet-heading">
+                <p>BYES · {summit.eventDates}</p>
                 <h2>{app?.name || "Team application"}</h2>
               </div>
               {app ? (
                 <>
                   <p className="state-label">{states[app.state][0]}</p>
+                  <div
+                    className={
+                      correcting || paymentFix
+                        ? "next-action correction"
+                        : "next-action"
+                    }
+                  >
+                    <strong>
+                      {correcting || paymentFix
+                        ? "Action required"
+                        : "Next step"}
+                    </strong>
+                    {(correcting || paymentFix) && request && (
+                      <p>
+                        {request.member && <b>{request.member} · </b>}
+                        {request.reason}
+                      </p>
+                    )}
+                    <p>{states[app.state][1]}</p>
+                    {correcting && data.open && (
+                      <button
+                        id="resume"
+                        className="primary"
+                        disabled={loading}
+                        onClick={() => void start()}
+                      >
+                        Make Corrections
+                      </button>
+                    )}
+                    {paymentStages.includes(app.state) && (
+                      <a className="portal-action" href="#payment">
+                        {paymentFix
+                          ? "Correct payment"
+                          : app.state === "awaiting_payment"
+                            ? "View payment instructions"
+                            : "View payment history"}
+                      </a>
+                    )}
+                  </div>
                   {!!data.notices?.length && (
-                    <a href="#notifications">
-                      Notifications (
-                      {data.notices.filter((n) => !n.read).length} unread)
+                    <a className="notice-link" href="#notifications">
+                      View notifications ({unread} unread)
                     </a>
                   )}
-                  <p>
-                    <strong>Next step</strong> · {states[app.state][1]}
-                  </p>
                   {app.state === "confirmed" && (
                     <button
-                      id="confirmation"
+                      className="primary"
+                      id="confirmation" disabled={printing}
                       onClick={() => void confirmation()}
                     >
-                      Download registration confirmation
+                      {printing ? "Preparing pass…" : "Download admission pass (PDF)"}
                     </button>
                   )}
-                  <details>
+                  <details open={correcting}>
                     <summary>Participant verification</summary>
                     <ul>
                       {app.members.map((m, i) => (
-                        <li key={m.id || i}>
+                        <li
+                          className={
+                            data.verification?.[m.id] === "correction"
+                              ? "needs-fix"
+                              : ""
+                          }
+                          key={m.id || i}
+                        >
                           {m.name || "Unnamed participant"} ·{" "}
-                          {data.verification?.[m.id] ||
-                            ([
-                              "awaiting_payment",
-                              "payment_submitted",
-                              "payment_changes_required",
-                              "confirmed",
-                            ].includes(app.state)
-                              ? "approved"
-                              : "pending verification")}
+                          {data.verification?.[m.id] === "correction"
+                            ? "Correction required"
+                            : data.verification?.[m.id] === "approved"
+                              ? "Approved"
+                              : data.verification?.[m.id] === "ineligible"
+                                ? "Ineligible"
+                                : [
+                                      "awaiting_payment",
+                                      "payment_submitted",
+                                      "payment_changes_required",
+                                      "confirmed",
+                                    ].includes(app.state)
+                                  ? "approved"
+                                  : "pending verification"}
                         </li>
                       ))}
                     </ul>
                   </details>
                   <dl className="team-facts">
                     <div>
-                      <dt>Team ID</dt>
+                      <dt>Registration ID</dt>
                       <dd>{app.code || "Issued on submission"}</dd>
                     </div>
                     <div>
@@ -202,7 +278,7 @@ export function ParticipantPortal({
                     </div>
                     {app.submitted && (
                       <div>
-                        <dt>Submitted · Karachi</dt>
+                        <dt>Submitted · PKT</dt>
                         <dd>{formatDate(app.submitted)}</dd>
                       </div>
                     )}
@@ -216,11 +292,12 @@ export function ParticipantPortal({
                 </>
               ) : (
                 <p>
-                  Apply together with {data.min}–{data.max} participants. Only the leader needs to
-                  sign in. You can save a draft and return here to finish it.
+                  Apply together with {data.min}–{data.max} participants. Only
+                  the leader needs to sign in. You can save a draft and return
+                  here to finish it.
                 </p>
               )}
-              {(!app || editable(app)) &&
+              {(!app || (editable(app) && !(correcting && data.open))) &&
                 (data.open ? (
                   <button
                     id="resume"
@@ -245,6 +322,7 @@ export function ParticipantPortal({
                     key={app.team}
                     team={app.team}
                     state={app.state}
+                    refreshVersion={paymentRefresh}
                     refresh={() => setAttempt((n) => n + 1)}
                   />
                 )}
@@ -310,7 +388,7 @@ export function ParticipantPortal({
                       </button>
                       <ol className="timeline">
                         {data.notices.map((n) => (
-                          <li key={n.id}>
+                          <li className={n.read ? "" : "unread"} key={n.id}>
                             <strong>
                               {n.title ||
                                 (n.code === "refund"
@@ -329,9 +407,11 @@ export function ParticipantPortal({
                             )}
                             {n.reason && <p>{n.reason}</p>}
                             <time dateTime={n.at}>
-                              {formatDate(n.at)} · Karachi
+                              {formatDate(n.at)} · PKT
                             </time>
-                            <a href={noticeLink(n.code, app.state, data.open)[0]}>
+                            <a
+                              href={noticeLink(n.code, app.state, data.open)[0]}
+                            >
                               {noticeLink(n.code, app.state, data.open)[1]}
                             </a>{" "}
                             <button
@@ -347,13 +427,11 @@ export function ParticipantPortal({
                     </section>
                   )}
                   <h3>Application timeline</h3>
-                  <ol className="timeline">
+                  <ol className="timeline history">
                     {app.timeline.map((s, i) => (
                       <li key={i}>
                         <strong>{states[s.state][0]}</strong>
-                        <time dateTime={s.at}>
-                          {formatDate(s.at)} · Karachi
-                        </time>
+                        <time dateTime={s.at}>{formatDate(s.at)} · PKT</time>
                       </li>
                     ))}
                   </ol>

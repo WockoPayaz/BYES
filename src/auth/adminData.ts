@@ -61,6 +61,7 @@ export const roles: Record<Role, string> = {
   finance_officer: "Finance Officer",
   academics_manager: "Academics Manager",
   content_manager: "Content Manager",
+  check_in_officer: "Check-in Officer",
   event_staff: "Event Staff",
 };
 export const date = (v: string | null) =>

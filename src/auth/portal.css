@@ -457,4 +457,95 @@ fieldset {
   overflow-wrap: anywhere;
 }
 
-.notice-marker { display: block; margin-block: .2rem; }
+.notice-marker {
+  display: block;
+  margin-block: 0.2rem;
+}
+.portal-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+.portal-tools .identity {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+#application .state-label {
+  font:
+    400 clamp(2rem, 4vw, 2.8rem)/1.1 "Instrument Serif",
+    serif;
+  margin: 1rem 0;
+}
+.next-action {
+  border-left: 4px solid var(--navy);
+  padding: 0.4rem 1rem;
+  margin-bottom: 1rem;
+  overflow-wrap: anywhere;
+}
+.next-action p {
+  margin: 0.4rem 0 0.75rem;
+}
+.next-action.correction {
+  border-color: var(--red);
+  background: #f6e6da;
+  padding: 1rem;
+}
+.portal-action,
+.notice-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 650;
+}
+#application .portal-action {
+  background: var(--navy);
+  color: white;
+  padding: 0.6rem 1rem;
+  text-decoration: none;
+}
+.timeline li.unread {
+  border-left: 3px solid var(--copper);
+  padding-left: 0.8rem;
+}
+.unread small.notice-marker {
+  color: var(--copper);
+  font-weight: 700;
+}
+.history li::marker {
+  color: var(--copper);
+  font-weight: 700;
+}
+.history li:last-child {
+  border-bottom: 2px solid var(--navy);
+}
+#application .team-facts dd {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.proof:disabled .file-control {
+  opacity: 0.55;
+  cursor: wait;
+}
+.proof-status {
+  overflow-wrap: anywhere;
+}
+#application details li {
+  margin-block: 0.6rem;
+  overflow-wrap: anywhere;
+}
+
+.portal-aside a {
+  color: var(--paper);
+}
+.portal-aside button {
+  border-color: var(--copper);
+  margin-block: 0.4rem;
+}
+
+.needs-fix {
+  font-weight: 700;
+  color: #8b281f;
+}

@@ -108,12 +108,12 @@ export async function checkPayments(staff, leader) {
   await mkdir(communicationDir, { recursive: true });
   const downloadConfirmation = leader.waitForEvent("download");
   await leader
-    .getByRole("button", { name: "Download registration confirmation" })
+    .getByRole("button", { name: "Download admission pass" })
     .click();
-  assert.match(
-    await readFile(await (await downloadConfirmation).path(), "utf8"),
-    /REGISTRATION CONFIRMATION/,
-  );
+  const pass=await downloadConfirmation;
+  assert.match(pass.suggestedFilename(),/^BYES26-.*-admission.pdf$/);
+  assert.equal((await readFile(await pass.path())).subarray(0,5).toString(),"%PDF-");
+  if(process.env.BYES_TEST_PASS)await pass.saveAs(process.env.BYES_TEST_PASS);
   await staff
     .getByRole("button", { name: "Communications", exact: true })
     .click();

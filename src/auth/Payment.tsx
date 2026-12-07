@@ -107,7 +107,7 @@ export function TransferHistory({
               {new Date(p.reviewed).toLocaleString("en-GB", {
                 timeZone: "Asia/Karachi",
               })}{" "}
-              · Karachi · Officer {p.reviewer}
+              · PKT · Officer {p.reviewer}
             </p>
           )}
           {p.verified !== null && (
@@ -162,10 +162,12 @@ export function ParticipantPayment({
   team,
   state,
   refresh,
+  refreshVersion,
 }: {
   team: string;
   state: State;
   refresh: () => void;
+  refreshVersion: number;
 }) {
   const [detail, setDetail] = useState<PaymentDetail | null>(null),
     [error, setError] = useState(""),
@@ -186,7 +188,7 @@ export function ParticipantPayment({
     return () => {
       active = false;
     };
-  }, [team, state, attempt]);
+  }, [team, state, attempt, refreshVersion]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!detail?.bank || !file) return;
@@ -224,10 +226,10 @@ export function ParticipantPayment({
       refresh();
     } catch (e) {
       setMessage("");
+      reload((n) => n + 1);
       setError((e as Error).message);
     } finally {
       setBusy(false);
-      reload((n) => n + 1);
     }
   }
   const bank = detail?.bank;
@@ -319,66 +321,67 @@ export function ParticipantPayment({
                 </button>
                 <p className="bank">{bank.instructions}</p>
               </details>
-              {["awaiting_payment", "payment_changes_required"].includes(
-                detail.state,
-              ) && (
-                <form onSubmit={submit}>
-                  <fieldset disabled={busy} className="proof">
-                    <legend>Submit one team transfer</legend>
-                    <label>
-                      Payment method
-                      <select name="method">
-                        <option>Bank transfer</option>
-                        <option>JazzCash</option>
-                        <option>Easypaisa</option>
-                      </select>
-                    </label>
-                    <label>
-                      Transaction reference
-                      <input name="reference" required maxLength={100} />
-                    </label>
-                    <label>
-                      Transferred amount (PKR)
-                      <input
-                        name="amount"
-                        type="number"
-                        min="0.01"
-                        step="0.01"
-                        required
-                      />
-                    </label>
-                    <label>
-                      Transaction date
-                      <input name="date" type="date" required />
-                    </label>
-                    <label>
-                      {file ? "Replace receipt image" : "Receipt image"}
-                      <input
-                        type="file"
-                        accept="image/png,image/jpeg"
-                        onChange={async (e) => {
-                          const chosen = e.target.files?.[0];
-                          if (!chosen) return;
-                          setError("");
-                          setFile(null);
-                          setBusy(true);
-                          try {
-                            setFile(await compress(chosen));
-                          } catch (e) {
-                            setError((e as Error).message);
-                          } finally {
-                            setBusy(false);
-                          }
-                        }}
-                      />
-                    </label>
-                    {file && <PrivateImage blob={file} />}
-                    <button disabled={!file}>
-                      {error ? "Retry submission" : "Submit transfer"}
-                    </button>
-                  </fieldset>
-                </form>
-              )}
+              {state === detail.state &&
+                ["awaiting_payment", "payment_changes_required"].includes(
+                  detail.state,
+                ) && (
+                  <form onSubmit={submit}>
+                    <fieldset disabled={busy} className="proof">
+                      <legend>Submit one team transfer</legend>
+                      <label>
+                        Payment method
+                        <select name="method">
+                          <option>Bank transfer</option>
+                          <option>JazzCash</option>
+                          <option>Easypaisa</option>
+                        </select>
+                      </label>
+                      <label>
+                        Transaction reference
+                        <input name="reference" required maxLength={100} />
+                      </label>
+                      <label>
+                        Transferred amount (PKR)
+                        <input
+                          name="amount"
+                          type="number"
+                          min="0.01"
+                          step="0.01"
+                          required
+                        />
+                      </label>
+                      <label>
+                        Transaction date
+                        <input name="date" type="date" required />
+                      </label>
+                      <label>
+                        {file ? "Replace receipt image" : "Receipt image"}
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg"
+                          onChange={async (e) => {
+                            const chosen = e.target.files?.[0];
+                            if (!chosen) return;
+                            setError("");
+                            setFile(null);
+                            setBusy(true);
+                            try {
+                              setFile(await compress(chosen));
+                            } catch (e) {
+                              setError((e as Error).message);
+                            } finally {
+                              setBusy(false);
+                            }
+                          }}
+                        />
+                      </label>
+                      {file && <PrivateImage blob={file} />}
+                      <button disabled={!file}>
+                        {error ? "Retry submission" : "Submit transfer"}
+                      </button>
+                    </fieldset>
+                  </form>
+                )}
             </>
           )}
           <TransferHistory detail={detail} team={team} />

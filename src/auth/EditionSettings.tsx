@@ -92,7 +92,7 @@ export function EditionSettings() {
               />
             </label>
           ))}
-          <h3>Schedule · Asia/Karachi</h3>
+          <h3>Schedule · PKT</h3>
           <p>
             Leave opening blank for immediate availability when enabled.
             Deadlines take effect at the exact time shown.

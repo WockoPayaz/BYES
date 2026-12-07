@@ -51,7 +51,7 @@ function Preview({ id }: { id: string }) {
   return (
     <div>
       <button
-        className="quiet"
+        className="primary"
         onClick={() => {
           setError("");
           rotate(0);
@@ -122,6 +122,7 @@ export function AdminDetail({
   back: () => void;
   finished: (s: string) => void;
 }) {
+  const [feedback, setFeedback] = useState("");
   const [item, setItem] = useState<Detail | null>(null);
   const [attempt, reload] = useState(0);
   const [error, setError] = useState("");
@@ -145,6 +146,7 @@ export function AdminDetail({
     };
   }, [id, attempt]);
   const start = (a: Action) => {
+    setFeedback("");
     choose(a);
     setReason("");
     setError("");
@@ -172,13 +174,22 @@ export function AdminDetail({
       );
       return;
     }
-    if (action.op === "approved") reload((n) => n + 1);
-    else finished("Decision recorded.");
+    if (action.op === "approved") {
+      setFeedback((action.name || "Participant") + " approved.");
+      reload((n) => n + 1);
+    } else finished("Decision recorded.");
   }
+  const approved =
+    item?.members.filter((p) =>
+      p.history.some(
+        (h) => h.round === item.round && h.decision === "approved",
+      ),
+    ).length ?? 0;
   const reviewing =
     item?.independent && ["submitted", "under_review"].includes(item.state);
   return (
     <section>
+      {feedback && <p role="status">{feedback}</p>}
       <button className="quiet" disabled={busy} onClick={back}>
         ← Applications
       </button>
@@ -200,9 +211,15 @@ export function AdminDetail({
             </div>
             <span className="state-label">{states[item.state][0]}</span>
           </div>
+          {!item.independent && (
+            <p role="alert">
+              You cannot review your own application. Another authorized
+              Registration Officer must review it.
+            </p>
+          )}
           <dl className="case-facts">
             {Object.entries({
-              "Submitted · Karachi": date(item.submitted_at),
+              "Submitted · PKT": date(item.submitted_at),
               "Team size": item.size,
               "Locked fee":
                 item.total_pkr === null ? "—" : price(item.total_pkr),
@@ -215,6 +232,11 @@ export function AdminDetail({
             ))}
           </dl>
           {item.members.length > 0 && <h3>Participant verification</h3>}
+          {!!item.members.length && (
+            <p className="review-count">
+              {approved} of {item.members.length} participants approved
+            </p>
+          )}
           {item.members.map((p, index) => {
             const current = p.history.find((h) => h.round === item.round);
             return (
@@ -275,6 +297,7 @@ export function AdminDetail({
                       ["ineligible", "Reject as ineligible"],
                     ].map(([op, label]) => (
                       <button
+                        className={op === "approved" ? "primary" : ""}
                         key={op}
                         disabled={
                           !!action || !!error || (op === "approved" && !p.kind)
@@ -318,6 +341,18 @@ export function AdminDetail({
                 >
                   Approve team
                 </button>
+                {(!item.members.length ||
+                  approved !== item.members.length ||
+                  action ||
+                  error) && (
+                  <p>
+                    {error
+                      ? "Reload before approving this team."
+                      : action
+                        ? "Finish the current decision first."
+                        : "Approve every participant in this review round to enable team approval."}
+                  </p>
+                )}
                 <button
                   disabled={!!action || !!error}
                   onClick={() =>

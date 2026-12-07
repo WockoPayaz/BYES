@@ -123,7 +123,7 @@ function FinanceCase({
 }: {
   row: Row;
   admin: boolean;
-  back: () => void;
+  back: (saved?: boolean) => void;
 }) {
   const [detail, setDetail] = useState<PaymentDetail | null>(null),
     [error, setError] = useState(""),
@@ -159,7 +159,7 @@ function FinanceCase({
         version: detail.version,
         checked: values.checked === "on",
       });
-      back();
+      back(true);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -168,7 +168,7 @@ function FinanceCase({
   }
   return (
     <section>
-      <button className="quiet" onClick={back}>
+      <button className="quiet" disabled={busy} onClick={() => back()}>
         Back to finance
       </button>
       <h2>
@@ -278,12 +278,14 @@ export function FinanceWorkspace({ admin }: { admin: boolean }) {
       clearTimeout(timer);
     };
   }, [q, state, sort, page, revision]);
+  const [saved, setSaved] = useState(false);
   if (row)
     return (
       <FinanceCase
         row={row}
         admin={admin}
-        back={() => {
+        back={(success) => {
+          setSaved(!!success);
           open(null);
           reload((n) => n + 1);
         }}
@@ -292,6 +294,7 @@ export function FinanceWorkspace({ admin }: { admin: boolean }) {
   return (
     <section>
       <h2>Finance</h2>
+      {saved && <p role="status">Finance decision recorded.</p>}
       {data && (
         <div className="metrics finance-metrics">
           {[
@@ -436,6 +439,9 @@ export function FinanceWorkspace({ admin }: { admin: boolean }) {
                     <th scope="row">
                       <button className="case-link" onClick={() => open(r)}>
                         {r.name || r.code}
+                      </button>
+                      <button className="queue-action" onClick={() => open(r)}>
+                        View payment
                       </button>
                       <small>{r.code}</small>
                     </th>

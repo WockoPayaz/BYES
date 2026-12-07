@@ -1,22 +1,32 @@
-import { useEffect, useState } from "react";
-import { Camera, FileImage, Upload } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Camera, FileImage } from "lucide-react";
 import { compress, proofRequest, type Member } from "./registration";
+
+export class DraftChanged extends Error {
+  constructor() {
+    super(
+      "The saved draft changed. Check the current document before selecting another photo.",
+    );
+  }
+}
 
 export function Proof({
   member,
   index,
   revision,
   locked,
-  busy,
-  refresh,
+  enqueue,
   stagePhoto,
 }: {
   member: Member;
   index: number;
   revision: number;
   locked: boolean;
-  busy: (active: boolean) => void;
-  refresh: () => Promise<void>;
+  enqueue: (
+    id: string,
+    kind: string | null,
+    write: (revision: number) => Promise<unknown>,
+  ) => Promise<void>;
   stagePhoto: (active: boolean) => void;
 }) {
   const [kind, setKind] = useState(member.kind || "B-form");
@@ -36,44 +46,75 @@ export function Proof({
     setUrl(u);
     return () => URL.revokeObjectURL(u);
   }, [shown]);
+  const running = useRef(false);
   async function run(label: string, action: () => Promise<void>) {
     setError("");
-    busy(true);
+    if (running.current) return;
+    running.current = true;
+    stagePhoto(true);
+    let failed = false;
     setStage(label);
     try {
       await action();
     } catch (e) {
-      // A timeout can follow a committed replacement. Fetch the current
-      // revision before a retry, keeping the selected image in this tab.
-      if (label === "Uploading" || label === "Removing")
-        await refresh().catch(() => {});
+      if (e instanceof DraftChanged) setPhoto(null);
+      failed = true;
       setError(
         e instanceof Error ? e.message : "Please retry the document request.",
       );
     } finally {
       setStage("");
-      busy(false);
+      running.current = false;
+      if (!failed || (label !== "Uploading" && label !== "Preparing photo"))
+        stagePhoto(false);
     }
+  }
+  async function upload(blob: Blob) {
+    setPhoto(blob);
+    setSavedPhoto(null);
+    setStage("Waiting to upload");
+    await enqueue(member.id, kind, async (current) => {
+      setProgress(0);
+      setStage("Uploading");
+      return proofRequest(
+        "upload",
+        member.id,
+        current,
+        kind,
+        blob,
+        setProgress,
+      );
+    });
+    setPhoto(null);
   }
   function choose(file?: File) {
     if (!file) return;
     void run("Preparing photo", async () => {
-      setPhoto(await compress(file));
-      stagePhoto(true);
-      setSavedPhoto(null);
+      setPhoto(null);
+      await upload(await compress(file));
     });
   }
   return (
-    <fieldset className="proof" disabled={locked}>
+    <fieldset className="proof" disabled={locked || !!stage}>
       <legend>
         {index + 1}. {member.name || "Participant"}
       </legend>
-      <p className="proof-status">
-        {member.kind ? member.kind + " saved" : "Document needed"}
+      <p role="status" className="proof-status">
+        {stage
+          ? "Please wait"
+          : photo
+            ? "Upload unconfirmed"
+            : member.kind
+              ? "✓ " + member.kind + " saved securely"
+              : "Document needed"}
       </p>
       <label>
         Document type
-        <select value={kind} onChange={(e) => setKind(e.target.value)}>
+        <select
+          disabled={!!photo}
+          value={kind}
+          onChange={(e) => setKind(e.target.value)}
+        >
           <option>B-form</option>
           <option>CNIC</option>
           <option value="passport">Passport</option>
@@ -117,38 +158,25 @@ export function Proof({
           }
         />
       )}
-      {photo && (
+      {photo && !stage && (
         <>
-          <p>Check that the name and birth date are readable.</p>
+          <p>
+            This selection is unsaved. Retry or discard it to check the saved
+            document.
+          </p>
           <div className="file-actions">
             <button
               type="button"
-              onClick={() =>
-                void run("Uploading", async () => {
-                  setProgress(0);
-                  await proofRequest(
-                    "upload",
-                    member.id,
-                    revision,
-                    kind,
-                    photo,
-                    setProgress,
-                  );
-                  await refresh();
-                  setPhoto(null);
-                  stagePhoto(false);
-                  setSavedPhoto(null);
-                })
-              }
+              onClick={() => void run("Uploading", () => upload(photo))}
             >
-              <Upload size={16} />
-              {error ? "Retry upload" : "Upload photo"}
+              Retry upload
             </button>
             <button
               type="button"
               className="quiet"
               onClick={() => {
                 setPhoto(null);
+                setKind(member.kind || kind);
                 stagePhoto(false);
                 setError("");
               }}
@@ -185,8 +213,9 @@ export function Proof({
             onClick={() => {
               if (window.confirm("Remove this participant’s saved document?"))
                 void run("Removing", async () => {
-                  await proofRequest("remove", member.id, revision);
-                  await refresh();
+                  await enqueue(member.id, null, (current) =>
+                    proofRequest("remove", member.id, current),
+                  );
                   setSavedPhoto(null);
                 });
             }}
@@ -206,6 +235,18 @@ export function Proof({
         </p>
       )}
       {error && <p role="alert">{error}</p>}
+      {error && !photo && (
+        <button
+          type="button"
+          onClick={() => {
+            setError("");
+            stagePhoto(false);
+            setKind(member.kind || kind);
+          }}
+        >
+          Dismiss
+        </button>
+      )}
     </fieldset>
   );
 }

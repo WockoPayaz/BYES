@@ -71,3 +71,11 @@ The configured development portal is available at `/portal/`. Public registratio
 | Review | [Phone](output/playwright/pass-4/review-390.png) | [Desktop](output/playwright/pass-4/review-1440.png) |
 
 [Submitted application in the participant portal](output/playwright/pass-4/submitted-1440.png)
+
+### Pass 8B registration workflow
+
+Select the document type before choosing a JPEG or PNG. Camera, gallery and desktop selection start the same private upload immediately. Wait for “saved securely” and preview the saved image to check readability. A replacement keeps the previous evidence until the server commits the new image. Retry uses the compressed selection held in the open tab. If the saved version changed during a transfer, inspect the saved image before choosing another. Reloading recovers the server draft and committed evidence. Unsaved photos must be selected again after reload.
+
+The portal refreshes on return or focus and has a Refresh status button. No polling runs during editing. For corrections, use Make Corrections, update the named participant and resubmit. Payment corrections link to the transfer form. Eligibility review still requires independent review and approvals in the current round. Finance still requires manual bank verification.
+
+Run npm run test:registration for synthetic browser, replacement, recovery and correction accessibility checks. For the full local worker, review and payment flow, follow the PostgREST and Deno setup in SUPABASE_SETUP.md. Historical screenshots above may show earlier controls.

@@ -214,9 +214,7 @@ function Account() {
           <p>
             {staffLogin
               ? "Sign in with the Google account assigned to your staff role."
-              : params.has("next")
-                ? "Sign in with your team leader’s Google account to continue. Your saved application is available after sign-in."
-                : "Only the team leader needs an account."}
+              : "Only the team leader signs in with Google. Use the same Google account to start or resume your team’s application."}
           </p>
           {embedded ? (
             <p>
@@ -225,7 +223,7 @@ function Account() {
             </p>
           ) : (
             <button disabled={busy} onClick={signIn}>
-              Continue with Google
+              {busy ? "Connecting to Google…" : "Continue with Google"}
             </button>
           )}
         </>

@@ -1,5 +1,11 @@
 # BYES launch readiness · 7 December 2026
 
+## Pass 8A production status
+
+Registration was already open before Pass 8A and remains open. The temporary hold was released in production migration 20261206214028. The verified deployment is dpl_GN9CHjncZUxw5ojM343egvXizm7y. Earlier closed-state reports below are historical. This deployment does not resolve outstanding organizer or safeguarding gates. See PROGRESS.md for verification.
+
+## Historical prelaunch assessment
+
 **NO-GO for public registration.** Production intake and external email are off. The organizer explicitly authorized the first production Super Admin. Verified one grant and one matching bootstrap audit entry. No hosting migration, purchase, merge or public launch took place.
 
 [Production](https://www.balochistanyes.site/) runs commit de3517c94017bda7a622c52f334283ef24a7be84 from a clean Git archive on byes-website-2.5, [Vercel deployment](https://vercel.com/bmuncommiitteerooms/byes-website-2.5/3eFRyWkxZeajfGGhEoFsPHtXqzKF). The production branch remains main. Avoid replacing this deployment with an older main build. The organizer retains hosting eligibility responsibility.
@@ -45,7 +51,7 @@ Production and mobile Chrome agree on 298 seats, age 25, 3–5 participants, PKR
 Development anonymous API and isolated SQL, six-identity PostgREST, Chrome, Deno upload, concurrency, locked pricing, eligibility, payment, notification and synthetic recovery regressions passed. Ten responsive widths, motion, deadline and accessibility review, lint, TypeScript, build and staged credential scan passed. Live home, guide, privacy, admin and simulated lookup failure checked. Google OAuth launch requirement complete. Organizer confirmed domain ownership, branding verification, External audience, In production status and successful sign-in by a user outside the test list. The live login button redirected to Google with only email and profile scopes. No explicit openid scope or additional Google API permissions were requested.
 
 ### Open gates
-- Confirm bank ownership independently. Required fields present. Registration Officer and Super Admin MFA verified. A distinct Finance Officer must sign in, receive finance_officer by verified UUID, enroll TOTP and demonstrate bank-record access. Verify departmental isolation with controlled staging evidence.
+- Confirm bank ownership independently. Required fields present. Verified distinct Super Admin, Registration Officer and Finance Officer accounts with MFA. Confirm finance access to bank records.
 - Confirm Vercel eligibility and actual receipt at contact@balochistanyes.site. Hostinger MX records alone cannot prove delivery.
 - Approve guardian authorization before any under-18 upload, who verifies it, minimal consent records and escalation to a named safeguarding lead. The existing leader acknowledgment does not prove guardian consent. Implement the approved process before opening.
 - Organizer is primary backup custodian. No production snapshot taken. Confirm encrypted destination and separate vault, provide operator credentials locally and verify isolated restoration following the checklist. Only synthetic restore passed.

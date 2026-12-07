@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { CheckIn } from "./CheckIn";
 import { Communications } from "./Communications";
 import { AdminDetail } from "./AdminDetail";
 import { FinanceWorkspace, BankSettings } from "./Finance";
@@ -39,7 +40,9 @@ export function AdminDashboard({
   const admin = assigned.includes("super_admin"),
     review = admin || assigned.includes("registration_officer");
   const management = review || assigned.includes("finance_officer");
-  const [tab, setTab] = useState("applications");
+  const canCheck = assigned.includes("check_in_officer");
+  const [selected, setTab] = useState("applications");
+  const tab = !management && canCheck ? "check-in" : selected === "check-in" && !canCheck ? "applications" : selected;
   const [id, setId] = useState("");
   const [filters, setFilters] = useState(defaults);
   const [page, setPage] = useState<Page | null>(null);
@@ -50,7 +53,7 @@ export function AdminDashboard({
   const [exporting, setExporting] = useState(false);
   useEffect(() => {
     if (
-      !management ||
+      !management || tab === "check-in" ||
       tab === "staff" ||
       tab === "edition" ||
       tab === "communications" ||
@@ -74,7 +77,7 @@ export function AdminDashboard({
   }, [management, tab, id, attempt]);
   useEffect(() => {
     if (
-      !management ||
+      !management || tab === "check-in" ||
       tab === "staff" ||
       tab === "edition" ||
       tab === "communications" ||
@@ -110,7 +113,7 @@ export function AdminDashboard({
     setNotice("");
     setFilters({ ...defaults, queue: next === "queue" });
   }
-  if (!management)
+  if (!management && !canCheck)
     return (
       <p>
         Staff authorization verified. You are signed in as{" "}
@@ -121,7 +124,8 @@ export function AdminDashboard({
     <div className="admin-workspace">
       <nav aria-label="Administration">
         {[
-          ["applications", "Applications"],
+          ...(management ? [["applications", "Applications"]] : []),
+          ...(canCheck ? [["check-in","Check-in"]] : []),
           ...(admin || assigned.includes("finance_officer")
             ? [["finance", "Finance"]]
             : []),
@@ -144,7 +148,7 @@ export function AdminDashboard({
           </button>
         ))}
       </nav>
-      {tab === "communications" ? (
+      {tab === "check-in" && canCheck ? <CheckIn /> : tab === "communications" ? (
         <Communications />
       ) : tab === "finance" ? (
         <FinanceWorkspace admin={admin} />
@@ -357,7 +361,7 @@ export function AdminDashboard({
                         "Team / ID",
                         "Status",
                         "Participants",
-                        "Submitted · Karachi",
+                        "Submitted · PKT",
                         "Pricing",
                       ].map((t) => (
                         <th scope="col" key={t}>
@@ -375,6 +379,12 @@ export function AdminDashboard({
                             onClick={() => setId(r.id)}
                           >
                             {r.name || "Unnamed team"}
+                          </button>
+                          <button
+                            className="queue-action"
+                            onClick={() => setId(r.id)}
+                          >
+                            View Application
                           </button>
                           <small>
                             {r.code || "Draft"}

@@ -46,7 +46,7 @@ export async function checkAdmin({ page, leaderPage, team, endpoint, access }) {
   const csv = await readFile(await (await download).path(), "utf8");
   assert.match(csv, /Koh-e-Murad Team/);
   assert.doesNotMatch(csv, /Amina|0300000|B-form|birth|object_id/);
-  await teamLink.click();
+  await page.getByRole("button", { name: "View Application" }).first().click();
   await page
     .getByRole("heading", { name: "Participant verification" })
     .waitFor();
@@ -83,24 +83,27 @@ export async function checkAdmin({ page, leaderPage, team, endpoint, access }) {
   await page.getByText("Decision recorded.").waitFor();
   await leaderPage.reload();
   await leaderPage
+    .locator(".correction")
     .getByText("Correct the spelling of the second participant’s name.")
     .waitFor();
   await leaderPage.screenshot({
     path: directory + "/portal-correction.png",
     fullPage: true,
   });
-  await leaderPage.getByRole("button", { name: "Resume application" }).click();
+  await leaderPage.getByRole("button", { name: "Make Corrections" }).click();
   await leaderPage
     .getByRole("heading", { name: "Requested correction · Zain Example" })
     .waitFor();
   const next = () =>
     leaderPage.getByRole("button", { name: "Save and continue" }).click();
-  await next();
   await leaderPage.getByLabel("Full legal name").nth(1).fill("Zayn Example");
   await next();
   await next();
   await leaderPage.getByRole("checkbox").check();
-  await leaderPage.getByRole("button", { name: "Submit application" }).click();
+  await leaderPage
+    .getByRole("button", { name: "Resubmit application" })
+    .click();
+  await leaderPage.getByText("Corrections resubmitted successfully.").waitFor();
   await leaderPage.getByText("Submitted", { exact: true }).first().waitFor();
   await page.reload();
   await teamLink.click();
