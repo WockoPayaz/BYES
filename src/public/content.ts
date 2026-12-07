@@ -28,14 +28,17 @@ interface Resource {
 }
 interface Sponsor {
   name: string;
-  logo: string;
+  logo?: string;
 }
 export const publication: {
   itinerary: ItineraryDay[];
   resources: Resource[];
   committee: CommitteeMember[];
   sponsors: Sponsor[];
-} = { itinerary: [], resources: [], committee: [], sponsors: [] };
+} = { itinerary: [], resources: [], committee: [], sponsors: [
+  { name: "Balochistan Board of Investment and Trade (BBoIT)", logo: "/brand/bboit.svg" },
+  { name: "Chief Minister’s Office, Balochistan" },
+] };
 
 export const policies = {
   ageDocuments: ["CNIC", "B-form", "passport"],
