@@ -26,7 +26,7 @@ export function AboutIntro({ staticArt }: { staticArt: boolean }) {
         <div className="about-story">
           <p>BYES is a student-organized business summit in Quetta, Balochistan.</p>
           <p>At the first entrepreneurial summit of its kind in the city, you’ll learn how businesses grow by making decisions together, from managing an investment portfolio to running an online store.</p>
-          <div className="entry-actions"><Register /><a href="#how-to-apply">How to Apply</a></div>
+          <div className="entry-actions"><a href="#how-to-apply">How to Apply</a></div>
         </div>
         <div className="about-dock">
           {staticArt && (
