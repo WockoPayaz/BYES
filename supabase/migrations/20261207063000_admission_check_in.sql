@@ -63,6 +63,7 @@ begin
        where member=member_id and collected_at is null;
    end if;
    if not found then raise exception 'Refresh attendance'; end if;
+   insert into byes_private.audit(actor,action,target) values(actor,case operation when 'attend' then 'admission.checked_in' else 'admission.card_collected' end,member_id);
  end if;
 
  select jsonb_agg(jsonb_build_object('name',p.full_name,'leader',p.is_leader) ||
