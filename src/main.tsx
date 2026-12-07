@@ -1,6 +1,7 @@
 import { useLayoutEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { MotionConfig } from "motion/react";
+import { inject } from "@vercel/analytics";
 import { Nav, Footer } from "./components/Summit";
 import Monument from "./concepts/A";
 import {
@@ -19,6 +20,9 @@ import "@fontsource/instrument-serif/latin-400-italic.css";
 import "./styles.css";
 import "./public/site.css";
 import "./public/campaign.css";
+
+// Initialize Vercel Web Analytics
+inject();
 
 function App() {
   const [reduced, setReduced] = useState(() => {
