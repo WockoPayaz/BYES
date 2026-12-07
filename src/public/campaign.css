@@ -601,9 +601,23 @@
   flex-wrap: wrap;
   margin-top: 15px;
 }
+.sponsors li {
+  flex: 1 1 140px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 600;
+  line-height: 1.35;
+}
 .sponsors li img {
-  max-width: 130px;
-  max-height: 68px;
+  display: block;
+  width: 96px;
+  height: 96px;
   object-fit: contain;
 }
 .member {
