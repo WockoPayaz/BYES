@@ -60,6 +60,23 @@ function App() {
     window.addEventListener("pagehide", remember);
     return () => window.removeEventListener("pagehide", remember);
   }, [registration]);
+  useLayoutEffect(() => {
+    const loader = document.getElementById("byes-loader");
+    if (!loader) return;
+    loader.setAttribute("aria-hidden", "true");
+    if (reduced || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      loader.remove();
+      return;
+    }
+    loader.setAttribute("data-exiting", "");
+    const remove = () => loader.remove();
+    loader.addEventListener("transitionend", remove, { once: true });
+    const fallback = window.setTimeout(remove, 280);
+    return () => {
+      window.clearTimeout(fallback);
+      remove();
+    };
+  }, [reduced]);
   return (
     <MotionConfig reducedMotion={reduced ? "always" : "never"}>
       <div id="top" className="site" data-reduce-motion={reduced || undefined}>
