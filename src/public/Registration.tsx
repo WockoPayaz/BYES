@@ -1,4 +1,4 @@
-import { useRegistrationOpen } from "../components/Summit";
+import { Register, useRegistrationOpen } from "../components/Summit";
 import { accountsEnabled } from "../accountConfig";
 import { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
@@ -90,6 +90,7 @@ export function RegistrationStrip() {
             under.
           </p>
           <a href="/registration/">Requirements and team calculator</a>
+          <div className="entry-actions"><Register /></div>
         </div>
         <dl className="strip-fees">
           <div>
