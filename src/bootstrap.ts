@@ -3,6 +3,7 @@ interface Info {
   capacity: number;
   confirmedSeats?: number;
   registeredSeats?: number;
+  plannedSeats?: number;
   min: number;
   max: number;
   age: number;
