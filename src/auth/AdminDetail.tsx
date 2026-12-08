@@ -3,6 +3,7 @@ import { client } from "./config";
 import { proofRequest, states } from "./registration";
 import { date, read, type Detail } from "./adminData";
 import { price } from "../event";
+import { PurgeTestRegistration } from "./TestPurge";
 
 type Action = { op: string; label: string; member?: string; name?: string };
 const outcomes: Record<string, string> = {
@@ -388,6 +389,7 @@ export function AdminDetail({
                 </button>
               )}
           </div>
+          {superAdmin && !action && <PurgeTestRegistration key={item.version} item={item} finished={finished} />}
           {action && (
             <dialog
               ref={(el) => {
