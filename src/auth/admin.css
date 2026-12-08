@@ -282,3 +282,9 @@ caption {
 .check-in form,.check-in article {display:flex;align-items:end;gap:1rem;flex-wrap:wrap;margin-block:1rem}
 .check-in label,.check-in article div {flex:1 1 14rem;min-width:0}
 .check-in article {align-items:center;border-top:1px solid var(--rule);padding-top:1rem}
+
+.test-purge { margin-top: 2rem; padding: 1rem; border: 1px solid #b56c61; }
+.test-purge p { margin: .6rem 0 1rem; }
+.admin-workspace .danger-action { color: #fff; background: #9e261f; border-color: #9e261f; }
+.admin-workspace .danger-action:disabled { opacity: .5; cursor: not-allowed; }
+.test-purge-cleanup { margin-block: .5rem 1rem; }
