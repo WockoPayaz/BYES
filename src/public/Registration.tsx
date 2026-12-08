@@ -79,17 +79,16 @@ function LedgerPrice({ amount }: { amount: number }) {
     </>
   );
 }
-function paidSeatCount(info: { capacity?: number; confirmedSeats?: number } | undefined) {
+function registrationSeatCount(info: { capacity?: number; registeredSeats?: number } | undefined) {
   if (!info || typeof info.capacity !== "number" ||
-      typeof info.confirmedSeats !== "number" ||
+      typeof info.registeredSeats !== "number" ||
       !Number.isInteger(info.capacity) || info.capacity <= 0 ||
-      !Number.isInteger(info.confirmedSeats) || info.confirmedSeats < 0 ||
-      info.confirmedSeats > info.capacity) return null;
-  return { capacity: info.capacity, confirmed: info.confirmedSeats };
+      !Number.isInteger(info.registeredSeats) || info.registeredSeats < 0) return null;
+  return { capacity: info.capacity, registered: info.registeredSeats };
 }
 
-function ConfirmedSeats() {
-  const [seats, setSeats] = useState(() => paidSeatCount(window.byesEdition));
+function RegistrationProgress() {
+  const [seats, setSeats] = useState(() => registrationSeatCount(window.byesEdition));
   useEffect(() => {
     if (!accountsEnabled) return;
     let active = true;
@@ -105,7 +104,7 @@ function ConfirmedSeats() {
           signal: controller.signal,
         });
         if (!response.ok) throw Error();
-        const next = paidSeatCount(await response.json());
+        const next = registrationSeatCount(await response.json());
         if (active) setSeats(next);
       } catch {
         if (active) setSeats(null);
@@ -125,17 +124,17 @@ function ConfirmedSeats() {
     };
   }, []);
   return (
-    <section className="seat-availability" aria-label="Participant seats" aria-live="polite">
+    <section className="seat-availability" aria-label="Registration progress" aria-live="polite">
       {seats ? (
         <>
           <div className="seat-count">
-            <p><strong>{seats.capacity - seats.confirmed}</strong> of {seats.capacity} seats remaining</p>
-            <span className="mono">{seats.confirmed} confirmed</span>
+            <p><strong>{seats.registered}</strong> of {seats.capacity} participants registered</p>
+            <span className="mono">{Math.round(seats.registered / seats.capacity * 100)}%</span>
           </div>
-          <progress max={seats.capacity} value={seats.confirmed} aria-label="Paid and confirmed participant seats" />
-          <p className="seat-note">Based on verified payments only. Pending reservations may temporarily limit registration availability.</p>
+          <progress max={seats.capacity} value={Math.min(seats.registered, seats.capacity)} aria-label="Registration progress including drafts" />
+          <p className="seat-note">Includes participants in draft and submitted applications, regardless of payment status. Drafts do not reserve seats.</p>
         </>
-      ) : <p className="seat-note">Live seat count temporarily unavailable.</p>}
+      ) : <p className="seat-note">Live registration count temporarily unavailable.</p>}
     </section>
   );
 }
@@ -170,7 +169,7 @@ export function RegistrationStrip() {
           </div>
         </dl>
         <Countdown />
-        <ConfirmedSeats />
+        <RegistrationProgress />
       </div>
     </section>
   );
