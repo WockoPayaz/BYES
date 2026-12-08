@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { CheckIn } from "./CheckIn";
 import { Communications } from "./Communications";
 import { AdminDetail } from "./AdminDetail";
+import { RetryPurgeFiles } from "./TestPurge";
 import { FinanceWorkspace, BankSettings } from "./Finance";
 import { StaffRoles } from "./StaffRoles";
 import { EditionSettings } from "./EditionSettings";
@@ -26,7 +27,7 @@ const defaults = {
   pricing: "",
   from: "",
   until: "",
-  sort: "oldest",
+  sort: "newest",
   page: 0,
   queue: false,
 };
@@ -172,6 +173,7 @@ export function AdminDashboard({
       ) : (
         <>
           {notice && <p role="status">{notice}</p>}
+          {admin && tab === "applications" && <RetryPurgeFiles />}
           {error && (
             <p role="alert">
               {error}{" "}
