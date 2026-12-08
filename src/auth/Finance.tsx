@@ -252,7 +252,7 @@ function FinanceCase({
 export function FinanceWorkspace({ admin }: { admin: boolean }) {
   const [q, search] = useState(""),
     [state, filter] = useState("payment_submitted"),
-    [sort, order] = useState("oldest"),
+    [sort, order] = useState("newest"),
     [page, paginate] = useState(0);
   const [data, setData] = useState<Report | null>(null),
     [row, open] = useState<Row | null>(null),
