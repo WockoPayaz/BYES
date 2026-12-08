@@ -25,7 +25,7 @@ end $$;
 
 create or replace function byes_private.admin_test_purge(operation text,params jsonb)
 returns jsonb language plpgsql security definer set search_path='' as $$
-declare a public.applications; members uuid[]; payments uuid[]; notices uuid[]; target uuid; ver text; files jsonb; actor uuid:=auth.uid(); why text:=trim(params->>'reason');
+declare a public.applications; members uuid[]; v_payment_ids uuid[]; notices uuid[]; target uuid; ver text; files jsonb; actor uuid:=auth.uid(); why text:=trim(params->>'reason');
 begin
  if actor is null or not byes_private.staff('super_admin') then raise exception 'Super Admin with MFA required'; end if;
  if operation in ('cleanup','complete') then
@@ -49,7 +49,7 @@ begin
  select a.updated_at::text||'/'||coalesce((select revision from byes_private.registration_details where team=a.id),0)::text into ver;
  if params->>'version' is distinct from ver then raise exception 'Application changed; reload'; end if;
  select coalesce(array_agg(id),'{}'::uuid[]) into members from public.participants where application_id=a.id;
- select coalesce(array_agg(id),'{}'::uuid[]) into payments from byes_private.payments where application_id=a.id;
+ select coalesce(array_agg(id),'{}'::uuid[]) into v_payment_ids from byes_private.payments where application_id=a.id;
  if exists(select from byes_private.proof_queue where member=any(members) and due>clock_timestamp()-interval '2 minutes')
     or exists(select from byes_private.receipt_uploads where team=a.id and due>clock_timestamp()-interval '2 minutes') then
    raise exception 'An upload may still be active; retry after it expires';
@@ -59,15 +59,15 @@ begin
  insert into byes_private.registration_purge_files(team,bucket,object_id)
  select a.id,'byes-age-proofs',object_id from byes_private.eligibility_documents where participant_id=any(members) and object_id is not null
  union select a.id,'byes-age-proofs',object_id from byes_private.proof_queue where member=any(members)
- union select a.id,'byes-payment-receipts',receipt_id from byes_private.payments where id=any(payments) and receipt_id is not null
+ union select a.id,'byes-payment-receipts',receipt_id from byes_private.payments where id=any(v_payment_ids) and receipt_id is not null
  union select a.id,'byes-payment-receipts',id from byes_private.receipt_uploads where team=a.id
  on conflict do nothing;
  delete from public.notifications where id=any(notices);
  delete from byes_private.announcements where team=a.id;
  delete from byes_private.arrivals where member=any(members);
  delete from byes_private.admission_passes where team=a.id;
- delete from byes_private.exceptional_refunds where payment=any(payments);
- delete from byes_private.reviews where application_id=a.id or payment_id=any(payments);
+ delete from byes_private.exceptional_refunds where payment=any(v_payment_ids);
+ delete from byes_private.reviews where application_id=a.id or payment_id=any(v_payment_ids);
  delete from byes_private.payments where application_id=a.id;
  delete from byes_private.receipt_uploads where team=a.id;
  delete from byes_private.member_reviews where member=any(members);
