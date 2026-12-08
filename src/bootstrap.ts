@@ -2,6 +2,7 @@ import { accountsEnabled, project, publishableKey } from "./accountConfig";
 interface Info {
   capacity: number;
   confirmedSeats?: number;
+  registeredSeats?: number;
   min: number;
   max: number;
   age: number;
