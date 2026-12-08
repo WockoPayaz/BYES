@@ -79,12 +79,12 @@ function LedgerPrice({ amount }: { amount: number }) {
     </>
   );
 }
-function registrationSeatCount(info: { capacity?: number; registeredSeats?: number } | undefined) {
+function registrationSeatCount(info: { capacity?: number; plannedSeats?: number } | undefined) {
   if (!info || typeof info.capacity !== "number" ||
-      typeof info.registeredSeats !== "number" ||
+      typeof info.plannedSeats !== "number" ||
       !Number.isInteger(info.capacity) || info.capacity <= 0 ||
-      !Number.isInteger(info.registeredSeats) || info.registeredSeats < 0) return null;
-  return { capacity: info.capacity, registered: info.registeredSeats };
+      !Number.isInteger(info.plannedSeats) || info.plannedSeats < 0) return null;
+  return { capacity: info.capacity, planned: info.plannedSeats };
 }
 
 function RegistrationProgress() {
@@ -128,13 +128,13 @@ function RegistrationProgress() {
       {seats ? (
         <>
           <div className="seat-count">
-            <p><strong>{seats.registered}</strong> of {seats.capacity} participants registered</p>
-            <span className="mono">{Math.round(seats.registered / seats.capacity * 100)}%</span>
+            <p><strong>{seats.planned}</strong> of {seats.capacity} planned team places</p>
+            <span className="mono">{Math.round(seats.planned / seats.capacity * 100)}%</span>
           </div>
-          <progress max={seats.capacity} value={Math.min(seats.registered, seats.capacity)} aria-label="Registration progress including drafts" />
-          <p className="seat-note">Includes participants in draft and submitted applications, regardless of payment status. Drafts do not reserve seats.</p>
+          <progress max={seats.capacity} value={Math.min(seats.planned, seats.capacity)} aria-label="Planned team places including unfinished drafts" />
+          <p className="seat-note">Includes empty participant slots in unfinished drafts. These are not confirmed registrations or reserved seats.</p>
         </>
-      ) : <p className="seat-note">Live registration count temporarily unavailable.</p>}
+      ) : <p className="seat-note">Live team-place count temporarily unavailable.</p>}
     </section>
   );
 }
