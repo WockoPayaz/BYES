@@ -9,7 +9,7 @@ import { client } from "./config";
 import { saveCsv, type State } from "./adminData";
 import { states } from "./registration";
 import { price } from "../event";
-import { ClaimControl, useTeamContacts } from "./TeamClaims";
+import { ClaimControl, TeamClaimDetail, useTeamContacts } from "./TeamClaims";
 
 export function BankSettings() {
   const [bank, setBank] = useState<Bank | null>(null),
@@ -120,10 +120,12 @@ async function report(params: Record<string, string | boolean | number>) {
 function FinanceCase({
   row,
   admin,
+  userId,
   back,
 }: {
   row: Row;
   admin: boolean;
+  userId: string;
   back: (saved?: boolean) => void;
 }) {
   const [detail, setDetail] = useState<PaymentDetail | null>(null),
@@ -175,6 +177,7 @@ function FinanceCase({
       <h2>
         {row.name} · {row.code}
       </h2>
+      <TeamClaimDetail team={row.id} userId={userId} admin={admin} />
       {detail && (
         <>
           <p>
@@ -286,6 +289,7 @@ export function FinanceWorkspace({ admin, userId }: { admin: boolean; userId: st
       <FinanceCase
         row={row}
         admin={admin}
+        userId={userId}
         back={(success) => {
           setSaved(!!success);
           open(null);
