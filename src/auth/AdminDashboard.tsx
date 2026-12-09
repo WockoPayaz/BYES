@@ -191,7 +191,7 @@ export function AdminDashboard({
             <section aria-label="Edition overview" className="admin-overview">
               <div className="metrics">
                 {Object.entries({
-                  [review ? "Applications" : "Finance-stage applications"]:
+                  [review ? "Applications" : "Applications in scope"]:
                     summary.applications,
                   Participants: summary.participants,
                   ...(review
