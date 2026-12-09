@@ -3,6 +3,7 @@ import { CheckIn } from "./CheckIn";
 import { Communications } from "./Communications";
 import { AdminDetail } from "./AdminDetail";
 import { RetryPurgeFiles } from "./TestPurge";
+import { ClaimControl, MyClaimedTeams, useTeamContacts } from "./TeamClaims";
 import { FinanceWorkspace, BankSettings } from "./Finance";
 import { StaffRoles } from "./StaffRoles";
 import { EditionSettings } from "./EditionSettings";
@@ -52,9 +53,10 @@ export function AdminDashboard({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [exporting, setExporting] = useState(false);
+  const claims = useTeamContacts(page?.rows.map(r => r.id) ?? [], false, management && (tab === "applications" || tab === "queue") && !id);
   useEffect(() => {
     if (
-      !management || tab === "check-in" ||
+      !management || tab === "check-in" || tab === "claimed" ||
       tab === "staff" ||
       tab === "edition" ||
       tab === "communications" ||
@@ -78,7 +80,7 @@ export function AdminDashboard({
   }, [management, tab, id, attempt]);
   useEffect(() => {
     if (
-      !management || tab === "check-in" ||
+      !management || tab === "check-in" || tab === "claimed" ||
       tab === "staff" ||
       tab === "edition" ||
       tab === "communications" ||
@@ -125,7 +127,7 @@ export function AdminDashboard({
     <div className="admin-workspace">
       <nav aria-label="Administration">
         {[
-          ...(management ? [["applications", "Applications"]] : []),
+          ...(management ? [["applications", "Applications"], ["claimed", "My claimed teams"]] : []),
           ...(canCheck ? [["check-in","Check-in"]] : []),
           ...(admin || assigned.includes("finance_officer")
             ? [["finance", "Finance"]]
@@ -151,8 +153,10 @@ export function AdminDashboard({
       </nav>
       {tab === "check-in" && canCheck ? <CheckIn /> : tab === "communications" ? (
         <Communications />
+      ) : tab === "claimed" ? (
+        <MyClaimedTeams userId={userId} admin={admin} />
       ) : tab === "finance" ? (
-        <FinanceWorkspace admin={admin} />
+        <FinanceWorkspace admin={admin} userId={userId} />
       ) : tab === "bank" ? (
         <BankSettings />
       ) : tab === "edition" ? (
@@ -177,7 +181,7 @@ export function AdminDashboard({
           {error && (
             <p role="alert">
               {error}{" "}
-              <button onClick={() => reload((n) => n + 1)}>
+              <button onClick={() => { reload((n) => n + 1); claims.refresh(); }}>
                 Refresh dashboard
               </button>
             </p>
@@ -354,6 +358,7 @@ export function AdminDashboard({
             !error && <p role="status">Loading applications…</p>
           ) : (
             <>
+              {claims.error && <p role="alert">{claims.error} <button className="quiet" onClick={claims.refresh}>Refresh assignments</button></p>}
               <div className="table-scroll">
                 <table>
                   <caption>{page.total} matching applications</caption>
@@ -365,6 +370,7 @@ export function AdminDashboard({
                         "Participants",
                         "Submitted · PKT",
                         "Pricing",
+                        "Communication owner",
                       ].map((t) => (
                         <th scope="col" key={t}>
                           {t}
@@ -403,6 +409,7 @@ export function AdminDashboard({
                               ? "Regular"
                               : "—"}
                         </td>
+                        <td>{claims.rows.find(c=>c.team===r.id) ? <ClaimControl row={claims.rows.find(c=>c.team===r.id)!} userId={userId} admin={admin} onChange={claims.refresh}/> : claims.loading ? "Loading…" : "Unavailable"}</td>
                       </tr>
                     ))}
                   </tbody>
