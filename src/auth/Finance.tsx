@@ -283,6 +283,7 @@ export function FinanceWorkspace({ admin, userId }: { admin: boolean; userId: st
     };
   }, [q, state, sort, page, revision]);
   const [saved, setSaved] = useState(false);
+  function openPayment(item: Row) { open(item); window.scrollTo({top:0, behavior:"instant"}); }
   const claims = useTeamContacts(data?.rows.map(r=>r.id) ?? [], false, !row);
   if (row)
     return (
@@ -325,7 +326,7 @@ export function FinanceWorkspace({ admin, userId }: { admin: boolean; userId: st
         </div>
       )}
       <div className="filter-grid">
-        <label>
+        <label className="search">
           Search payments
           <input
             type="search"
@@ -426,45 +427,45 @@ export function FinanceWorkspace({ admin, userId }: { admin: boolean; userId: st
       {data && (
         <>
           {claims.error && <p role="alert">{claims.error} <button className="quiet" onClick={claims.refresh}>Refresh assignments</button></p>}
-          <div className="table-scroll">
-            <table>
+          <div className="table-scroll mobile-cases">
+            <table role="table">
               <caption>
                 {data.total} matching{" "}
                 {data.total === 1 ? "payment" : "payments"}
               </caption>
-              <thead>
-                <tr>
-                  <th>Team</th>
-                  <th>Status</th>
-                  <th>Team fee</th>
-                  <th>Transfer reference</th>
-                  <th>Communication owner</th>
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th scope="col" role="columnheader">Team</th>
+                  <th scope="col" role="columnheader">Status</th>
+                  <th scope="col" role="columnheader">Team fee</th>
+                  <th scope="col" role="columnheader">Transfer reference</th>
+                  <th scope="col" role="columnheader">Communication owner</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {data.rows.map((r) => (
-                  <tr key={r.id}>
-                    <th scope="row">
-                      <button className="case-link" onClick={() => open(r)}>
+                  <tr key={r.id} role="row">
+                    <th scope="row" role="rowheader">
+                      <button className="case-link" onClick={() => openPayment(r)}>
                         {r.name || r.code}
                       </button>
-                      <button className="queue-action" onClick={() => open(r)}>
+                      <button className="queue-action" onClick={() => openPayment(r)}>
                         View payment
                       </button>
                       <small>{r.code}</small>
                     </th>
-                    <td>{states[r.state][0]}</td>
-                    <td>
+                    <td role="cell" className="case-status"><span className="mobile-cell-label" aria-hidden="true">Status</span><span className="case-status-value">{states[r.state][0]}</span></td>
+                    <td role="cell"><span className="mobile-cell-label" aria-hidden="true">Team fee</span>
                       {price(r.due)}
                       {r.amount !== null && r.amount !== r.due && (
                         <small>Amount mismatch</small>
                       )}
                     </td>
-                    <td>
+                    <td role="cell"><span className="mobile-cell-label" aria-hidden="true">Transfer reference</span>
                       {r.reference || "—"}
                       {r.duplicate && <small>Duplicate reference</small>}
                     </td>
-                    <td>{claims.rows.find(c=>c.team===r.id) ? <ClaimControl row={claims.rows.find(c=>c.team===r.id)!} userId={userId} admin={admin} onChange={claims.refresh}/> : claims.loading ? "Loading…" : "Unavailable"}</td>
+                    <td role="cell" className="case-owner"><span className="mobile-cell-label" aria-hidden="true">Communication owner</span>{claims.rows.find(c=>c.team===r.id) ? <ClaimControl row={claims.rows.find(c=>c.team===r.id)!} userId={userId} admin={admin} onChange={claims.refresh}/> : claims.loading ? "Loading…" : "Unavailable"}</td>
                   </tr>
                 ))}
               </tbody>
