@@ -168,6 +168,7 @@ export function AdminDashboard({
           key={id}
           id={id}
           superAdmin={admin}
+          userId={userId}
           back={() => setId("")}
           finished={(s) => {
             setId("");
