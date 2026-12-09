@@ -183,7 +183,7 @@ export function AdminDetail({
     if (action.op === "approved" || action.op === "correction") {
       setFeedback((action.name || "Participant") + (action.op === "approved" ? " approved." : item.state === "changes_required" ? " — correction sent." : " — correction recorded. Send all corrections when ready."));
       reload((n) => n + 1);
-    } else finished("Decision recorded.");
+    } else finished(action.op === "ineligible" && item.state === "draft" ? "Draft rejected. The team leader has received a portal notification." : "Decision recorded.");
   }
   const approved =
     item?.members.filter((p) =>
@@ -242,6 +242,7 @@ export function AdminDetail({
             ))}
           </dl>
           {item.members.length > 0 && <h3>Participant verification</h3>}
+          {canReview && item.independent && item.state === "draft" && <p>Early eligibility review: if a saved identity document establishes that a participant is ineligible, you may reject the entire draft now. Do not reject incomplete information or an unreadable document alone.</p>}
           {!!item.members.length && (
             <p className="review-count">
               {approved} of {item.members.length} participants approved
@@ -295,6 +296,7 @@ export function AdminDetail({
                     </ul>
                   </details>
                 )}
+                {canReview && item.independent && item.state === "draft" && !current && p.kind && p.name?.trim() && <div className="action-strip"><button className="danger-action" disabled={!!action || !!error || busy} onClick={()=>start({op:"ineligible",label:"Mark ineligible — reject draft",member:p.id,name:p.name || "Participant"})}>Mark ineligible — reject draft</button></div>}
                 {(reviewing || (canReview && item.independent && item.state === "changes_required")) && !current && (
                   <div className="action-strip">
                     {[
@@ -427,7 +429,7 @@ export function AdminDetail({
                           item.state === "changes_required" ? "This adds another named correction to the existing request." : "Records this participant’s correction. Continue reviewing other participants, then send all corrections together.",
                         send_corrections: "Send all recorded corrections to the team leader and unlock their application for resubmission.",
                         ineligible:
-                          "This rejects the entire application and releases its seats.",
+                          item.state === "draft" ? "Confirm only after checking the saved identity document. This rejects the entire draft, locks further editing and submission, and shows the named reason to the team leader. It does not delete their record." : "This rejects the entire application and releases its seats.",
                         reject:
                           "This closes the application and releases its seats.",
                         cancel:
