@@ -47,7 +47,7 @@ begin
  if a.id is null then raise exception 'Team unavailable'; end if;
  select * into existing from byes_private.team_contact_claims where team=a.id;
  if exists(select from byes_private.roles r where r.user_id=existing.owner_id and r.role in ('super_admin','registration_officer','finance_officer')) then active_owner:=existing.owner_id; end if;
- if not (admin or active_owner=actor or exists(select from byes_private.case_index v where v.id=a.id)) then raise exception 'Team unavailable'; end if;
+ if not (admin or coalesce(active_owner=actor,false) or exists(select from byes_private.case_index v where v.id=a.id)) then raise exception 'Team unavailable'; end if;
  expected:=nullif(params->>'version','')::uuid;
  if expected is distinct from (case when active_owner is not null then existing.version end) then raise exception 'Assignment changed; refresh'; end if;
  if operation='release' then
