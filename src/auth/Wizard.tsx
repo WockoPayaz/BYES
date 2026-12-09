@@ -41,7 +41,13 @@ export function Wizard({
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [status, setStatus] = useState("Saved");
   const [error, setError] = useState("");
-  const [step, setStep] = useState(app.state === "changes_required" ? 1 : 0);
+  const [step, setStep] = useState(() => {
+    if (typeof app.resumeStep === "number" && app.resumeStep >= 0 && app.resumeStep <= 3) return app.resumeStep;
+    if (app.state === "changes_required") return 1;
+    if (!app.name.trim() || !app.phone.trim()) return 0;
+    if (app.members.some((m,i) => !m.name || !m.dob || !m.enrollment || (m.enrollment !== "not_enrolled" && !m.grade) || (i > 0 && !m.contact))) return 1;
+    return app.members.some(m => !m.kind) ? 2 : 3;
+  });
   const [authority, setAuthority] = useState(false);
   const [staged, setStaged] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
@@ -251,13 +257,17 @@ export function Wizard({
       setBusy(false);
     }
   }
-  function selectStep(n: number) {
+  async function selectStep(n: number) {
     if (staged.size) {
       setValidation(
         "Finish or discard pending uploads before leaving this step.",
       );
       return;
     }
+    await flush();
+    const saved = await registration("step", server.current.application!.revision, {team: app.team, step: n});
+    server.current = saved;
+    setSnapshot(saved);
     setStep(n);
     setValidation("");
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -286,7 +296,7 @@ export function Wizard({
           { authority, team: app.team },
         );
         done(submitted);
-      } else selectStep(step + 1);
+      } else await selectStep(step + 1);
     });
   }
   const correction =
@@ -295,7 +305,8 @@ export function Wizard({
       : null;
   return (
     <section className="wizard">
-      {correction && (
+      {app.state === "changes_required" && !!initial.corrections?.length && <aside aria-label="Requested corrections"><h3>Requested corrections</h3><ul>{initial.corrections.map(c => <li key={c.id}><b>{c.member || "Participant"} · </b>{c.reason}</li>)}</ul></aside>}
+      {correction && !initial.corrections?.length && (
         <aside aria-label="Requested correction">
           <h3>
             Requested correction
@@ -317,7 +328,7 @@ export function Wizard({
                 onClick={() =>
                   void action(async () => {
                     await flush();
-                    selectStep(i);
+                    await selectStep(i);
                   })
                 }
               >
@@ -569,7 +580,7 @@ export function Wizard({
                   <button
                     className="quiet"
                     type="button"
-                    onClick={() => selectStep(0)}
+                    onClick={() => void action(() => selectStep(0))}
                   >
                     Edit team
                   </button>
@@ -600,14 +611,14 @@ export function Wizard({
                     <button
                       className="quiet"
                       type="button"
-                      onClick={() => selectStep(1)}
+                      onClick={() => void action(() => selectStep(1))}
                     >
                       Edit participants
                     </button>
                     <button
                       className="quiet"
                       type="button"
-                      onClick={() => selectStep(2)}
+                      onClick={() => void action(() => selectStep(2))}
                     >
                       Edit documents
                     </button>
@@ -703,7 +714,8 @@ export function Wizard({
                 onClick={() =>
                   void action(async () => {
                     await flush();
-                    done(server.current);
+                    const saved = await registration("step", server.current.application!.revision, {team: app.team, step});
+                    done(saved);
                   })
                 }
               >
