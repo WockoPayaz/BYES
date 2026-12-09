@@ -152,7 +152,7 @@ export function AdminDetail({
   const start = (a: Action) => {
     setFeedback("");
     choose(a);
-    setReason("");
+    setReason(a.op === "send_corrections" ? "Review the requested participant corrections." : "");
     setError("");
   };
   async function decide() {
@@ -178,8 +178,8 @@ export function AdminDetail({
       );
       return;
     }
-    if (action.op === "approved") {
-      setFeedback((action.name || "Participant") + " approved.");
+    if (action.op === "approved" || action.op === "correction") {
+      setFeedback((action.name || "Participant") + (action.op === "approved" ? " approved." : item.state === "changes_required" ? " — correction sent." : " — correction recorded. Send all corrections when ready."));
       reload((n) => n + 1);
     } else finished("Decision recorded.");
   }
@@ -189,6 +189,7 @@ export function AdminDetail({
         (h) => h.round === item.round && h.decision === "approved",
       ),
     ).length ?? 0;
+  const correctionCount = item?.members.filter(p => p.history.some(h => h.round === item.round && h.decision === "correction")).length ?? 0;
   const reviewing =
     item?.independent && ["submitted", "under_review"].includes(item.state);
   return (
@@ -294,13 +295,13 @@ export function AdminDetail({
                     </ul>
                   </details>
                 )}
-                {reviewing && !current && (
+                {(reviewing || (item.independent && item.state === "changes_required")) && !current && (
                   <div className="action-strip">
                     {[
                       ["approved", "Approve participant"],
                       ["correction", "Request correction"],
                       ["ineligible", "Reject as ineligible"],
-                    ].map(([op, label]) => (
+                    ].filter(([op]) => reviewing || op === "correction").map(([op, label]) => (
                       <button
                         className={op === "approved" ? "primary" : ""}
                         key={op}
@@ -325,6 +326,7 @@ export function AdminDetail({
             );
           })}
           <div className="action-strip">
+            {reviewing && correctionCount > 0 && <button className="primary" disabled={!!action || !!error} onClick={() => start({op:"send_corrections", label:"Send all corrections"})}>Send all {correctionCount} correction{correctionCount === 1 ? "" : "s"}</button>}
             {reviewing && (
               <>
                 <button
@@ -422,7 +424,8 @@ export function AdminDetail({
                         approved:
                           "This records the participant’s verification.",
                         correction:
-                          "The team returns to the leader for correction and resubmission.",
+                          item.state === "changes_required" ? "This adds another named correction to the existing request." : "Records this participant’s correction. Continue reviewing other participants, then send all corrections together.",
+                        send_corrections: "Send all recorded corrections to the team leader and unlock their application for resubmission.",
                         ineligible:
                           "This rejects the entire application and releases its seats.",
                         reject:
