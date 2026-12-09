@@ -9,6 +9,7 @@ import { client } from "./config";
 import { saveCsv, type State } from "./adminData";
 import { states } from "./registration";
 import { price } from "../event";
+import { ClaimControl, TeamClaimDetail, useTeamContacts } from "./TeamClaims";
 
 export function BankSettings() {
   const [bank, setBank] = useState<Bank | null>(null),
@@ -119,10 +120,12 @@ async function report(params: Record<string, string | boolean | number>) {
 function FinanceCase({
   row,
   admin,
+  userId,
   back,
 }: {
   row: Row;
   admin: boolean;
+  userId: string;
   back: (saved?: boolean) => void;
 }) {
   const [detail, setDetail] = useState<PaymentDetail | null>(null),
@@ -174,6 +177,7 @@ function FinanceCase({
       <h2>
         {row.name} · {row.code}
       </h2>
+      <TeamClaimDetail team={row.id} userId={userId} admin={admin} />
       {detail && (
         <>
           <p>
@@ -249,7 +253,7 @@ function FinanceCase({
     </section>
   );
 }
-export function FinanceWorkspace({ admin }: { admin: boolean }) {
+export function FinanceWorkspace({ admin, userId }: { admin: boolean; userId: string }) {
   const [q, search] = useState(""),
     [state, filter] = useState("payment_submitted"),
     [sort, order] = useState("newest"),
@@ -279,11 +283,13 @@ export function FinanceWorkspace({ admin }: { admin: boolean }) {
     };
   }, [q, state, sort, page, revision]);
   const [saved, setSaved] = useState(false);
+  const claims = useTeamContacts(data?.rows.map(r=>r.id) ?? [], false, !row);
   if (row)
     return (
       <FinanceCase
         row={row}
         admin={admin}
+        userId={userId}
         back={(success) => {
           setSaved(!!success);
           open(null);
@@ -371,7 +377,7 @@ export function FinanceWorkspace({ admin }: { admin: boolean }) {
           </select>
         </label>
       </div>
-      <button className="quiet" onClick={() => reload((n) => n + 1)}>
+      <button className="quiet" onClick={() => { reload((n) => n + 1); claims.refresh(); }}>
         Refresh
       </button>{" "}
       <button
@@ -419,6 +425,7 @@ export function FinanceWorkspace({ admin }: { admin: boolean }) {
       {error && <p role="alert">{error}</p>}
       {data && (
         <>
+          {claims.error && <p role="alert">{claims.error} <button className="quiet" onClick={claims.refresh}>Refresh assignments</button></p>}
           <div className="table-scroll">
             <table>
               <caption>
@@ -431,6 +438,7 @@ export function FinanceWorkspace({ admin }: { admin: boolean }) {
                   <th>Status</th>
                   <th>Team fee</th>
                   <th>Transfer reference</th>
+                  <th>Communication owner</th>
                 </tr>
               </thead>
               <tbody>
@@ -456,6 +464,7 @@ export function FinanceWorkspace({ admin }: { admin: boolean }) {
                       {r.reference || "—"}
                       {r.duplicate && <small>Duplicate reference</small>}
                     </td>
+                    <td>{claims.rows.find(c=>c.team===r.id) ? <ClaimControl row={claims.rows.find(c=>c.team===r.id)!} userId={userId} admin={admin} onChange={claims.refresh}/> : claims.loading ? "Loading…" : "Unavailable"}</td>
                   </tr>
                 ))}
               </tbody>

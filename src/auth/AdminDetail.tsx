@@ -3,6 +3,7 @@ import { client } from "./config";
 import { proofRequest, states } from "./registration";
 import { date, read, type Detail } from "./adminData";
 import { price } from "../event";
+import { TeamClaimDetail } from "./TeamClaims";
 import { PurgeTestRegistration } from "./TestPurge";
 
 type Action = { op: string; label: string; member?: string; name?: string };
@@ -115,11 +116,13 @@ function Preview({ id }: { id: string }) {
 export function AdminDetail({
   id,
   superAdmin,
+  userId,
   back,
   finished,
 }: {
   id: string;
   superAdmin: boolean;
+  userId: string;
   back: () => void;
   finished: (s: string) => void;
 }) {
@@ -218,6 +221,7 @@ export function AdminDetail({
               Registration Officer must review it.
             </p>
           )}
+          <TeamClaimDetail team={id} userId={userId} admin={superAdmin} />
           <dl className="case-facts">
             {Object.entries({
               "Submitted · PKT": date(item.submitted_at),

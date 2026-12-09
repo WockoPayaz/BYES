@@ -288,3 +288,10 @@ caption {
 .admin-workspace .danger-action { color: #fff; background: #9e261f; border-color: #9e261f; }
 .admin-workspace .danger-action:disabled { opacity: .5; cursor: not-allowed; }
 .test-purge-cleanup { margin-block: .5rem 1rem; }
+
+.team-claim { min-width: 150px; max-width: 280px; }
+.team-claim .claim-label { display:block; font-weight:600; overflow-wrap:anywhere; margin-bottom:.4rem; }
+.team-claim .action-strip { margin: .25rem 0; gap: .35rem; }
+.team-claim button { font-size:.8rem; }
+.claim-assign { display:grid; gap:.4rem; margin-top:.5rem; }
+.claim-assign select { max-width:100%; }
