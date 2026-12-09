@@ -168,6 +168,7 @@ export function AdminDashboard({
           key={id}
           id={id}
           superAdmin={admin}
+          canReview={review}
           userId={userId}
           back={() => setId("")}
           finished={(s) => {
@@ -191,7 +192,7 @@ export function AdminDashboard({
             <section aria-label="Edition overview" className="admin-overview">
               <div className="metrics">
                 {Object.entries({
-                  [review ? "Applications" : "Applications in scope"]:
+                  ["Applications"]:
                     summary.applications,
                   Participants: summary.participants,
                   ...(review
@@ -265,9 +266,7 @@ export function AdminDashboard({
               <input
                 type="search"
                 placeholder={
-                  review
-                    ? "Team, application ID or leader"
-                    : "Team or application ID"
+                  "Team, application ID or leader"
                 }
                 value={filters.q}
                 onChange={(e) => filter("q", e.target.value)}
