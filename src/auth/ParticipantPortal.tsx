@@ -195,7 +195,8 @@ export function ParticipantPortal({
                         ? "Action required"
                         : "Next step"}
                     </strong>
-                    {(correcting || paymentFix) && request && (
+                    {correcting && !!data.corrections?.length && <ul>{data.corrections.map(c => <li key={c.id}><b>{c.member || "Participant"} · </b>{c.reason}</li>)}</ul>}
+                    {(paymentFix || (correcting && !data.corrections?.length)) && request && (
                       <p>
                         {request.member && <b>{request.member} · </b>}
                         {request.reason}
