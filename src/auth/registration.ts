@@ -20,10 +20,12 @@ export type Application = Draft & {
   submitted: string | null;
   total: number | null;
   revision: number;
+  resumeStep?: number | null;
   timeline: { state: Enums<"application_state">; at: string }[];
 };
 export type Snapshot = {
   verification?: Record<string, string>;
+  corrections?: { id: string; member: string | null; reason: string }[];
   notices?: {
     id: string;
     at: string;
@@ -101,7 +103,7 @@ export const states = {
 
 const messages: Record<string, string> = {
   "Correct the named participant only":
-    "Change identity details only for the participant named in your correction notice.",
+    "Change identity details only for participants named in your correction requests.",
   "Registration closed":
     "Registration is closed. Your last saved draft is available in the portal.",
   "Draft changed":
