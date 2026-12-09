@@ -53,6 +53,16 @@ export function AdminDashboard({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [exporting, setExporting] = useState(false);
+  const [moreFilters, setMoreFilters] = useState(false);
+  const activeFilters = [filters.size, filters.pricing, filters.from, filters.until].filter(Boolean).length;
+  const tabs = [
+    ...(management ? [["applications", "Applications"], ["claimed", "My claimed teams"]] : []),
+    ...(canCheck ? [["check-in", "Check-in"]] : []),
+    ...(admin || assigned.includes("finance_officer") ? [["finance", "Finance"]] : []),
+    ...(review ? [["queue", "Review queue"]] : []),
+    ...(admin ? [["staff", "Staff roles"], ["edition", "Edition settings"], ["bank", "Bank account"], ["communications", "Communications"]] : []),
+  ];
+  function openCase(team: string) { setId(team); window.scrollTo({top:0, behavior:"instant"}); }
   const claims = useTeamContacts(page?.rows.map(r => r.id) ?? [], false, management && (tab === "applications" || tab === "queue") && !id);
   useEffect(() => {
     if (
@@ -115,6 +125,8 @@ export function AdminDashboard({
     setError("");
     setNotice("");
     setFilters({ ...defaults, queue: next === "queue" });
+    setMoreFilters(false);
+    window.scrollTo({top:0, behavior:"instant"});
   }
   if (!management && !canCheck)
     return (
@@ -125,28 +137,16 @@ export function AdminDashboard({
     );
   return (
     <div className="admin-workspace">
+      <div className="admin-mobile-nav">
+        <label>Dashboard section
+          <select value={tab} onChange={e=>navigate(e.target.value)}>
+            {tabs.map(([key,label])=><option key={key} value={key}>{label}</option>)}
+          </select>
+        </label>
+      </div>
       <nav aria-label="Administration">
-        {[
-          ...(management ? [["applications", "Applications"], ["claimed", "My claimed teams"]] : []),
-          ...(canCheck ? [["check-in","Check-in"]] : []),
-          ...(admin || assigned.includes("finance_officer")
-            ? [["finance", "Finance"]]
-            : []),
-          ...(review ? [["queue", "Review queue"]] : []),
-          ...(admin
-            ? [
-                ["staff", "Staff roles"],
-                ["edition", "Edition settings"],
-                ["bank", "Bank account"],
-                ["communications", "Communications"],
-              ]
-            : []),
-        ].map(([key, label]) => (
-          <button
-            key={key}
-            aria-current={tab === key ? "page" : undefined}
-            onClick={() => navigate(key)}
-          >
+        {tabs.map(([key, label]) => (
+          <button key={key} aria-current={tab === key ? "page" : undefined} onClick={() => navigate(key)}>
             {label}
           </button>
         ))}
@@ -260,7 +260,7 @@ export function AdminDashboard({
               </button>
             </div>
           </div>
-          <div className="filter-grid">
+          <div className="filter-grid application-filters">
             <label className="search">
               Search applications
               <input
@@ -292,6 +292,8 @@ export function AdminDashboard({
                   ))}
               </select>
             </label>
+            <button type="button" className="mobile-filter-toggle" aria-expanded={moreFilters} aria-controls="advanced-application-filters" onClick={()=>setMoreFilters(v=>!v)}>{moreFilters ? "Fewer filters" : "More filters"}{activeFilters ? " ("+activeFilters+")" : ""}</button>
+            <div id="advanced-application-filters" className={"advanced-filters"+(moreFilters?" is-open":"")}>
             <label>
               Team size
               <select
@@ -333,6 +335,7 @@ export function AdminDashboard({
                 onChange={(e) => filter("until", e.target.value)}
               />
             </label>
+            </div>
             <label>
               Sort
               <select
@@ -346,7 +349,7 @@ export function AdminDashboard({
               </select>
             </label>
             <button
-              className="quiet"
+              className="quiet clear-filters"
               onClick={() =>
                 setFilters({ ...defaults, queue: tab === "queue" })
               }
@@ -359,11 +362,11 @@ export function AdminDashboard({
           ) : (
             <>
               {claims.error && <p role="alert">{claims.error} <button className="quiet" onClick={claims.refresh}>Refresh assignments</button></p>}
-              <div className="table-scroll">
-                <table>
+              <div className="table-scroll mobile-cases">
+                <table role="table">
                   <caption>{page.total} matching applications</caption>
-                  <thead>
-                    <tr>
+                  <thead role="rowgroup">
+                    <tr role="row">
                       {[
                         "Team / ID",
                         "Status",
@@ -372,25 +375,25 @@ export function AdminDashboard({
                         "Pricing",
                         "Communication owner",
                       ].map((t) => (
-                        <th scope="col" key={t}>
+                        <th scope="col" role="columnheader" key={t}>
                           {t}
                         </th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody role="rowgroup">
                     {page.rows.map((r) => (
-                      <tr key={r.id}>
-                        <th scope="row">
+                      <tr key={r.id} role="row">
+                        <th scope="row" role="rowheader">
                           <button
                             className="case-link"
-                            onClick={() => setId(r.id)}
+                            onClick={() => openCase(r.id)}
                           >
                             {r.name || "Unnamed team"}
                           </button>
                           <button
                             className="queue-action"
-                            onClick={() => setId(r.id)}
+                            onClick={() => openCase(r.id)}
                           >
                             View Application
                           </button>
@@ -399,17 +402,17 @@ export function AdminDashboard({
                             {r.leader && " · " + r.leader}
                           </small>
                         </th>
-                        <td>{states[r.state][0]}</td>
-                        <td>{r.size}</td>
-                        <td>{date(r.submitted_at)}</td>
-                        <td>
+                        <td role="cell" className="case-status"><span className="mobile-cell-label" aria-hidden="true">Status</span><span className="case-status-value">{states[r.state][0]}</span></td>
+                        <td role="cell"><span className="mobile-cell-label" aria-hidden="true">Participants</span>{r.size}</td>
+                        <td role="cell"><span className="mobile-cell-label" aria-hidden="true">Submitted · PKT</span>{date(r.submitted_at)}</td>
+                        <td role="cell"><span className="mobile-cell-label" aria-hidden="true">Pricing</span>
                           {r.pricing === "early"
                             ? "Early bird"
                             : r.pricing === "regular"
                               ? "Regular"
                               : "—"}
                         </td>
-                        <td>{claims.rows.find(c=>c.team===r.id) ? <ClaimControl row={claims.rows.find(c=>c.team===r.id)!} userId={userId} admin={admin} onChange={claims.refresh}/> : claims.loading ? "Loading…" : "Unavailable"}</td>
+                        <td role="cell" className="case-owner"><span className="mobile-cell-label" aria-hidden="true">Communication owner</span>{claims.rows.find(c=>c.team===r.id) ? <ClaimControl row={claims.rows.find(c=>c.team===r.id)!} userId={userId} admin={admin} onChange={claims.refresh}/> : claims.loading ? "Loading…" : "Unavailable"}</td>
                       </tr>
                     ))}
                   </tbody>
