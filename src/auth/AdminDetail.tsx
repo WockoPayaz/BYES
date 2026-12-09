@@ -116,12 +116,14 @@ function Preview({ id }: { id: string }) {
 export function AdminDetail({
   id,
   superAdmin,
+  canReview,
   userId,
   back,
   finished,
 }: {
   id: string;
   superAdmin: boolean;
+  canReview: boolean;
   userId: string;
   back: () => void;
   finished: (s: string) => void;
@@ -191,7 +193,7 @@ export function AdminDetail({
     ).length ?? 0;
   const correctionCount = item?.members.filter(p => p.history.some(h => h.round === item.round && h.decision === "correction")).length ?? 0;
   const reviewing =
-    item?.independent && ["submitted", "under_review"].includes(item.state);
+    canReview && item?.independent && ["submitted", "under_review"].includes(item.state);
   return (
     <section>
       {feedback && <p role="status">{feedback}</p>}
@@ -227,6 +229,8 @@ export function AdminDetail({
             {Object.entries({
               "Submitted · PKT": date(item.submitted_at),
               "Team size": item.size,
+              "Leader email": item.leader_email || "—",
+              "Leader contact": item.leader_phone || "—",
               "Locked fee":
                 item.total_pkr === null ? "—" : price(item.total_pkr),
               "Seats held": item.reserved,
@@ -260,7 +264,7 @@ export function AdminDetail({
                 </header>
                 <dl className="member-facts">
                   {Object.entries({
-                    "Age at submission": p.age,
+                    [item.submitted_at ? "Age at submission" : "Current age"]: p.age,
                     "Date of birth": p.dob,
                     Document: p.kind,
                     Institution: p.institution,
@@ -276,11 +280,7 @@ export function AdminDetail({
                       </div>
                     ))}
                 </dl>
-                {p.kind &&
-                  item.independent &&
-                  ["submitted", "under_review", "changes_required"].includes(
-                    item.state,
-                  ) && <Preview id={p.id} />}
+                {p.kind && item.independent && <Preview id={p.id} />}
                 {!!p.history.length && (
                   <details>
                     <summary>Review history ({p.history.length})</summary>
@@ -295,7 +295,7 @@ export function AdminDetail({
                     </ul>
                   </details>
                 )}
-                {(reviewing || (item.independent && item.state === "changes_required")) && !current && (
+                {(reviewing || (canReview && item.independent && item.state === "changes_required")) && !current && (
                   <div className="action-strip">
                     {[
                       ["approved", "Approve participant"],
@@ -370,7 +370,7 @@ export function AdminDetail({
                 </button>
               </>
             )}
-            {item.independent &&
+            {canReview && item.independent &&
               item.waitlist &&
               item.state === "waitlisted" && (
                 <button
