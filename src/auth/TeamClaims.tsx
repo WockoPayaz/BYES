@@ -81,3 +81,9 @@ export function MyClaimedTeams({userId,admin}:{userId:string;admin:boolean}){
     </article>)}
   </section>;
 }
+
+export function TeamClaimDetail({team,userId,admin}:{team:string;userId:string;admin:boolean}){
+  const {rows,error,loading,refresh}=useTeamContacts([team]);
+  const row=rows.find(r=>r.team===team);
+  return <section className="proof"><h3>Communication owner</h3>{error?<p role="alert">{error} <button className="quiet" onClick={refresh}>Refresh</button></p>:loading?<p>Loading assignment…</p>:row?<><ClaimControl row={row} userId={userId} admin={admin} onChange={refresh}/>{row.phone&&<p>Team leader phone: {row.phone}</p>}</>:<p>Assignment unavailable.</p>}</section>;
+}
