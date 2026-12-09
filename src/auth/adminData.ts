@@ -48,6 +48,8 @@ export type Person = {
 };
 export type Detail = CaseRow & {
   version: string;
+  leader_email?: string | null;
+  leader_phone?: string | null;
   independent: boolean;
   waitlist: boolean;
   round: number;
