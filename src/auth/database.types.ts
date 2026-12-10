@@ -297,6 +297,34 @@ export type Database = {
           },
         ]
       }
+      study_resources: {
+        Row: {
+          category: string
+          description: string
+          id: string
+          published: boolean
+          title: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          description?: string
+          id?: string
+          published?: boolean
+          title: string
+          url: string
+        }
+        Update: {
+          category?: string
+          description?: string
+          id?: string
+          published?: boolean
+          title?: string
+          url?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
