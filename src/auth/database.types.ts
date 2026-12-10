@@ -306,9 +306,7 @@ export type Database = {
         Args: { operation: string; params: Json }
         Returns: undefined
       }
-      team_contact: { Args: { operation: string; params?: Json }; Returns: Json }
       admin_read: { Args: { operation: string; params?: Json }; Returns: Json }
-      edition_controls: { Args: { payload: Json }; Returns: Json }
       admin_registration: {
         Args: {
           confirmed: boolean
@@ -329,10 +327,19 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_test_purge: {
+        Args: { operation: string; params?: Json }
+        Returns: Json
+      }
+      admission: {
+        Args: { lookup: string; member_id?: string; operation: string }
+        Returns: Json
+      }
       communications: {
         Args: { args?: Json; operation: string }
         Returns: Json
       }
+      edition_controls: { Args: { payload: Json }; Returns: Json }
       finance_action: {
         Args: { operation: string; params?: Json }
         Returns: Json
@@ -347,7 +354,6 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["staff_role"][]
       }
-      admission: { Args: { operation: string; lookup: string; member_id?: string }; Returns: Json }
       portal_action: { Args: { args?: Json; operation: string }; Returns: Json }
       proof_operation: {
         Args: {
@@ -365,9 +371,14 @@ export type Database = {
         Args: { action: string; expected?: number; payload?: Json }
         Returns: Json
       }
+      registration_info: { Args: Record<PropertyKey, never>; Returns: Json }
       review_proof: {
         Args: { person: string; verified_aal: string; verified_actor: string }
         Returns: string
+      }
+      team_contact: {
+        Args: { operation: string; params?: Json }
+        Returns: Json
       }
       team_payment_instructions: { Args: { team: string }; Returns: string }
     }

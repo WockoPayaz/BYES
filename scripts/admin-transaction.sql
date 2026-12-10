@@ -30,6 +30,12 @@ do $$ begin assert (select not registration_enabled from public.events where edi
 update public.events set registration_enabled=true,opens_at=null,early_until=now()+interval '1 day',closes_at=now()+interval '2 days' where edition=2026;
 update byes_private.event_settings set payment_instructions='Synthetic bank instructions' where event_id=(select id from public.events where edition=2026);
 select pg_temp.who(leader,'aal1') from review_fixture;
+savepoint early_review;
+set local role authenticated;
+select pg_temp.who(officer) from review_fixture;
+select pg_temp.decide('ineligible',pg_temp.detail()->'members'->0->>'id');
+do $$ begin assert pg_temp.detail()->>'state'='rejected' and pg_temp.detail()->>'reserved'='0'; end $$;
+rollback to early_review;
 select byes_private.submit(team) from review_fixture;
 set local role authenticated;
 do $$ declare f review_fixture; d jsonb; old_version text; member text; res jsonb; initial_stamp text; next_revision int; begin
@@ -55,8 +61,12 @@ do $$ declare f review_fixture; d jsonb; old_version text; member text; res json
  exception when raise_exception then if sqlerrm<>'Assignment changed' then raise;end if;end;
  perform public.admin_role(f.finance,'event_staff',false,array['finance_officer','event_staff']::public.staff_role[],'test revocation',true);
  perform pg_temp.who(f.finance);
- assert public.admin_read('list',jsonb_build_object('q',f.team))->>'total'='0';
- begin perform pg_temp.detail();raise exception 'Finance accessed review';exception when no_data_found then null;end;
+ assert public.admin_read('list',jsonb_build_object('q',f.team))->>'total'='1';
+ assert jsonb_array_length(pg_temp.detail()->'members')=3;
+ perform public.team_contact('claim',jsonb_build_object('team',f.team));
+ assert public.team_contact('mine','{}')->0->>'team'=f.team::text;
+ begin perform pg_temp.decide('approved',pg_temp.detail()->'members'->0->>'id');raise exception 'Finance reviewed eligibility';
+ exception when raise_exception then if sqlerrm<>'Staff access denied' then raise;end if;end;
  perform pg_temp.who(f.officer);
  d:=pg_temp.detail();member:=d->'members'->0->>'id';initial_stamp:=d->>'submitted_at';
  assert d->'members'->0->>'age'='18';
@@ -73,9 +83,12 @@ do $$ declare f review_fixture; d jsonb; old_version text; member text; res json
  begin perform pg_temp.decide('approved',member,old_version);raise exception 'Stale decision accepted';
  exception when raise_exception then if sqlerrm<>'Application changed' then raise;end if;end;
  perform pg_temp.decide('correction',d->'members'->1->>'id',null,'Upload a readable birth date.');
+ perform pg_temp.decide('correction',d->'members'->2->>'id',null,'Replace the blurred image.');
+ assert pg_temp.detail()->>'state'='under_review';
+ perform pg_temp.decide('send_corrections');
  perform pg_temp.who(f.leader,'aal1');
  res:=public.registration('read');
- assert res->'notices'->0->>'member'='Synthetic reviewer fixture 2' and res->'notices'->0->>'reason'='Upload a readable birth date.';
+ assert res->'corrections' @> '[{"member":"Synthetic reviewer fixture 2","reason":"Upload a readable birth date."},{"member":"Synthetic reviewer fixture 3","reason":"Replace the blurred image."}]';
  assert res->'application'->'timeline'->-1->>'state'='changes_required';
  assert public.team_payment_instructions(f.team) is null;
  next_revision:=(res->'application'->>'revision')::int;
@@ -92,7 +105,7 @@ do $$ declare f review_fixture; d jsonb; old_version text; member text; res json
  for member in select value->>'id' from jsonb_array_elements(d->'members') loop perform pg_temp.decide('approved',member);end loop;
  perform pg_temp.decide('approve_team');
  perform pg_temp.who(f.finance);
- assert pg_temp.detail()->'members'='[]'::jsonb;
+ assert jsonb_array_length(pg_temp.detail()->'members')=3;
  perform pg_temp.who(f.leader,'aal1');
  assert public.team_payment_instructions(f.team)='Synthetic bank instructions';
  assert exists(select from public.notifications where application_id=f.team and message_code='awaiting_payment');

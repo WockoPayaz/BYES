@@ -51,6 +51,7 @@ try {
     }),
     "synthetic",
   ].join(".");
+  let officer = false;
   let staff = false,
     needsEnrollment = false,
     expired = false,
@@ -81,7 +82,13 @@ try {
         : json(user);
     if (url.pathname.endsWith("/logout")) return json({});
     if (url.pathname.endsWith("/my_staff_roles"))
-      return json(staff ? ["event_staff"] : []);
+      return json(officer ? ["registration_officer"] : staff ? ["event_staff"] : []);
+    if (url.pathname.endsWith("/team_contact")) return json([]);
+    if (url.pathname.endsWith("/admin_read")) {
+      if (req.postDataJSON().operation === "summary")
+        return json({applications: 1, participants: 3, confirmed: 0, reserved: 0, available: 298, pending: 0, early: 0, regular: 0, statuses: {draft: 1}});
+      return json({total: 1, rows: [{id: user.id, name: "Mobile fixture", state: "draft", size: 3, code: null, leader: null, submitted_at: null, pricing: null}]});
+    }
     if (url.pathname.endsWith("/has_staff_assignment"))
       return json(needsEnrollment);
     if (url.pathname.endsWith("/factors") && req.method() === "POST")
@@ -95,6 +102,8 @@ try {
         },
       });
     if (url.pathname.endsWith("/finance_action")) {
+      if (req.postDataJSON().operation === "approve")
+        return json({ code: "23505", message: 'duplicate key value violates unique constraint "verified_reference_once"' }, 409);
       assert(
         [
           "awaiting_payment",
@@ -237,6 +246,20 @@ try {
   await p
     .getByText("Staff authorization verified.", { exact: false })
     .waitFor();
+  officer = true;
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.reload();
+  await p.getByRole("button", { name: "Mobile fixture" }).waitFor();
+  await p.getByRole("button", { name: "More filters" }).click();
+  assert(await p.getByRole("combobox", { name: /^Pricing/ }).isVisible());
+  assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  const duplicateMessage = await p.evaluate(async () => {
+    const { finance } = await import("/src/auth/Payment.tsx");
+    return finance("approve").then(() => "", error => error.message);
+  });
+  assert.match(duplicateMessage, /bank transaction reference has already been verified/);
+  await p.getByLabel("Dashboard section").selectOption("claimed");
+  await p.getByRole("heading", { name: "My claimed teams" }).waitFor();
   await p.getByRole("button", { name: "Sign out" }).click();
   await p.waitForURL(origin + "/login/?next=" + encodeURIComponent("/admin/"));
   await p.goto(origin + "/portal/");

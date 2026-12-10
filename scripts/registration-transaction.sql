@@ -35,6 +35,8 @@ begin
   s:=public.registration('start'); a:=s->'application';
   if (a->>'revision')::int<>0 or jsonb_array_length(a->'members')<>3 or a->>'total' is not null
     then raise exception 'Invalid initial draft'; end if;
+  perform pg_temp.write_fixture('step',0,'{"step":2}');
+  assert public.registration('read')->'application'->>'resumeStep'='2';
   if public.registration('start')->'application'->>'team'<>a->>'team' then raise exception 'Duplicate draft'; end if;
   begin perform public.registration('save',0,jsonb_build_object('team',gen_random_uuid())); raise exception 'Misdirected edit accepted';
   exception when raise_exception then if sqlerrm<>'Draft unavailable' then raise; end if; end;
