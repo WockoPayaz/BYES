@@ -51,12 +51,17 @@ export function registrationFixture(email) {
             state: "draft",
             code: null,
             revision: 0,
+            resumeStep: null,
             total: null,
             submitted: null,
             members: Array.from({ length: 3 }, blank),
             timeline: [{ state: "draft", at: "2026-12-03T09:00:00Z" }],
           };
         const app = data.application;
+        if (body.action === "step") {
+          assert.equal(body.expected, app.revision);
+          app.resumeStep = body.payload.step;
+        }
         if (body.action === "save") {
           if (failSave) {
             failSave = false;
@@ -155,6 +160,8 @@ export async function checkWizard(p, fixture, signInAgain) {
   if (signInAgain) await signInAgain();
   await p.reload();
   await p.getByRole("button", { name: "Resume application" }).click();
+  await p.getByRole("heading", { name: "Your participants" }).waitFor();
+  await p.getByRole("navigation", { name: "Application steps" }).getByRole("button").first().click();
   assert.equal(
     await p.getByLabel("Team name").inputValue(),
     fixture.loseResponse ? "Koh-e-Murad Collective" : "Koh-e-Murad",

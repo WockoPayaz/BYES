@@ -289,11 +289,11 @@ try {
   await move("payment_submitted");
 
   await actor(registration);
-  await assert.rejects(file("byes-age-proofs", docs[win * 3]), /denied/);
+  await file("byes-age-proofs", docs[win * 3]);
   await assert.rejects(file("byes-payment-receipts", receipt), /denied/);
   await actor(finance);
   await file("byes-payment-receipts", receipt);
-  await assert.rejects(file("byes-age-proofs", docs[win * 3]), /denied/);
+  await file("byes-age-proofs", docs[win * 3]);
   await move("confirmed");
   await assert.rejects(
     query(

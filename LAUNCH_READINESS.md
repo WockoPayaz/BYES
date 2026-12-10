@@ -1,4 +1,6 @@
-# BYES launch readiness · 7 December 2026
+# BYES launch readiness · 10 December 2026
+
+Pass 9A verified the synchronized main baseline `f362a3d` and exercised the recent workflows in isolated development. Production registration is open. See the Pass 9A entry in PROGRESS.md for the migration crosswalk, test coverage and outstanding physical-device checks.
 
 ## Pass 8A production status
 

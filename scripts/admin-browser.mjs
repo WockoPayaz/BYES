@@ -80,6 +80,9 @@ export async function checkAdmin({ page, leaderPage, team, endpoint, access }) {
     .getByLabel(/^Reason/)
     .fill("Correct the spelling of the second participant’s name.");
   await page.getByRole("button", { name: "Confirm decision" }).click();
+  await page.getByText(/correction recorded\. Send all corrections when ready/).waitFor();
+  await page.getByRole("button", { name: "Send all 1 correction" }).click();
+  await page.getByRole("button", { name: "Confirm decision" }).click();
   await page.getByText("Decision recorded.").waitFor();
   await leaderPage.reload();
   await leaderPage
@@ -92,7 +95,7 @@ export async function checkAdmin({ page, leaderPage, team, endpoint, access }) {
   });
   await leaderPage.getByRole("button", { name: "Make Corrections" }).click();
   await leaderPage
-    .getByRole("heading", { name: "Requested correction · Zain Example" })
+    .getByRole("heading", { name: "Requested corrections" })
     .waitFor();
   const next = () =>
     leaderPage.getByRole("button", { name: "Save and continue" }).click();

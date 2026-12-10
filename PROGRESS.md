@@ -297,3 +297,45 @@ Registration and finance officers with MFA can read all application stages, save
 ## Early draft ineligibility
 
 Registration Officers and Super Admins with MFA can reject an unfinished draft on a named participant's saved document evidence. Reason and confirmation required, independent review and stale-version guard retained; no draft approval, payment access, or deletion. Existing notification trigger sends named rejection reason; portal also displays it directly. Synthetic rollback test passed for early rejection, no seats, locked draft, notice, evidence requirement, wrong role, AAL1 and stale version denial. Production migration 20261209201103 and development 20261209200951 correspond to repository 20261210000100_draft_ineligible_review.sql; reconcile before CLI push. Production had 43 applications, 39 drafts, intake open. No actual application rejected by this change. Authenticated browser testing remains outstanding.
+
+## Pass 9A · 10 December 2026
+
+Local main was fast-forwarded to `f362a3d679ae89f5f76e204cc52c9d1821621c60`. Work continued in a separate checkout so the original handoff branch, 14 modified screenshots and untracked file stayed available.
+
+| Since the original handoff | Changes |
+| --- | --- |
+| `fabdf7d`, `2f9ac4a`, PR #2 | Attendance and ID-card audit, completed 8C verification and hosted versions |
+| PRs #3–6, `7f65406`, PR #8 | Relocated registration CTA, published sponsor artwork and replaced BBoIT logo, added paid-seat availability, opening animation and Vercel Web Analytics |
+| PRs #9–11 | Super Admin test-registration cleanup, newest-first queues and public progress extended to unpaid registrations, drafts and planned team sizes |
+| PRs #12–15 | Staff contact claims, saved wizard steps, batched participant corrections, draft visibility and full cross-stage officer reads |
+| PRs #16–17 | Mobile admin navigation, lists, filters and dialogs, and evidence-based rejection of an unfinished draft |
+
+### Supabase migration reconciliation
+
+Repository 28 migrations, development 29 history entries, production 28. Sixteen repository versions match both ledgers exactly. The table gives the other repository entries. Development also records the intermediate purge fix `20261208000326_admin_test_purge_fix_variable` and the earlier public count `20261208115005_public_registered_seat_count`. The repository carries their final implementations. The production hold release is a historical marker in source.
+
+| Migration | Repository | Development | Production |
+| --- | --- | --- | --- |
+| bound_mail_retry | 20261206182942 | 20261210140157 | 20261206182942 |
+| release_2026_prelaunch_hold | 20261206214028 | Production only | 20261206214028 |
+| admission_check_in | 20261207063000 | 20261207122726 | 20261207123604 |
+| public_confirmed_seat_count | 20261207133437 | 20261207133415 | 20261207133437 |
+| admin_test_registration_purge | 20261207231000 | 20261208000253 | 20261208000513 |
+| registration_progress_including_drafts | 20261208115144 | 20261208115051 | 20261208115144 |
+| public_planned_team_places | 20261208115518 | 20261208115504 | 20261208115518 |
+| team_contact_claims | 20261209152000 | 20261209152219 | 20261209152500 |
+| draft_resume_multi_corrections | 20261209174500 | 20261209174533 | 20261209174831 |
+| officer_draft_visibility | 20261209200000 | 20261209175841 | 20261209175906 |
+| officer_full_application_read | 20261209203100 | 20261209193259 | 20261209193406 |
+| draft_ineligible_review | 20261210000100 | 20261209200951 | 20261209201103 |
+
+The development mail function still used the older retry calculation. Applied only the reviewed repository `bound_mail_retry` migration to development after comparing its body with production. Verified the resulting function body hash matches production. The two hosted catalogs returned the same digest over 306 entries covering public and byes_private columns (names, types, nullability and defaults), indexes, policies and function definitions. The existing timestamps remain authoritative for each project. Before a future hosted schema release, match the proposed migration by name and definition against this crosswalk and apply only verified pending SQL. A timestamp-only push would identify previously installed changes as pending.
+
+### Reliability checks
+
+Regenerated the public database types from development. Finance now identifies an already verified bank reference and gives specific recovery instructions for stale reviews, bank instructions, invalid transfer fields and credit mismatches. The database continues enforcing the unique verified reference.
+
+- Disposable PostgreSQL passed all migrations, persistent step recovery, multi-participant correction dispatch and resubmission, finance duplicate handling, team claiming, officer reads and decision restrictions, draft rejection, concurrency and encrypted restore checks.
+- Loopback browser fixtures passed registration at 360, 390, 768, 1024 and 1440 px, including legacy draft recovery, interrupted saves, photo retries and submission. At 390 px the officer dashboard rendered a draft, expanded filters, navigated to claimed teams and stayed within the viewport. The finance RPC adapter surfaced the verified-reference message for a simulated database conflict.
+- Production-build compilation and lint passed. Auth, storage and bank data in the browser checks were synthetic. Physical Android/iOS, live Google sign-in and real private-file transfers remain organizer walkthrough items. The optional combined PostgREST/Deno browser suite was not run in this checkout.
+- Production access in this pass was limited to migration and schema metadata. No deployment or event-setting change was made.

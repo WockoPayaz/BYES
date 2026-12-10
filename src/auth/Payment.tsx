@@ -43,10 +43,20 @@ export async function finance<T>(operation: string, params: Json = {}) {
     operation,
     params,
   });
-  if (error)
-    throw Error(
-      "Could not complete this request. Check your entries and refresh the current record.",
-    );
+  if (error) {
+    if (operation === "approve" && error.code === "23505" && error.message.includes("verified_reference_once"))
+      throw Error("This bank transaction reference has already been verified. Check the reference against the bank statement before approving this transfer.");
+    const messages: Record<string, string> = {
+      "Review changed": "Another reviewer updated this transfer. Refresh the record before continuing.",
+      "Already reviewed": "This transfer already has a decision. Refresh to see the latest review.",
+      "Verify bank credit against locked team fee": "Check the credited amount and reference against the locked team fee, then confirm the bank credit.",
+      "Refresh payment instructions": "Payment details have changed. Refresh the instructions before submitting.",
+      "Bank settings changed": "Bank instructions have changed. Reload them before saving.",
+      "Check transfer fields": "Check the amount, payment date, method and transaction reference.",
+      "Independent finance review required": "A different authorized finance reviewer must review this transfer.",
+    };
+    throw Error(messages[error.message] ?? "Could not complete the payment request. Refresh the record and try again.");
+  }
   return data as T;
 }
 function PrivateImage({ blob }: { blob: Blob }) {

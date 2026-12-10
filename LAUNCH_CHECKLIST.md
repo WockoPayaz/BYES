@@ -1,6 +1,6 @@
 # BYES launch checklist
 
-Production project byes-2026-prod is provisioned. Registration and external email are closed. Follow the release report before deployment or activation.
+Production registration is open. Use synthetic teams in isolated development for the walkthrough. External email activation has its own checklist below.
 
 ## Infrastructure and access
 
@@ -14,7 +14,7 @@ Production project byes-2026-prod is provisioned. Registration and external emai
 - [ ] Only the project URL and publishable key belong in frontend configuration. Keep OAuth secrets, service-role credentials, mail API credentials and database access in the hosting secret manager. Restrict access, rotate on exposure and exclude tokens and contact details from logs.
 - [x] Verified Google identity, received explicit authorization and checked one production Super Admin assignment and matching audit entry. Confirmed the deployed role lookup requires AAL2.
 - [x] Verified production TOTP and AAL2. Organizer confirmed dashboard access.
-- [ ] Arrange independent recovery. Assign eligibility and finance officers separately. Verify that each sees only the relevant evidence.
+- [ ] Arrange independent recovery. Assign eligibility and finance officers separately. Verify both roles can read application evidence across stages, and that only the assigned role can make eligibility or finance decisions.
 - [ ] Have a Super Admin configure organizer-approved bank details, IBAN and instructions. Arrange access to actual bank records and independent reconciliation. The current refund ledger permits one exceptional refund record per verified payment.
 
 ## Email activation

@@ -1,5 +1,9 @@
 # BYES 2026 · Public website
 
+## Current production scope · 10 December 2026
+
+Registration is open. Leaders can resume a draft, respond to named participant corrections, submit a combined transfer after eligibility approval and follow the decision in the portal. Registration and finance officers with MFA can read applications across stages and claim teams for outreach. Registration officers decide eligibility, including documented early draft rejection. Finance officers reconcile credits. The homepage shows planned team places, including unfinished drafts. The pass-by-pass sections below describe the system at each handoff.
+
 ## Pass 8A scope
 
 Monument Tie is the selected public identity for the Balochistan Youth Entrepreneurship Summit. The static homepage introduces the summit, explains team entry and links to a dedicated registration guide. The implementation uses React, TypeScript, Vite, Tailwind, Motion and locally hosted assets. It can run on free static hosting.
@@ -39,12 +43,12 @@ BYES runs 22–23 December 2026. Every team competes in Investomania, Marketing 
 | Study resources | `/#study` | Publication notice for approved guides, rules and reference documents |
 | Registration | `/registration/` | Team requirements, interactive calculator, process and confirmation policies |
 | FAQs | `/#faqs` | Twelve expandable answers covering confirmed policies |
-| Sponsors | `/#sponsors` | Sponsor announcement space |
+| Sponsors | `/#sponsors` | Published sponsors and partners |
 | Our team | `/#team` | One combined organizing committee section |
 
-Venue, detailed programme, academic materials, sponsors and committee identities await approved content. Typed publication arrays remain empty until supplied. Reference artwork informed composition only.
+Venue, detailed programme, academic materials and committee identities await approved content. Typed publication arrays remain empty until supplied. Reference artwork informed composition only.
 
-## Later development
+## Historical Pass 2 handoff
 
 The intended product includes team applications, eligibility and payment verification, participant accounts, study material management and an administrative dashboard. The public site collects no application, document or payment data. The next step is organizer review of Pass 2 before backend work.
 
