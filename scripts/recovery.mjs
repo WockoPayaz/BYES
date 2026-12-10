@@ -32,6 +32,7 @@ export async function backup(db, storage, dir, key, previous) {
   await mkdir(dir, { mode: 0o700 });
   await db.query("begin isolation level repeatable read read only");
   try {
+    const snapshotAt = (await db.query("select statement_timestamp() as at")).rows[0].at;
     const tables = (
       await db.query(`select schemaname as schema,tablename as name from pg_tables
       where schemaname in ('public','byes_private') or (schemaname='auth' and tablename in ('users','identities','mfa_factors')) order by 1,2`)
@@ -104,6 +105,7 @@ export async function backup(db, storage, dir, key, previous) {
         tables,
         sequences,
         objects,
+        snapshotAt,
         completed: new Date(),
       }),
       key,
@@ -178,6 +180,18 @@ async function main() {
     !rel.startsWith("..\\")
   )
     throw Error("Use an external backup volume");
+  if (mode === "verify") {
+    const manifest = JSON.parse(await open(dir, "manifest", key));
+    if (manifest.ref !== ref) throw Error("Archive mismatch");
+    for (const { schema, name } of manifest.tables) {
+      if (!identifiers.test(schema) || !identifiers.test(name)) throw Error("Unexpected relation");
+      const rows = JSON.parse(await open(dir, schema + "." + name, key));
+      if (!Array.isArray(rows)) throw Error("Invalid table archive");
+    }
+    for (const index of manifest.objects.keys()) await open(dir, "object-" + index, key);
+    console.log("Archive verified.");
+    return;
+  }
   const saving = mode === "backup";
   if (saving) {
     if (

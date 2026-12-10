@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import {backup,restore} from "./recovery.mjs";
 import {randomBytes} from "node:crypto";
 import { checkDataAPI } from "./test-data-api.mjs";
@@ -121,6 +122,9 @@ try {
   const archiveKey = randomBytes(32);
   const storage = {from: bucket=>({download: async name=>({data:new Blob([bucket+":"+name])})})};
   await backup(c,storage,archive,archiveKey);
+  execFileSync(process.execPath, ["scripts/recovery.mjs", "verify", archive], {
+    env: { ...process.env, BYES_BACKUP_KEY: archiveKey.toString("base64") },
+  });
   await assert.rejects(restore(c,archive,randomBytes(32),()=>{}));
   const nextArchive = archive+"-next";
   const nextKey = randomBytes(32);
