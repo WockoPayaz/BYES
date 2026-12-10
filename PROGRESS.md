@@ -366,6 +366,10 @@ The repository migrations ending in 230000 and 230001 correspond to development 
 
 Development verification included the disposable database regression suite, a rolled-back hosted transaction covering MFA and public visibility of rows and storage metadata, and a 390px loopback browser test covering draft edits, publication, itinerary management and a byte-for-byte PDF transfer using a simulated Storage API. Lint and the account-enabled release build passed. A live signed-in Storage transfer was outside these checks.
 
+## Named participant counter
+
+Admin summary counts nonblank saved participant names across application statuses rather than roster slots. Homepage now uses the existing registeredSeats field (excludes cancelled applications; includes named draft participants). Planned team sizes, capacity, reserved seats and confirmed seats remain unchanged. Development rollback test verified a one-named, two-empty draft adds exactly one participant for both officer roles. Repository migration 20261210233000_named_participant_count.sql maps to development 20261210172932 and production 20261210173014; reconcile before CLI push. Production aggregate at verification: 51 named participants, 141 total roster slots, 138 planned noncancelled slots. No applicant records changed.
+
 ## Pass 9D · Event-day management
 
 Based on the reviewed 9C merge d86e7ac. The new event_day_management migration adds officer-scoped lookup, reporting and audited exports. Apply it before deploying the updated check-in dashboard. The existing admission transaction continues to own individual attendance, ID card collection, duplicate prevention and audit writes.
