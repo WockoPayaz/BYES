@@ -31,7 +31,7 @@ export const summit: Summit = {
   fees: { early: 2500, regular: 3000 },
   deadlines: { early: "2026-12-13", close: "2026-12-18" },
   cutoffOverrides: { early: null, close: null },
-  capacity: 298,
+  capacity: 200,
   instagram: "balochistanyes",
   timeZone: "Asia/Karachi",
   venue: null,

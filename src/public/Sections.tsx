@@ -27,7 +27,7 @@ export function AboutIntro({ staticArt }: { staticArt: boolean }) {
         </div>
         <div className="about-story">
           <p>BYES is a student-organized business summit in Quetta, Balochistan.</p>
-          <p>At the first entrepreneurial summit of its kind in the city, you’ll learn how businesses grow by making decisions together, from managing an investment portfolio to running an online store.</p>
+          <p>Held in collaboration with Digital Balochistan Expo 2026, BYES gives young people a place to practise running a business, from managing an investment portfolio to opening an online store.</p>
           <div className="entry-actions"><a href="#how-to-apply">How to Apply</a></div>
         </div>
         <div className="about-dock">
@@ -46,6 +46,23 @@ export function AboutIntro({ staticArt }: { staticArt: boolean }) {
     </section>
   );
 }
+export function Collaboration() {
+  return <section className="expo-note" aria-labelledby="expo-title">
+    <div className="wrap expo-spread">
+      <div className="expo-text">
+        <p className="section-label">In collaboration with</p>
+        <h2 id="expo-title">Digital Balochistan<br /><em>Expo 2026</em></h2>
+        <p>The Expo brings provincial departments together to show how technology is changing public services and opening up work in freelancing and e-commerce. At BYES, teams put that entrepreneurial thinking into practice.</p>
+        <p>Under Chief Minister Mir Sarfaraz Bugti, the provincial government has made digital skills for young people a focus of the Expo. Those skills can help a new business in Balochistan reach customers well beyond its home district.</p>
+        <a href="https://www.digitalbalochistanexpo2026.com/?lang=en">Visit the official Expo website <span aria-hidden="true">↗</span></a>
+      </div>
+      <figure><img src="/brand/cm-balochistan.webp" alt="Mir Sarfaraz Bugti seated beside the Pakistani flag" width="480" height="589" loading="lazy" decoding="async" />
+        <figcaption><strong>Mir Sarfaraz Bugti</strong><span>Chief Minister of Balochistan</span></figcaption>
+      </figure>
+    </div>
+  </section>;
+}
+
 export function Programme() {
   const {rows,error,retry} = usePublished("itinerary_sessions","session_date,start_time,id");
   const days = new Map<string,Session[]>();

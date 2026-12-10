@@ -1,10 +1,11 @@
-import { useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { MotionConfig } from "motion/react";
 import { inject } from "@vercel/analytics";
 import { Nav, Footer } from "./components/Summit";
 import Monument from "./concepts/A";
 import {
+  Collaboration,
   Challenges,
   Programme,
   Resources,
@@ -25,20 +26,24 @@ import "./public/campaign.css";
 inject();
 
 function App() {
-  const [reduced, setReduced] = useState(() => {
+  const [preference, setPreference] = useState<boolean | null>(() => {
     try {
-      return localStorage.getItem("byes-reduce-motion") === "true";
-    } catch {
-      return false;
-    }
+      const value = localStorage.getItem("byes-reduce-motion");
+      return value === null ? null : value === "true";
+    } catch { return null; }
   });
+  const [systemReduced, setSystemReduced] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+  useEffect(() => {
+    const media = matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setSystemReduced(media.matches);
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  const reduced = preference ?? systemReduced;
   function changeMotion() {
-    setReduced(!reduced);
-    try {
-      localStorage.setItem("byes-reduce-motion", String(!reduced));
-    } catch {
-      // The control still works for this page when storage is unavailable.
-    }
+    setPreference(!reduced);
+    try { localStorage.setItem("byes-reduce-motion", String(!reduced)); }
+    catch { /* The preference still applies until navigation. */ }
   }
   const registration = /^\/registration(?:\/index\.html|\/)?$/.test(
     location.pathname,
@@ -77,6 +82,7 @@ function App() {
           ) : (
             <>
               <Monument key={String(reduced)} reduced={reduced} />
+              <Collaboration />
               <Challenges />
               <Process />
               <RegistrationStrip />

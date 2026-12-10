@@ -23,6 +23,7 @@ async function audit(page) {
     );
 }
 async function inspect(page) {
+  await page.locator("main h1").waitFor();
   await page.evaluate(() => document.fonts.ready);
   assert.equal(
     await page.evaluate(
@@ -84,6 +85,12 @@ try {
     };
     for (const mode of ["reduce", "no-preference"]) {
       await page.emulateMedia({ reducedMotion: mode });
+      if (mode === "reduce") {
+        await page.locator(".hero-tie").waitFor();
+        assert.equal(await tie.count(), 0);
+        continue;
+      }
+      await tie.waitFor();
       await go(0);
       const origin = await tie.boundingBox();
       assert(origin && Math.abs(origin.x + origin.width / 2 - width / 2) < 2);

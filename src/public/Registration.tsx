@@ -132,7 +132,7 @@ function RegistrationProgress() {
             <span className="mono">{Math.round(seats.named / seats.capacity * 100)}%</span>
           </div>
           <progress max={seats.capacity} value={Math.min(seats.named, seats.capacity)} aria-label="Named participants including unfinished drafts" />
-          <p className="seat-note">Includes named participants in unfinished drafts, not empty slots. These are not all confirmed registrations or reserved seats.</p>
+          <p className="seat-note">Counts people entered by name, including those in unfinished drafts. Seat reservations and payment confirmations are tracked separately.</p>
         </>
       ) : <p className="seat-note">Live participant count temporarily unavailable.</p>}
     </section>

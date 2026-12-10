@@ -161,8 +161,7 @@ export function Proof({
       {photo && !stage && (
         <>
           <p>
-            This selection is unsaved. Retry or discard it to check the saved
-            document.
+            This photo has not been saved. Retry the upload or discard the selection to return to the last saved document.
           </p>
           <div className="file-actions">
             <button

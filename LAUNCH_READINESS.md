@@ -1,4 +1,16 @@
-# BYES launch readiness · 10 December 2026
+# BYES launch readiness · 11 December 2026
+
+## Final release review · 11 December 2026
+
+Registration is open. Vercel reported the ready production deployment at `fc90244`. The reviewed 9D branch at `558fd320` contains that main commit. Hosted development has the event-day RPC and migration. Production has the named-counter migration and lacks the event-day RPC and its ledger entry. Pass 10 adds no migration. At release, check both the ledger and function before applying the single pending 9D migration, then deploy the reviewed frontend.
+
+Production reported 200 places, 3–5 people per team, maximum age 25, PKR 2,500 through 13 December and PKR 3,000 thereafter through 18 December (Asia/Karachi). Event dates remain 22–23 December in the edition copy. There is no automatic payment deadline. At the read-only snapshot the counts were 51 named participants, 139 intended places, 9 reserved seats and 0 payment-confirmed participants. These figures will change during intake.
+
+All three production storage buckets were private. At inspection they held 6,030,542 bytes in 25 proof objects, zero receipts and zero study PDFs. There were zero detached study PDFs. Monthly bandwidth consumption was not measured. Replacements can accumulate and authorized exports or repeated PDF downloads use bandwidth. The public counter already pauses when hidden. The 9D desk now pauses polling while hidden and refreshes on return.
+
+Local checks use synthetic registrations and payments. Hosted development verification used a rolled-back synthetic officer for event-day overview access. Hardware cameras, live Google consent, actual hosted private transfers and mailbox delivery still require the organizer walkthrough. No verified production recovery point exists. See the [organizer checklist](LAUNCH_CHECKLIST.md#final-organizer-checklist--pass-10) and [staff guides](STAFF_GUIDES.md).
+
+
 
 Pass 9A verified the synchronized main baseline `f362a3d` and exercised the recent workflows in isolated development. Production registration is open. See the Pass 9A entry in PROGRESS.md for the migration crosswalk, test coverage and outstanding physical-device checks.
 
