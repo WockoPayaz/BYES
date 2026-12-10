@@ -8,34 +8,19 @@ export const navLinks = [
   ["Our Team", "team"],
 ] as const;
 
-export interface ItineraryDay {
-  date: string;
-  sessions: {
-    time: string;
-    title: string;
-    kind: "activity" | "break" | "competition" | "ceremony";
-  }[];
-}
 export interface CommitteeMember {
   name: string;
   position: string;
   portrait: string;
-}
-interface Resource {
-  title: string;
-  category: string;
-  href: string;
 }
 interface Sponsor {
   name: string;
   logo?: string;
 }
 export const publication: {
-  itinerary: ItineraryDay[];
-  resources: Resource[];
   committee: CommitteeMember[];
   sponsors: Sponsor[];
-} = { itinerary: [], resources: [], committee: [], sponsors: [
+} = { committee: [], sponsors: [
   { name: "Balochistan Board of Investment and Trade (BBoIT)", logo: "/brand/bboit.svg" },
   { name: "Chief Minister’s Office, Balochistan" },
 ] };

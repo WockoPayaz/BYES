@@ -1,3 +1,4 @@
+import { Academics } from "./Academics";
 import { useEffect, useState } from "react";
 import { CheckIn } from "./CheckIn";
 import { Communications } from "./Communications";
@@ -43,8 +44,8 @@ export function AdminDashboard({
     review = admin || assigned.includes("registration_officer");
   const management = review || assigned.includes("finance_officer");
   const canCheck = assigned.includes("check_in_officer");
+  const academics = admin || assigned.includes("academics_manager");
   const [selected, setTab] = useState("applications");
-  const tab = !management && canCheck ? "check-in" : selected === "check-in" && !canCheck ? "applications" : selected;
   const [id, setId] = useState("");
   const [filters, setFilters] = useState(defaults);
   const [page, setPage] = useState<Page | null>(null);
@@ -56,17 +57,19 @@ export function AdminDashboard({
   const [moreFilters, setMoreFilters] = useState(false);
   const activeFilters = [filters.size, filters.pricing, filters.from, filters.until].filter(Boolean).length;
   const tabs = [
+    ...(academics ? [["academics","Study resources"],["itinerary","Itinerary"]] : []),
     ...(management ? [["applications", "Applications"], ["claimed", "My claimed teams"]] : []),
     ...(canCheck ? [["check-in", "Check-in"]] : []),
     ...(admin || assigned.includes("finance_officer") ? [["finance", "Finance"]] : []),
     ...(review ? [["queue", "Review queue"]] : []),
     ...(admin ? [["staff", "Staff roles"], ["edition", "Edition settings"], ["bank", "Bank account"], ["communications", "Communications"]] : []),
   ];
+  const tab = tabs.some(([key]) => key === selected) ? selected : tabs[0]?.[0];
   function openCase(team: string) { setId(team); window.scrollTo({top:0, behavior:"instant"}); }
   const claims = useTeamContacts(page?.rows.map(r => r.id) ?? [], false, management && (tab === "applications" || tab === "queue") && !id);
   useEffect(() => {
     if (
-      !management || tab === "check-in" || tab === "claimed" ||
+      !management || tab === "academics" || tab === "itinerary" || tab === "check-in" || tab === "claimed" ||
       tab === "staff" ||
       tab === "edition" ||
       tab === "communications" ||
@@ -90,7 +93,7 @@ export function AdminDashboard({
   }, [management, tab, id, attempt]);
   useEffect(() => {
     if (
-      !management || tab === "check-in" || tab === "claimed" ||
+      !management || tab === "academics" || tab === "itinerary" || tab === "check-in" || tab === "claimed" ||
       tab === "staff" ||
       tab === "edition" ||
       tab === "communications" ||
@@ -128,7 +131,7 @@ export function AdminDashboard({
     setMoreFilters(false);
     window.scrollTo({top:0, behavior:"instant"});
   }
-  if (!management && !canCheck)
+  if (!management && !canCheck && !academics)
     return (
       <p>
         Staff authorization verified. You are signed in as{" "}
@@ -151,7 +154,7 @@ export function AdminDashboard({
           </button>
         ))}
       </nav>
-      {tab === "check-in" && canCheck ? <CheckIn /> : tab === "communications" ? (
+      {academics && (tab === "academics" || tab === "itinerary") ? <Academics key={tab} itinerary={tab === "itinerary"} /> : tab === "check-in" && canCheck ? <CheckIn /> : tab === "communications" ? (
         <Communications />
       ) : tab === "claimed" ? (
         <MyClaimedTeams userId={userId} admin={admin} />

@@ -1,3 +1,4 @@
+import { checkAcademics } from "./academics-browser.mjs";
 import AxeBuilder from "@axe-core/playwright";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -260,6 +261,7 @@ try {
   assert.match(duplicateMessage, /bank transaction reference has already been verified/);
   await p.getByLabel("Dashboard section").selectOption("claimed");
   await p.getByRole("heading", { name: "My claimed teams" }).waitFor();
+  await checkAcademics(p, api, origin);
   await p.getByRole("button", { name: "Sign out" }).click();
   await p.waitForURL(origin + "/login/?next=" + encodeURIComponent("/admin/"));
   await p.goto(origin + "/portal/");

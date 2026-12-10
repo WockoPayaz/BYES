@@ -139,6 +139,37 @@ export type Database = {
         }
         Relationships: []
       }
+      itinerary_sessions: {
+        Row: {
+          id: string
+          kind: string
+          published: boolean
+          revision: number
+          session_date: string
+          start_time: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          kind: string
+          published?: boolean
+          revision?: number
+          session_date: string
+          start_time: string
+          title: string
+        }
+        Update: {
+          id?: string
+          kind?: string
+          published?: boolean
+          revision?: number
+          session_date?: string
+          start_time?: string
+          title?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           announcement: string | null
@@ -300,28 +331,37 @@ export type Database = {
       study_resources: {
         Row: {
           category: string
+          competition: string | null
           description: string
           id: string
+          pdf_path: string | null
           published: boolean
+          revision: number
           title: string
-          url: string
+          url: string | null
         }
         ComputedFields: never
         Insert: {
           category: string
+          competition?: string | null
           description?: string
           id?: string
+          pdf_path?: string | null
           published?: boolean
+          revision?: number
           title: string
-          url: string
+          url?: string | null
         }
         Update: {
           category?: string
+          competition?: string | null
           description?: string
           id?: string
+          pdf_path?: string | null
           published?: boolean
+          revision?: number
           title?: string
-          url?: string
+          url?: string | null
         }
         Relationships: []
       }

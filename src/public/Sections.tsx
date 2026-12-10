@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { categories, competitions, downloadPublished, usePublished, type Session } from "../academics";
 import { Plus } from "lucide-react";
 
 import { Register } from "../components/Summit";
@@ -45,6 +47,13 @@ export function AboutIntro({ staticArt }: { staticArt: boolean }) {
   );
 }
 export function Programme() {
+  const {rows,error,retry} = usePublished("itinerary_sessions","session_date,start_time,id");
+  const days = new Map<string,Session[]>();
+  for (const row of rows) {
+    const day = days.get(row.session_date) ?? [];
+    day.push(row);
+    days.set(row.session_date,day);
+  }
   return (
     <section id="itinerary" className="programme">
       <div className="chapter-head">
@@ -53,10 +62,10 @@ export function Programme() {
         </div>
         <span className="mono">{summit.eventDates}</span>
       </div>
-      {publication.itinerary.length ? (
-        publication.itinerary.map((day) => (
-          <div key={day.date}>
-            <h3>{dateLabel(day.date)}</h3>
+      {error ? <p role="status">Itinerary unavailable. <button onClick={retry}>Retry</button></p> : days.size ? (
+        Array.from(days).map(([day,sessions]) => (
+          <div key={day}>
+            <h3>{dateLabel(day)}</h3>
             <table>
               <thead>
                 <tr>
@@ -66,9 +75,9 @@ export function Programme() {
                 </tr>
               </thead>
               <tbody>
-                {day.sessions.map((s) => (
-                  <tr key={s.time + s.title}>
-                    <td>{s.time}</td>
+                {sessions.map((s) => (
+                  <tr key={s.id}>
+                    <td>{s.start_time.slice(0,5)}</td>
                     <td>{s.title}</td>
                     <td>{s.kind}</td>
                   </tr>
@@ -89,6 +98,8 @@ export function Programme() {
   );
 }
 export function Resources() {
+  const {rows,error,retry} = usePublished("study_resources","competition,title,id");
+  const [downloadError,setDownloadError] = useState("");
   return (
     <section id="study" className="study-section">
       <div className="study-spread">
@@ -104,14 +115,20 @@ export function Resources() {
         </div>
         <div>
           <h2>Study resources</h2>
-          {publication.resources.length ? (
-            <ul>
-              {publication.resources.map((r) => (
-                <li key={r.href}>
-                  <a href={r.href}>{r.title}</a> · {r.category}
-                </li>
-              ))}
-            </ul>
+          {downloadError && <p role="alert">{downloadError}</p>}
+          {error ? <p role="status">Study resources unavailable. <button onClick={retry}>Retry</button></p> : rows.length ? (
+            [...competitions, "General"].map(competition => {
+              const group = rows.filter(row => (row.competition || "General") === competition);
+              return group.length > 0 && <div key={competition}><h3>{competition}</h3><ul>
+                {group.map(row => <li key={row.id}>
+                  {row.url ? <a href={row.url}>{row.title}</a> : <button onClick={async () => {
+                    try { setDownloadError(""); await downloadPublished(row); }
+                    catch { setDownloadError("PDF download failed. Please try again."); }
+                  }}>Download {row.title} (PDF)</button>} · {categories[row.category]}
+                  {row.description && <p>{row.description}</p>}
+                </li>)}
+              </ul></div>;
+            })
           ) : (
             <>
               <p>

@@ -357,3 +357,11 @@ Local provisioning check found no proposed backup directory, named vault file on
 Development now has a study resource catalog for guides, rules and reference links. The public can read published rows. Academics Managers and Super Admins with MFA can create, edit, publish and unpublish entries. The catalog defaults to drafts, requires HTTPS links and grants no browser deletion privilege. No real resource content was added.
 
 Repository migration 20261210230000 maps to hosted development migration 20261210142154. Production has neither version. The disposable database suite passed and a hosted rollback transaction verified AAL1 write denial, AAL2 creation and editing, and anonymous access to the published fixture only. The public study section and staff editing interface are still pending. Organizer-approved links are needed for publication.
+
+### Pass 9C completion
+
+Merged main at ec977d5 into the existing 9eafebc development history. Academics Managers and Super Admins can manage competition resources and dated itinerary sessions through the MFA-gated dashboard. Saving edits returns an entry to draft. Publishing is a separate action. New resources require a competition and either an HTTPS link or a PDF in the private 5 MiB storage bucket. Files use immutable names. Replacing a file detaches the old object from browser access and retains its bytes in storage.
+
+The repository migrations ending in 230000 and 230001 correspond to development versions 20261210142154 and 20261210143141, and production versions 20261210143747 and 20261210143754. Both environments were verified empty after migration. No registration, staff assignment, event setting or backup provisioning was changed.
+
+Development verification included the disposable database regression suite, a rolled-back hosted transaction covering MFA and public visibility of rows and storage metadata, and a 390px loopback browser test covering draft edits, publication, itinerary management and a byte-for-byte PDF transfer using a simulated Storage API. Lint and the account-enabled release build passed. A live signed-in Storage transfer was outside these checks.
