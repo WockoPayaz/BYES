@@ -369,3 +369,13 @@ Development verification included the disposable database regression suite, a ro
 ## Named participant counter
 
 Admin summary counts nonblank saved participant names across application statuses rather than roster slots. Homepage now uses the existing registeredSeats field (excludes cancelled applications; includes named draft participants). Planned team sizes, capacity, reserved seats and confirmed seats remain unchanged. Development rollback test verified a one-named, two-empty draft adds exactly one participant for both officer roles. Repository migration 20261210233000_named_participant_count.sql maps to development 20261210172932 and production 20261210173014; reconcile before CLI push. Production aggregate at verification: 51 named participants, 141 total roster slots, 138 planned noncancelled slots. No applicant records changed.
+
+## Pass 9D · Event-day management
+
+Based on the reviewed 9C merge d86e7ac. The new event_day_management migration adds officer-scoped lookup, reporting and audited exports. Apply it before deploying the updated check-in dashboard. The existing admission transaction continues to own individual attendance, ID card collection, duplicate prevention and audit writes.
+
+Development checks use synthetic identities, admissions, PDFs and storage objects. Run `npm run test:db` for PostgreSQL authorization, concurrent officer writes and three-bucket encrypted recovery. Run `npm run test:event-day` with Chromium and Poppler's pdftoppm available for the browser flow. This generates a one-page admission PDF, scans its rendered QR through a simulated camera, exercises lookup and network recovery, downloads both CSVs and checks 360, 390, 768 and 1440 px layouts.
+
+### Pass 9D review · 11 December 2026
+
+Synchronized with main at fc902441, retaining the named-participant count fix and its migration. Reviewed explicit Check-in Officer/MFA authorization, confirmed-payment and refund exclusions, existing atomic admission writes and formula-safe CSV export. Hosted development migration 20261210195333 corresponds to repository 20261210230002_event_day_management.sql; do not replay by timestamp. Hosted rollback checks passed for overview, invalid QR, AAL1 and nonstaff denial. Combined frontend preview at b3c89ce was READY. Production was read-only during review (45 applications, 0 confirmed teams, 0 arrivals, 0 check-in officers, intake open). Production migration and release remain pending authorization; no verified production recovery point. Physical devices and live PDF downloads remain unverified.

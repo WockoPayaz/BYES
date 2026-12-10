@@ -81,3 +81,13 @@ Privacy lead reviews abandoned drafts after 30 inactive days, registration recor
 - [ ] Schedule BYES-Daily-Backup nightly with one concurrent instance. Route failed exits to the on-call custodian and alert independently if no successful archive appears within 26 hours. Test a failure notification and offline recovery before sign-off. Review 30-day expiry candidates and holds. Destructive expiry requires explicit authorization.
 - [ ] Safeguarding proposal for approval: before the first evidence upload, evaluate the participant's age at submission. For an under-18 participant obtain guardian authorization through a restricted organizer channel, record participant ID, policy version, verification time and verifier. Restrict consent access and agree on withdrawal, retention and escalation with the safeguarding lead. Review already-collected minor evidence under restricted access. Organizer approval, implementation and physical-device testing remain pending.
 - [ ] Assign independent named custodians for Google, Supabase, hosting and recovery keys. On administrator lockout use independently held provider recovery methods, verify the replacement administrator and MFA, revoke compromised sessions and rotate affected secrets, then document the incident. Rehearse without changing live grants. Finance owns bank-to-ledger reconciliation, refunds and holds. The privacy lead owns evidence access reviews, incident notification and deletion requests.
+
+## Event-day desk
+
+Open **Check-in** in the admin dashboard with an explicitly assigned Check-in Officer account and verified MFA. Scan the pass or enter its registration ID. Use the attendance overview to find a team by team or participant name. Opening a team verifies its current registration and payment.
+
+Record check-in for each participant who arrives. Record card collection separately after check-in. If a connection drops or another officer records the action first, use **Retry lookup** to read the current record before handing out a card. Attendance and collection each retain their officer and timestamp.
+
+Overview totals cover eligible participants across the event and refresh every 15 seconds. Team filters distinguish zero arrivals, some arrivals and a complete roster. Attendance and card distribution CSVs cover the full eligible roster regardless of the active filter. Exports record an audit entry. The screen shows PKT and CSV timestamps use UTC.
+
+The recovery archive includes the private age-proof, payment-receipt and study-PDF buckets. Production backup provisioning remains deferred.

@@ -262,6 +262,10 @@ try {
   await p.getByLabel("Dashboard section").selectOption("claimed");
   await p.getByRole("heading", { name: "My claimed teams" }).waitFor();
   await checkAcademics(p, api, origin);
+  if(process.argv.includes("--event-day")){
+    const {checkEventDayUI}=await import("./event-day-browser.mjs");
+    await checkEventDayUI(p,api,origin);
+  }
   await p.getByRole("button", { name: "Sign out" }).click();
   await p.waitForURL(origin + "/login/?next=" + encodeURIComponent("/admin/"));
   await p.goto(origin + "/portal/");

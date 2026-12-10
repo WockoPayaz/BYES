@@ -399,6 +399,7 @@ export type Database = {
         Args: { operation: string; params?: Json }
         Returns: Json
       }
+      event_day: { Args: { operation: string; term?: string }; Returns: Json }
       admission: {
         Args: { lookup: string; member_id?: string; operation: string }
         Returns: Json

@@ -7,7 +7,7 @@ import { createClient } from "@supabase/supabase-js";
 
 const ref = "rhmekfoitvdvsceffano";
 const identifiers = /^[a-z_][a-z0-9_]*$/;
-const buckets = ["byes-age-proofs", "byes-payment-receipts"];
+const buckets = ["byes-age-proofs", "byes-payment-receipts", "byes-study-pdfs"];
 
 async function seal(dir, name, bytes, key) {
   const iv = randomBytes(12);
@@ -151,7 +151,10 @@ export async function restore(db, dir, key, writeObject) {
       [JSON.stringify(manifest.sequences)],
     );
     for (const [i, item] of manifest.objects.entries()) {
-      if (!buckets.includes(item.bucket_id) || !/^[a-z0-9-]+$/i.test(item.name))
+      const validName = item.bucket_id === "byes-study-pdfs"
+        ? /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.pdf$/.test(item.name)
+        : /^[a-z0-9-]+$/i.test(item.name);
+      if (!buckets.includes(item.bucket_id) || !validName)
         throw Error("Unexpected object");
       await writeObject(item, await open(dir, "object-" + i, key));
     }
