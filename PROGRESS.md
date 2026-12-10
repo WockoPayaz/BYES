@@ -351,3 +351,17 @@ The daily runner creates an independent random key, checks vault retrieval, crea
 Production security advisories include 17 RLS-without-policy informational findings, executable security-definer warnings for anonymous and authenticated roles, and leaked-password protection. Review exact function grants on each change. Google-only login remains the intended configuration. Existing isolated checks cover cross-team reads, MFA, finance decisions, duplicate verified references and audit immutability. Purge function source requires Super Admin with MFA and explicit confirmation. Preserve both officer roles' cross-stage evidence visibility. npm audit returned zero known advisories. A current-tree filename and selected private-key/token pattern check reported no matches; historical commits and external secret stores were outside that scan.
 
 Local provisioning check found no proposed backup directory, named vault file on the searched paths, named runner account/task or BYES Credential Manager entries. BitLocker status inspection was denied. Production DB and Storage credentials were unavailable to the backup process. There is no verified production recovery point. Production backup provisioning, BitLocker, the independent vault and scheduling are deferred until further notice. A production incident could leave recent applicant records and private evidence without a verified restore path.
+
+## Pass 9C · Study resources database
+
+Development now has a study resource catalog for guides, rules and reference links. The public can read published rows. Academics Managers and Super Admins with MFA can create, edit, publish and unpublish entries. The catalog defaults to drafts, requires HTTPS links and grants no browser deletion privilege. No real resource content was added.
+
+Repository migration 20261210230000 maps to hosted development migration 20261210142154. Production has neither version. The disposable database suite passed and a hosted rollback transaction verified AAL1 write denial, AAL2 creation and editing, and anonymous access to the published fixture only. The public study section and staff editing interface are still pending. Organizer-approved links are needed for publication.
+
+### Pass 9C completion
+
+Merged main at ec977d5 into the existing 9eafebc development history. Academics Managers and Super Admins can manage competition resources and dated itinerary sessions through the MFA-gated dashboard. Saving edits returns an entry to draft. Publishing is a separate action. New resources require a competition and either an HTTPS link or a PDF in the private 5 MiB storage bucket. Files use immutable names. Replacing a file detaches the old object from browser access and retains its bytes in storage.
+
+The repository migrations ending in 230000 and 230001 correspond to development versions 20261210142154 and 20261210143141, and production versions 20261210143747 and 20261210143754. Both environments were verified empty after migration. No registration, staff assignment, event setting or backup provisioning was changed.
+
+Development verification included the disposable database regression suite, a rolled-back hosted transaction covering MFA and public visibility of rows and storage metadata, and a 390px loopback browser test covering draft edits, publication, itinerary management and a byte-for-byte PDF transfer using a simulated Storage API. Lint and the account-enabled release build passed. A live signed-in Storage transfer was outside these checks.
