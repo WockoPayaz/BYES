@@ -2,7 +2,7 @@
 
 ## Current production scope · 10 December 2026
 
-Registration is open. Leaders can resume a draft, respond to named participant corrections, submit a combined transfer after eligibility approval and follow the decision in the portal. Registration and finance officers with MFA can read applications across stages and claim teams for outreach. Registration officers decide eligibility, including documented early draft rejection. Finance officers reconcile credits. The homepage shows planned team places, including unfinished drafts. The pass-by-pass sections below describe the system at each handoff.
+Registration is open. Leaders can resume a draft, respond to named participant corrections, submit a combined transfer after eligibility approval and follow the decision in the portal. Registration and finance officers with MFA can read applications across stages and claim teams for outreach. Registration officers decide eligibility, including documented early draft rejection. Finance officers reconcile credits. The homepage counts named participants, including those in unfinished drafts. Planned places, reserved seats and confirmed payments are separate measures. The pass-by-pass sections below describe the system at each handoff.
 
 ## Pass 8A scope
 
@@ -16,7 +16,7 @@ Monument Tie is the selected public identity for the Balochistan Youth Entrepren
 | Age | Maximum 25 inclusive on the application submission date |
 | Age verification | CNIC, B-form or passport |
 | Institutions | Mixed-institution teams and private candidates are allowed |
-| Admission | First come, first served, subject to an approximate capacity of 298 participants |
+| Admission | First come, first served, subject to an configured capacity of 200 participants at the Pass 10 review |
 | Assessment and consent | No screening assessment. See LAUNCH_READINESS.md for safeguarding requirements |
 | Early bird | PKR 2,500 per participant through December 13, 2026 |
 | Regular | PKR 3,000 per participant. Registration closes December 18, 2026 |

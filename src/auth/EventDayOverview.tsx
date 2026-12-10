@@ -43,10 +43,14 @@ export function EventDayOverview({
     let alive = true;
     const abort = new AbortController();
     let timer: number;
+    let pending = false;
     async function load() {
+      if (document.hidden || pending) return;
+      pending = true;
       const { data, error } = await client!
         .rpc("event_day", { operation: "overview", term })
         .abortSignal(abort.signal);
+      pending = false;
       if (!alive) return;
       setLoading(false);
       if (error) {
@@ -65,9 +69,15 @@ export function EventDayOverview({
     setLoading(true);
     setFailure("");
     setSummary(null);
+    function visibilityChanged() {
+      window.clearTimeout(timer);
+      if (!document.hidden) void load();
+    }
+    document.addEventListener("visibilitychange", visibilityChanged);
     timer = window.setTimeout(load, 180);
     return () => {
       alive = false;
+      document.removeEventListener("visibilitychange", visibilityChanged);
       abort.abort();
       window.clearTimeout(timer);
     };

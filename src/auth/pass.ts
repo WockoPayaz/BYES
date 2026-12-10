@@ -59,7 +59,7 @@ export async function renderPass(d:Pass){
  line("CONFIRMED · PKT",321,634,10,mono,copper);
  line(new Intl.DateTimeFormat("en-GB",{dateStyle:"long",timeZone:summit.timeZone}).format(new Date(d.confirmed)),321,657,16,sans,paper);
  line(summit.eventDates!,40,713,24,serif);
- line("BUTEMS Takatu Campus",310,713,23,serif);
+ if (summit.venue) line(summit.venue,310,713,23,serif,ink,245);
  rect(40,736,515,1,ink);
  line("Present this pass on your phone or in print at the registration desk",40,765,13);
  line("when collecting participant ID cards. Keep your team’s QR code private.",40,785,13);

@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open the [homepage](http://127.0.0.1:5174/) or [registration guide](http://127.0.0.1:5174/registration/). The calculator is interactive. Application submission and payment collection are deferred.
+Open the [homepage](http://127.0.0.1:5174/) or [registration guide](http://127.0.0.1:5174/registration/). The calculator is interactive. Production registration is open. Eligibility review precedes payment instructions and manual reconciliation.
 
 ## Validate and build
 

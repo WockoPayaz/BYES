@@ -101,6 +101,14 @@ try {
       )
     ).rows[0].id;
     teams.push(team);
+    if (teams.length === 1) {
+      await query("begin");
+      try {
+        await query("insert into public.participants(application_id,position,full_name) values ($1,1,'Named fixture'),($1,2,null),($1,3,null)",[team]);
+        const {registeredSeats,plannedSeats,confirmedSeats}=(await query("select public.registration_info() as info")).rows[0].info;
+        assert.deepEqual([registeredSeats,plannedSeats,confirmedSeats],[1,3,0]);
+      } finally { await query("rollback"); }
+    }
     for (let i = 0; i < 3; i++) {
       const p = (
         await query(

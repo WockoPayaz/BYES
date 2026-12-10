@@ -148,4 +148,15 @@ begin
  assert first_page->>'total'='21' and jsonb_array_length(first_page->'rows')=20;
  assert right(first_page->'rows'->0->>'name',2)='01' and right(last_page->'rows'->0->>'name',2)='21' and jsonb_array_length(last_page->'rows')=1;
 end $$;
+-- Only the disposable pagination fixture is eligible for this exercise.
+do $$ declare target uuid; detail jsonb; request jsonb; begin
+  select (public.admin_read('list', jsonb_build_object('q','Pagination-'||team,'sort','name'))->'rows'->0->>'id')::uuid into strict target from review_fixture;
+  detail := public.admin_read('detail',jsonb_build_object('team',target));
+  request := jsonb_build_object('team',target,'version',detail->>'version','reason','Disposable fixture','test_only',true);
+  begin
+    perform public.admin_test_purge('delete',request||jsonb_build_object('confirmation','wrong'));
+    raise exception 'Incorrect confirmation accepted';
+  exception when raise_exception then if sqlerrm <> 'Confirmation ID does not match' then raise; end if; end;
+  assert (public.admin_test_purge('delete',request||jsonb_build_object('confirmation',coalesce(detail->>'code',target::text)))->>'deleted')::boolean;
+end $$;
 rollback;

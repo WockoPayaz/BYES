@@ -2,6 +2,22 @@
 
 Production registration is open. Use synthetic teams in isolated development for the walkthrough. External email activation has its own checklist below.
 
+## Final organizer checklist · Pass 10
+
+**Technical checks completed.** Registration reads the production edition settings. The named counter excludes empty draft slots. Isolated checks cover the participant journey, independent reviews, academic publication, event-day attendance and encrypted recovery of all three private buckets. Staff can use the [five desk guides](STAFF_GUIDES.md). Production deployment of the 9D desk is pending.
+
+**Organizer sign-off.** Record the owner, date and outcome for each open item.
+
+- [ ] Confirm the BYES venue, exact campus/building and entrance separately from the Expo venue. Approve the final itinerary and session times in PKT.
+- [ ] Supply approved study guides, rules and reference links for all three competitions. Approve committee names, roles and portraits, sponsor names and partner assets. Review the Expo copy and supplied portrait in the release preview.
+- [ ] Assign check-in officers to verified Google identities, verify MFA and name an event-day escalation contact. Assign independent eligibility and finance reviewers and a bank reconciliation owner.
+- [ ] Test actual Google sign-in and callback, camera permissions, private document and receipt transfers, a study PDF upload and download, and a generated admission pass scanned from paper and a phone. Use authorized staging fixtures on physical Android and iPhone devices.
+- [ ] Verify the support mailbox can receive a message and an organizer can reply. Confirm who handles correction, access and finance escalations.
+- [ ] Approve guardian consent, safeguarding contact and procedures for under-18 participants, identity-evidence retention and privacy incident handling.
+- [ ] Name emergency administrator custodians and rehearse account and MFA recovery without changing live grants.
+- [ ] Record acceptance of the deferred production recovery risk. There is no verified production recovery point. Backup provisioning, external email activation and destructive cleanup remain deferred.
+- [ ] Recheck the migration ledger and deployment SHA before release. Apply only the pending 9D event-day migration in production before deploying a frontend that calls it. The named-counter migration is already installed.
+
 ## Infrastructure and access
 
 - [x] Verified production reference rhmekfoitvdvsceffano, applied 15 migrations without seeds, checked RLS and the private buckets, and deployed registration-proof v2 with JWT verification.
@@ -59,13 +75,13 @@ Production registration is open. Use synthetic teams in isolated development for
 
 In Bank account, independently check the bank name, account holder, IBAN and optional account number with the organizer. Tell leaders to wait for eligibility approval, send the full locked team total once, then submit the receipt, reference, amount, date and method. Explain that finance checks bank records manually and the portal carries the decision. Keep account details out of this file.
 
-In Staff roles, grant registration_officer for eligibility or finance_officer for reconciliation after verifying each Google UUID. Use separate accounts, record the reason and require TOTP. In Edition settings leave intake off. Confirm 298 seats, submission reservations, waitlist off, the 13 December last early day and 18 December final registration day in Karachi. Do not add a payment deadline.
+In Staff roles, grant registration_officer for eligibility or finance_officer for reconciliation after verifying each Google UUID. Use separate accounts, record the reason and require TOTP. In Edition settings review open intake without saving. Confirm the configured capacity (200 at the Pass 10 review), submission reservations, waitlist off, the 13 December last early day and 18 December final registration day in Karachi. Do not add a payment deadline.
 
 ## Physical-device gate
 
 On Android Chrome and iOS Safari, check signed-out return paths, Google sign-in, account selection, rotation and session expiry. In isolated staging use a synthetic team and test camera permission denial, retaking a photo, gallery upload, slow network retry, receipt readability, IBAN copy, correction notices and confirmation download. From Instagram open the link, choose Open in browser, and complete Google sign-in in external Chrome or Safari. Verify the callback returns to the intended portal. Record device, browser version and result without saving identity images.
 
-- [ ] In Edition settings review production values and Karachi schedule without saving. The early cutoff is the first instant of regular pricing. Leave the separate activation action untouched pending written launch approval. Capacity cannot drop below reserved seats. Age and team limits lock after first submission.
+- [ ] In Edition settings review production values and Karachi schedule without saving. The early cutoff is the first instant of regular pricing. Intake is open. Use the separate access action only for an explicit organizer decision. Capacity cannot drop below reserved seats. Age and team limits lock after first submission.
 
 ## Approved retention and custody
 
