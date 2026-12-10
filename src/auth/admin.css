@@ -388,3 +388,15 @@ caption {
 .academic-panel h4 { margin:0; }
 .academic-panel .action-strip { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; }
 .academic-panel button { min-height:44px; }
+.attendance-overview { border-top:2px solid var(--rule); margin-top:1.5rem; padding-top:.75rem; }
+.attendance-overview label { display:grid; gap:.3rem; margin:.6rem 0; }
+.attendance-overview ul { padding:0; list-style:none; }
+.attendance-overview li { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; border-top:1px solid var(--rule); padding:.55rem 0; }
+.attendance-counts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; }
+.attendance-counts dd { font-size:1.55rem; font-weight:700; margin:0; }
+.check-in button { min-height:44px; white-space:normal; }
+.check-in input,.check-in select { width:100%; min-width:0; box-sizing:border-box; }
+@media(max-width:600px) {
+  .check-in form,.check-in article { display:grid; grid-template-columns:minmax(0,1fr); gap:.55rem; }
+  .attendance-overview li { display:grid; }
+}

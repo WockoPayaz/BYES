@@ -1,4 +1,6 @@
 import { execFileSync } from "node:child_process";
+import {checkEventDay} from "./event-day-db.mjs";
+import {PDFDocument} from "pdf-lib";
 import {backup,restore} from "./recovery.mjs";
 import {randomBytes} from "node:crypto";
 import { checkDataAPI } from "./test-data-api.mjs";
@@ -117,11 +119,14 @@ try {
     }
   }
   await query(
-    "insert into storage.objects(bucket_id,name) values('byes-age-proofs','synthetic'),('byes-payment-receipts','synthetic')",
+    "insert into storage.objects(bucket_id,name) values('byes-age-proofs','synthetic'),('byes-payment-receipts','synthetic'),('byes-study-pdfs',gen_random_uuid()::text||'.pdf')",
   );
   const archive = join(tmpdir(), "byes-recovery-"+randomUUID());
   const archiveKey = randomBytes(32);
-  const storage = {from: bucket=>({download: async name=>({data:new Blob([bucket+":"+name])})})};
+  const document = await PDFDocument.create();
+  document.addPage();
+  const pdfBytes = Buffer.from(await document.save());
+  const storage = {from: bucket=>({download: async name=>({data:new Blob([bucket==="byes-study-pdfs"?pdfBytes:bucket+":"+name])})})};
   await backup(c,storage,archive,archiveKey);
   execFileSync(process.execPath, ["scripts/recovery.mjs", "verify", archive], {
     env: { ...process.env, BYES_BACKUP_KEY: archiveKey.toString("base64") },
@@ -132,14 +137,15 @@ try {
   await backup(c,null,nextArchive,nextKey,{dir:archive,key:archiveKey});
   const recovered=[];
   await restore(c,nextArchive,nextKey,({bucket_id,name},bytes)=>{
-    assert.equal(bytes.toString(),bucket_id+":"+name);
+    if(bucket_id==="byes-study-pdfs")assert(bytes.equals(pdfBytes));
+    else assert.equal(bytes.toString(),bucket_id+":"+name);
     recovered.push(bucket_id);
   });
-  assert.equal(recovered.length,2);
+  assert.deepEqual(recovered.sort(),["byes-age-proofs","byes-payment-receipts","byes-study-pdfs"]);
   assert.equal((await query("select * from byes_recovery.public_participants")).rowCount,6);
   assert.equal((await query("select * from byes_recovery.public_applications")).rowCount,2);
   assert.equal((await query("select * from byes_recovery.byes_private_roles")).rowCount,3);
-  console.log("Encrypted restore passed for applications, participants, roles and both synthetic private buckets. Incorrect key rejected.");
+  console.log("Encrypted restore passed for applications, participants, roles and all three synthetic private buckets. Incorrect key rejected.");
   for (const [i, id] of ids.entries()) {
     await query("select set_config('request.jwt.claims',$1,false)", [
       claims(id),
@@ -300,6 +306,7 @@ try {
   await file("byes-payment-receipts", receipt);
   await file("byes-age-proofs", docs[win * 3]);
   await move("confirmed");
+  await checkEventDay({query,connect:client,team,owner,officers:[registration,finance],receipt,chief:superAdmin});
   await assert.rejects(
     query(
       "update public.participants set full_name='Changed' where application_id=$1",

@@ -365,3 +365,9 @@ Merged main at ec977d5 into the existing 9eafebc development history. Academics 
 The repository migrations ending in 230000 and 230001 correspond to development versions 20261210142154 and 20261210143141, and production versions 20261210143747 and 20261210143754. Both environments were verified empty after migration. No registration, staff assignment, event setting or backup provisioning was changed.
 
 Development verification included the disposable database regression suite, a rolled-back hosted transaction covering MFA and public visibility of rows and storage metadata, and a 390px loopback browser test covering draft edits, publication, itinerary management and a byte-for-byte PDF transfer using a simulated Storage API. Lint and the account-enabled release build passed. A live signed-in Storage transfer was outside these checks.
+
+## Pass 9D · Event-day management
+
+Based on the reviewed 9C merge d86e7ac. The new event_day_management migration adds officer-scoped lookup, reporting and audited exports. Apply it before deploying the updated check-in dashboard. The existing admission transaction continues to own individual attendance, ID card collection, duplicate prevention and audit writes.
+
+Development checks use synthetic identities, admissions, PDFs and storage objects. Run `npm run test:db` for PostgreSQL authorization, concurrent officer writes and three-bucket encrypted recovery. Run `npm run test:event-day` with Chromium and Poppler's pdftoppm available for the browser flow. This generates a one-page admission PDF, scans its rendered QR through a simulated camera, exercises lookup and network recovery, downloads both CSVs and checks 360, 390, 768 and 1440 px layouts.
