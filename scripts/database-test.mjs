@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { checkRetries } from "./reregistration-test.mjs";
 import {checkEventDay} from "./event-day-db.mjs";
 import {PDFDocument} from "pdf-lib";
 import {backup,restore} from "./recovery.mjs";
@@ -402,6 +403,7 @@ try {
   console.log(
     "PostgreSQL migration, six-identity permissions, document isolation, transition, pricing and concurrent reservation checks passed.",
   );
+  await checkRetries({ client, query, registration });
 } finally {
   await Promise.all(clients.map((c) => c.end()));
   await db.stop();

@@ -227,6 +227,18 @@ try {
           0,
         );
     }
+    registration.data.application.state = "cancelled";
+    registration.data.remaining = 3;
+    registration.data.needsApproval = true;
+    await p.reload();
+    await p.getByText("3 attempts remaining").waitFor();
+    const retry = p.getByRole("button", { name: "Register Again" });
+    assert(await retry.isDisabled());
+    registration.data.needsApproval = false;
+    await p.reload();
+    await retry.click();
+    assert.equal(await p.getByLabel("Team name").inputValue(), "");
+    assert.equal(registration.data.remaining, 2);
     registration.data.application.state = "submitted";
   }
   await p.reload();

@@ -114,12 +114,14 @@ export function ParticipantPortal({
       setError("Admission pass unavailable. Refresh status and check your payment confirmation before retrying.");
     } finally {setPrinting(false);}
   }
-  async function start() {
+  async function start(restart = false) {
     setReceipt("");
     setLoading(true);
     setError("");
     try {
-      const next = await registration(app ? "read" : "start");
+      const next = restart && app
+        ? await registration("restart", undefined, { team: app.team })
+        : await registration(app ? "read" : "start");
       setData(next);
       window.scrollTo(0, 0);
       setEditing(!!next.application && next.open && editable(next.application));
@@ -203,6 +205,18 @@ export function ParticipantPortal({
                       </p>
                     )}
                     <p>{states[app.state][1]}</p>
+                    {["cancelled", "rejected"].includes(app.state) && data.remaining !== undefined && (
+                      <div>
+                        <p><strong>{data.remaining} {data.remaining === 1 ? "attempt" : "attempts"} remaining</strong></p>
+                        {data.remaining > 0 && <>
+                          {!data.open && <p>Registration is closed.</p>}
+                          {data.needsApproval && <p>Contact the registration team for authorization to register again.</p>}
+                          <button className="primary" disabled={loading || !data.open || data.needsApproval} onClick={() => void start(true)}>
+                            Register Again
+                          </button>
+                        </>}
+                      </div>
+                    )}
                     {correcting && data.open && (
                       <button
                         id="resume"

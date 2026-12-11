@@ -7,6 +7,8 @@ export type State = keyof typeof states;
 export type CaseRow = {
   id: string;
   code: string | null;
+  attempt_number?: number;
+  historical?: boolean;
   name: string;
   leader: string | null;
   state: State;
@@ -51,6 +53,7 @@ export type Detail = CaseRow & {
   leader_email?: string | null;
   leader_phone?: string | null;
   independent: boolean;
+  needs_approval?: boolean;
   waitlist: boolean;
   round: number;
   total_pkr: number | null;

@@ -401,7 +401,7 @@ export function AdminDashboard({
                             View Application
                           </button>
                           <small>
-                            {r.code || "Draft"}
+                            {r.code || "Draft"}{r.attempt_number && " · " + (r.historical ? "Previous" : "Current") + " application · Attempt " + r.attempt_number}
                             {r.leader && " · " + r.leader}
                           </small>
                         </th>

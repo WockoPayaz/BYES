@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       applications: {
         Row: {
+          attempt_number: number
           created_at: string
           event_id: string
           id: string
@@ -32,6 +33,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          attempt_number?: number
           created_at?: string
           event_id: string
           id?: string
@@ -47,6 +49,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          attempt_number?: number
           created_at?: string
           event_id?: string
           id?: string

@@ -213,7 +213,7 @@ export function AdminDetail({
         <>
           <div className="case-heading">
             <div>
-              <small>{item.code || "Draft application"}</small>
+              <small>{item.code || "Draft application"}{item.attempt_number && " · " + (item.historical ? "Previous" : "Current") + " application · Attempt " + item.attempt_number}</small>
               <h2>{item.name || "Unnamed team"}</h2>
             </div>
             <span className="state-label">{states[item.state][0]}</span>
@@ -223,6 +223,11 @@ export function AdminDetail({
               You cannot review your own application. Another authorized
               Registration Officer must review it.
             </p>
+          )}
+          {item.needs_approval && !item.historical && (item.attempt_number ?? 4) < 4 && canReview && item.independent && (
+            <button disabled={busy} onClick={() => start({ op: "authorize_retry", label: "Authorize re-registration" })}>
+              Authorize re-registration
+            </button>
           )}
           <TeamClaimDetail team={id} userId={userId} admin={superAdmin} />
           <dl className="case-facts">
@@ -423,6 +428,7 @@ export function AdminDetail({
                   {
                     (
                       {
+                        authorize_retry: "Allow this leader to start one fresh application under the current registration rules.",
                         approved:
                           "This records the participant’s verification.",
                         correction:
@@ -443,7 +449,7 @@ export function AdminDetail({
                   }
                 </p>
                 <label>
-                  Reason {action.op !== "approved" && "(shown to leader)"}
+                  Reason {!["approved", "authorize_retry"].includes(action.op) && "(shown to leader)"}
                   <textarea
                     required
                     maxLength={500}

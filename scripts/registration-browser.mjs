@@ -43,7 +43,13 @@ export function registrationFixture(email) {
       const json = (body) => route.fulfill({ json: body });
       if (url.pathname.endsWith("/registration")) {
         const body = req.postDataJSON();
-        if (body.action === "start" && !data.application)
+        if (body.action === "restart") {
+          assert.equal(body.payload.team, data.application.team);
+          assert.equal(data.application.state, "cancelled");
+          data.remaining--;
+          data.application = null;
+        }
+        if (["start", "restart"].includes(body.action) && !data.application)
           data.application = {
             team: randomUUID(),
             name: "",

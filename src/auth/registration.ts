@@ -24,6 +24,8 @@ export type Application = Draft & {
   timeline: { state: Enums<"application_state">; at: string }[];
 };
 export type Snapshot = {
+  remaining?: number;
+  needsApproval?: boolean;
   verification?: Record<string, string>;
   corrections?: { id: string; member: string | null; reason: string }[];
   notices?: {
@@ -106,6 +108,9 @@ const messages: Record<string, string> = {
     "Change identity details only for participants named in your correction requests.",
   "Registration closed":
     "Registration is closed. Your last saved draft is available in the portal.",
+  "Attempt limit reached": "You have used all four applications for this edition.",
+  "Application changed": "Your application changed. Refresh your status to continue.",
+  "Staff authorization required": "Contact the registration team for authorization to register again.",
   "Draft changed":
     "A newer version was saved. Reload the saved draft before editing again.",
   "Capacity reached":
