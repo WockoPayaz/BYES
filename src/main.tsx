@@ -23,7 +23,7 @@ import "./public/site.css";
 import "./public/campaign.css";
 
 // Initialize Vercel Web Analytics
-inject();
+if (!location.hash.startsWith("#complete=")) inject();
 
 function App() {
   const [preference, setPreference] = useState<boolean | null>(() => {

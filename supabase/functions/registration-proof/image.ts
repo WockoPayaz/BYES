@@ -91,7 +91,9 @@ export function normalize(input: Uint8Array): Uint8Array {
     if (!end) throw new Error("Incomplete PNG");
     pixels = png.PNG.sync.read(b, { checkCRC: true });
   }
-  const output = jpeg.encode(pixels, 84).data;
+  // jpeg-js can copy comments and EXIF from the decoder result. Only encode pixels.
+  const { width, height, data } = pixels;
+  const output = jpeg.encode({ width, height, data }, 84).data;
   if (output.length > limit) throw new Error("Encoded image size");
   return new Uint8Array(output);
 }

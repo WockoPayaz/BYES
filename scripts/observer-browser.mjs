@@ -12,6 +12,8 @@ const row = {
   fee_pkr: 2000, registered_at: "2026-12-15T11:00:00Z", verified_at: null, sent_at: null,
 };
 const token = "OBS-" + randomUUID();
+const identity = { document_type: "Passport", birth_date: "2005-01-01", institution: "Sample College" };
+const completion = randomUUID();
 
 async function inspect(page, label) {
   await page.evaluate(() => document.fonts.ready);
@@ -25,14 +27,18 @@ async function inspect(page, label) {
 }
 
 export async function checkGuest(page, origin, api) {
-  const path = api + "/rest/v1/rpc/register_observer";
+  const path = api + "/functions/v1/observer-registration";
   let calls = 0;
   await page.route(path, async route => {
     calls++;
     const request = route.request();
     assert.equal(request.headers().authorization, undefined);
     assert.equal(request.headers().apikey, "sb_publishable_fixture");
-    assert.deepEqual(request.postDataJSON(), {full_name:row.full_name, email:row.email, phone:row.phone});
+    if (calls === 4) {
+      assert.deepEqual(request.postDataJSON(), {full_name:"",email:row.email,phone:"",...identity,completion_token:completion});
+      return route.fulfill({json:"received"});
+    }
+    assert.deepEqual(request.postDataJSON(), {full_name:row.full_name, email:row.email, phone:row.phone,...identity,completion_token:null});
     if (calls === 1) return route.abort();
     return route.fulfill({ json: calls === 2 ? "received" : "closed" });
   });
@@ -41,6 +47,21 @@ export async function checkGuest(page, origin, api) {
   await page.locator(".observer-strip a").click();
   const submit = page.getByRole("button", { name: "Register as an observer" });
   await submit.waitFor();
+  assert.equal(await page.getByText(/Under 18|Privacy and safeguarding/).count(),0);
+  assert.equal(await page.locator('input[name="cnic"]').count(),0);
+  assert.deepEqual(await page.getByLabel("Document type").locator("option").allTextContents(),["CNIC","Passport","B-form"]);
+  const png = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 800;
+    canvas.height = 480;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#f0e7d6";
+    ctx.fillRect(0,0,800,480);
+    ctx.fillStyle = "#382410";
+    ctx.font = "36px sans-serif";
+    ctx.fillText("SYNTHETIC TEST PHOTO",125,250);
+    return canvas.toDataURL().split(",")[1];
+  });
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({width,height:900});
     await inspect(page, "observer-" + width);
@@ -49,17 +70,36 @@ export async function checkGuest(page, origin, api) {
   await page.getByRole("heading", { name: "Team fee calculator" }).waitFor();
   await page.getByRole("link", { name: /Solo observer PKR 2,000/ }).click();
   await page.setViewportSize({width:390,height:844});
+  const file = page.getByLabel("Upload ID photo");
+  const preview = page.getByAltText("Selected ID photo");
+  const fillIdentity = async () => {
+    await page.getByLabel("Email address").fill(row.email);
+    await page.getByLabel("Document type").selectOption(identity.document_type);
+    await page.getByLabel("Date of birth").fill(identity.birth_date);
+    await page.getByLabel("Institution").fill(identity.institution);
+    await file.setInputFiles({name:"example.png",mimeType:"image/png",buffer:Buffer.from(png,"base64")});
+    await preview.waitFor();
+    identity.photo = (await preview.getAttribute("src")).split(",")[1];
+    assert(identity.photo.startsWith("/9j/"));
+  };
   const fill = async () => {
     await page.getByLabel("Full name", {exact:false}).fill(row.full_name);
-    await page.getByLabel("Email address").fill(row.email);
+    await fillIdentity();
     await page.getByLabel("Phone number").fill("+92 300 0000000");
   };
   await fill();
   await page.getByLabel("Phone number").fill("--------");
   await submit.click();
   await page.getByRole("alert").filter({hasText:"7 to 15"}).waitFor();
+  await fill();
+  await file.setInputFiles({name:"bad.jpg",mimeType:"image/jpeg",buffer:Buffer.from("invalid")});
+  await page.getByRole("alert").filter({hasText:"could not be opened"}).waitFor();
+  assert.equal(await preview.count(), 0);
+  assert(await file.evaluate(input=>input.validity.valueMissing));
+  await submit.click();
   assert.equal(calls, 0);
   await fill();
+  await inspect(page, "photo-preview");
   await submit.click();
   await page.getByRole("alert").filter({hasText:"try again"}).waitFor();
   await submit.click();
@@ -71,6 +111,12 @@ export async function checkGuest(page, origin, api) {
   await submit.click();
   await page.getByText("Registration is closed").waitFor();
   assert.equal(calls,3);
+  await page.goto(origin + "/registration/?type=observer#complete=" + completion);
+  await page.reload();
+  await fillIdentity();
+  await page.getByRole("button",{name:"Save details"}).click();
+  await page.getByRole("heading",{name:"Details saved"}).waitFor();
+  assert(!page.url().includes(completion));
   await page.unroute(path);
   await page.setViewportSize({width:1440,height:900});
   console.log("Observer guest form, validation, retry, closure and accessibility passed.");
@@ -82,6 +128,10 @@ export async function checkObserverStaff(page, origin, api) {
     const method = route.request().url().split("/").at(-1);
     const json = body => route.fulfill({json:body});
     if (method === "my_staff_roles") return json(["super_admin","check_in_officer"]);
+    if (method === "observer_identity") {
+      assert.equal(route.request().postDataJSON().observer_id,row.id);
+      return json(identity);
+    }
     const { operation, params, lookup } = route.request().postDataJSON();
     if (method === "admin_read") return json(operation === "summary" ? {} : {rows:[], total:0});
     if (method === "event_day") return json({teams:[], members:0, cards:0, present:0});
@@ -108,6 +158,18 @@ export async function checkObserverStaff(page, origin, api) {
   await page.goto(origin+"/admin/");
   const button = name => page.getByRole("button",{name,exact:true});
   await button("Observers").click();
+  await button("View identity details").click();
+  const uploaded = page.getByAltText("Passport photo");
+  await uploaded.waitFor();
+  assert.equal(await uploaded.evaluate(async img => { await img.decode(); return img.naturalWidth; }),800);
+  await page.getByText(identity.institution).waitFor();
+  await inspect(page,"identity-details");
+  await button("Zoom in").click();
+  await page.getByText("150%").waitFor();
+  await button("Rotate 90°").click();
+  assert.match(await uploaded.getAttribute("style"),/rotate\(90deg\)/);
+  await button("Hide identity details").click();
+  assert.equal(await uploaded.count(),0);
   await page.getByText("Verify payment").click();
   await page.getByLabel("Bank reference").fill("TEST-1");
   await page.getByLabel("Credit in PKR").fill("2000");

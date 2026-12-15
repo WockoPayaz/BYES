@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { price } from "../event";
+import { observerUrl, price } from "../event";
 import { client } from "./config";
+import { DocumentPreview } from "./DocumentPreview";
 import { date } from "./adminData";
 import type { Json } from "./database.types";
 import type { Pass } from "./pass";
@@ -30,6 +31,65 @@ function emailLink(row: Observer) {
   const [name, domain] = row.email.split("@");
   const subject = "BYES 2026 · Observer " + (row.verified_at ? "pass" : "payment instructions") + " · " + row.code;
   return "mailto:" + encodeURIComponent(name) + "@" + domain + "?subject=" + encodeURIComponent(subject);
+}
+
+type Identity = { document_type: string; photo: string | null; birth_date: string; institution: string | null } | { completion_token: string };
+
+function IdentityDetails({ id }: { id: string }) {
+  const [details, setDetails] = useState<Identity | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    if (!details) return;
+    const hide = () => setDetails(null);
+    const timer = window.setTimeout(hide, 60000);
+    document.addEventListener("visibilitychange", hide);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", hide);
+    };
+  }, [details]);
+
+  async function toggle() {
+    if (details) return setDetails(null);
+    setBusy(true);
+    setError("");
+    try {
+      const result = await client!.rpc("observer_identity", { observer_id: id });
+      if (result.error || !result.data) throw Error();
+      if (!document.hidden) setDetails(result.data as Identity);
+    } catch {
+      setError("Couldn’t load identity details. Check your access and retry.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div>
+      <button className="quiet" aria-expanded={!!details} disabled={busy} onClick={toggle}>
+        {busy ? "Loading…" : details ? "Hide identity details" : "View identity details"}
+      </button>
+      {error && <p role="alert">{error}</p>}
+      {details && ("completion_token" in details ? (
+        <div>
+          This observer registered before ID collection. Email this one-use link to the registered address.
+          <input readOnly aria-label="Private completion link" onFocus={e => e.currentTarget.select()}
+            value={location.origin + observerUrl + "#complete=" + details.completion_token} />
+        </div>
+      ) : (
+        <dl>
+          <dt>{details.document_type}</dt>
+          <dd>{details.photo
+            ? <DocumentPreview url={"data:image/jpeg;base64," + details.photo} alt={details.document_type + " photo"} />
+            : "Photo removed"}</dd>
+          <dt>Date of birth</dt>
+          <dd>{date(details.birth_date)}</dd>
+          {details.institution && <><dt>Institution</dt><dd>{details.institution}</dd></>}
+        </dl>
+      ))}
+    </div>
+  );
 }
 
 export function Observers({ organizer, finance }: { organizer: boolean; finance: boolean }) {
@@ -130,6 +190,7 @@ export function Observers({ organizer, finance }: { organizer: boolean; finance:
                 <div>{organizer && row.code + " · "}{date(row.registered_at)}</div>
                 {row.email && <a href={emailLink(row)}>{row.email}</a>}
                 {row.phone && <div>{row.phone}</div>}
+                {organizer && <IdentityDetails id={row.id} />}
               </div>
               <div>
                 <strong>{price(row.fee_pkr)} · {row.verified_at ? "Verified" : "Awaiting payment"}</strong>

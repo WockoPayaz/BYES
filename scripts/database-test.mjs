@@ -50,6 +50,14 @@ try {
   const query = (sql, args) => c.query(sql, args);
   // Disposable Supabase platform contracts; no remote URLs or account credentials are accepted.
   await query(`create role anon; create role authenticated; create role service_role; create schema auth; create schema storage;
+ create schema extensions;
+ create extension pgcrypto with schema extensions;
+ -- Local Vault stand-in. Only disposable test keys are used in this cluster.
+ create schema vault;
+ create table vault.decrypted_secrets(name text primary key, decrypted_secret text not null);
+ create function vault.create_secret(text,text,text) returns uuid language sql as $$
+   insert into vault.decrypted_secrets values ($2,$1) returning gen_random_uuid()
+ $$;
  create table auth.users(id uuid primary key, email text default 'leader@example.invalid', email_confirmed_at timestamptz default now());
  create function auth.jwt() returns jsonb language sql stable as $$select nullif(current_setting('request.jwt.claims',true),'')::jsonb$$;
  create function auth.uid() returns uuid language sql stable as $$select (auth.jwt()->>'sub')::uuid$$;
