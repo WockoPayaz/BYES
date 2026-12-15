@@ -1,14 +1,18 @@
 import { create,preview,total,control,submit,project,remaining,validateDeck } from "./engine.js";
-import { companies,rehearsal,trainingRoster } from "./rehearsal.js";
+import {companies} from "./rehearsal.js";
+import {decks,deckID,deckTitle,players as trainingRoster} from "./linked.js";
 
-export function start(transport){
+export function start(transport,choice="classic"){
+ const rehearsal=decks[choice];
  const $=q=>document.querySelector(q), root=$("#app"), dialog=$("#sheet");
  const fmt=n=>n.toLocaleString("en-US"), signed=n=>n===0?"0":(n>0?"+":"−")+fmt(Math.abs(n));
  const esc=t=>String(t??"").replace(/[&<>"']/g,a=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[a]));
  const button=(act,label,cls="",disabled=false)=>`<button type="button" data-act="${act}" class="${cls}" ${disabled?"disabled":""}>${label}</button>`;
  const money=n=>`<span class="${n>0?"green":n<0?"red":"muted"}">${signed(n)}</span>`;
  const logo=i=>`<span class="logo l${i}" style="--ink:${companies[i][4]}">${["A","S","T","a","DHL","N"][i]}</span>`;
- const local=!transport,owner=!!transport?.owner,key="byes-playtest-solo-v1";
+ const local=!transport,owner=!!transport?.owner;
+ const saveKey=id=>id==="classic"?"byes-playtest-solo-v1":"byes-linked-test-"+id;
+ let key=saveKey(choice);
  const mode="team";
  const defaults=["Phoenix","Falcons","Orbits","Atlas","Pioneers","Mavericks","Venture","Summit"].map((name,i)=>({name,id:"T"+(i+1),bot:i>1}));
  const paths={
@@ -22,7 +26,7 @@ export function start(transport){
  right:"M4 12H20M14 6L20 12L14 18",close:"M6 6L18 18M18 6L6 18"
  };
  const icon=k=>`<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`;
- const brand=`<div class="brand"><b>B<span class="tie">Y</span>ES</b><i></i>Trademania</div>`;
+ const brand=`<div class="brand"><b>B<span class="tie">Y</span>ES</b><i></i>Tradesmania</div>`;
  let sound=null, lastChime="";
  let role=mode,person="T1",tab="market",data,state,draft,answer,last="",drift=0,noticeTimer,pending=false,edit=null,deck=null,persist=true,refreshing=false,epoch=0;
  const now=()=>Date.now()+drift;
@@ -77,7 +81,14 @@ export function start(transport){
    if(local){
     const stored=persist&&read();if(stored&&stored.id!==state.id){state=stored;throw Error("Another tab restarted. Review the new market.")}
     const s=structuredClone(stored||state);
-    if(action==="start")state=create(extras.deck,trainingRoster(extras.deck,extras.names),extras.round,Date.now(),extras.seconds);
+    if(action==="start"){
+     state=create(extras.deck,trainingRoster(extras.deck,extras.names),extras.round,Date.now(),extras.seconds);
+     const selected=deckID(extras.deck);
+     if(selected!=="custom"){
+      key=saveKey(selected);
+      history.replaceState(null,"",location.pathname+"#solo-"+selected);
+     }
+    }
     else{
      if(action==="submit"){
       const t=s.teams.find(t=>t.id===person);
@@ -106,22 +117,24 @@ export function start(transport){
  }
  function navbar(){
   return `<header><div class="wrap split">${brand}<div class="switch">
-   ${local?["team","host","screen"].map((r,i)=>button("mode-"+r,["Team","Organizer","Projector"][i],role===r?"current":"")).join(""):owner?"<b>Phoenix · Host</b>":"<b>Falcons · Guest</b>"}
+   ${local?["team","host","screen"].map((r,i)=>button("mode-"+r,["Team","Organizer","Projector"][i],role===r?"current":"")).join(""):owner?"<b>Phoenix · Host</b>":"<b>"+esc(data.me.name)+" · Guest</b>"}
   </div>${button("help",icon("help")+" How to play","quiet help")}</div></header>
   <div id="lost">Reconnecting to your room. Keep your order reference.</div>`
  }
  function ribbon(){
-  return `<div class="ribbon split"><div class="line"><span class="badge">${local?"Solo test":"Two players"}</span>
+  return `<div class="ribbon split"><div class="line"><span class="badge">${local?"Solo test":transport.total()+" players"}</span>
   ${local&&role==="team"?`<select id="picker" aria-label="Change test team">${state.teams.filter(t=>!t.bot).map(t=>`<option value="${t.id}" ${person===t.id?"selected":""}>Team ${esc(t.name)}</option>`).join("")}</select>`:""}
   <span class="mode">${role==="host"?"Control room":role==="screen"?"Hall display":!local?(owner?"You control the market":"Phoenix controls the market"):"Rehearsal · Restart to choose a round"}</span></div>
   <div class="line">${local&&role!=="screen"?button("setup","Restart","quiet"):""}${(local||owner)&&role==="team"?controls(true):""}${role==="screen"?button("audio",sound?"Sound on":"Sound off","quiet")+button("full","Full screen","quiet"):""}</div></div>`;
  }
  function hero(){
   const c=data.card,p=phase(),status={open:"Trading open",paused:"Paused",locked:"Trading closed",brief:"Watch for update",result:"Prices revealed",final:"Final standings"}[p];
+  const id=local?deckID(state.deck):transport.story();
   const text=p==="final"?"Both rounds complete":c.update?"Breaking news":p==="result"?"Market report":"Market news";
-  return `<section class="news"><div class="copy"><div class="kicker">${icon("broadcast")} ${text}<span> / </span>${label(data.round)} · ${String(data.turn+1).padStart(2,"0")} of 0${data.round?6:2}</div>
+  return `<section class="news"><div class="copy"><div class="kicker">${icon("broadcast")} ${text}<span> / </span>${deckTitle[id]}<span> / </span>${label(data.round)} · ${String(data.turn+1).padStart(2,"0")} of 0${data.round?6:2}</div>
    <h1>${esc(p==="final"?"The closing bell":c.title)}</h1><p>${esc(p==="final"?"Rankings include both closing values and decision points.":c.news)}</p>
    ${c.update&&p!=="final"?`<p class="bullet"><strong>Update</strong> ${esc(c.update)}</p>`:""}
+   ${(id==="a"||id==="b")&&data.round&&data.turn>=2&&role==="team"&&!done()?`<button class="recall" data-act="recall">Check earlier deals</button>`:""}
    ${p==="result"?`<p class="bullet"><strong>What changed</strong> ${esc(c.why)}</p>`:""}</div>
    <div class="clock"><small class="${active()?"go":""}"><i></i>${status}</small>
    ${done()?`<strong>${p==="final"?"FINAL":"CLOSED"}</strong>`:`<div class="digits" id="clock"></div>`}
@@ -255,7 +268,8 @@ export function start(transport){
   const form=`<p>${local?"This starts a fresh rehearsal on this device. Export any results you need first.":"Use a confidential organizer deck for a scored match."}</p>${fields}
    <label>Begin with<select id="round"><option value="0">Practice · two events</option><option value="1">Round 1 · Opening Bell</option>${local?'<option value="2">Round 2 · standalone test</option>':""}</select></label>
    <label>Trading window<select id="duration"><option value="360">6 minutes</option><option value="120">2 minutes</option><option value="60">60 seconds</option><option value="30">30 seconds</option></select></label>
-   <label>Event deck · ${local?"optional, defaults to training":"required"}<input type="file" id="deck" accept=".json"></label>
+   <label>Event deck<select id="builtIn">${Object.keys(decks).map(k=>`<option value="${k}" ${deckID(state.deck)===k?"selected":""}>${deckTitle[k]}</option>`).join("")}</select></label>
+   <label>Import your own deck instead · optional<input type="file" id="deck" accept=".json"></label>
    <p id="deckstatus"></p>${button("start","Start new session","primary wide")}`;
   if(!data){root.innerHTML=`<main class="wrap">${brand}<section class="paper pad"><h2>${role==="host"?"New session":"Waiting for the opening bell"}</h2>${role==="host"?form:"The organizer hasn’t started this session yet."}</section></main>`}
   else modal("New session",form);
@@ -307,10 +321,15 @@ export function start(transport){
     e.target.closest("button").textContent=sound?"Sound on":"Sound off";return;
    }
    if(op==="help")return modal("How to play",`<p>Start with <b>10,000 credits</b>. A share is one piece of a company. Buy when you expect its price to rise. Sell if you think it will fall.</p><ol>
-   <li>Read the news. Tap any company for clues.</li><li>Choose <b>Trade</b>, set the number and update your order. Answer a challenge if one appears.</li>
+   <li>Read the news. Tap a company for clues. In Linked stories, select Check earlier deals to reread the exact terms.</li><li>Choose <b>Trade</b>, set the number and update your order. Answer a challenge if one appears.</li>
    <li>Review and save before time runs out. You can replace your saved order while trading is open.</li>
-   <li>${local?"Press Reveal prices to skip the wait. Switch to Organizer for full controls.":owner?"When both teams have saved, select Reveal prices.":"Your friend controls the clock and reveals prices."}</li></ol>
+   <li>${local?"Press Reveal prices to skip the wait. Switch to Organizer for full controls.":owner?"When everyone has saved, select Reveal prices.":"Your friend controls the clock and reveals prices."}</li></ol>
    <p>Trade <b>any or all six companies</b> each event. Own up to <b>40 shares per company</b>. Sell shares to fund purchases in the same order. A draft sale of all shares lets you start your order from cash. You still need to save it.</p><p>Both rounds begin with one simple story. On Day 2, events 2–6 have an update before trading. You can change your answers and trades until time runs out. No order means hold. Practice resets. Each day starts fresh.</p><p>Both closing values count, plus 100 per correct answer. Ties favour more correct answers, then the stronger lower day. All news is fictional.</p>${button("cancel","Got it","primary wide")}`);
+   if(op==="recall"){
+     const earlier=data.history.filter(c=>c.round===data.round);
+     const blocks=earlier.map((c,i)=>i===1||i===3?`<h3>Event ${i+1} · ${esc(c.title)}</h3><p>${esc(c.news)} ${esc(c.update)}</p>`:"").join("");
+     return modal("Earlier deals",blocks+button("cancel","Back to the market","primary wide"));
+   }
    if(op==="refresh")return refresh(true);
    if(op==="mode"&&local){role=arg;tab="market";return refresh(true)}
    if(op==="tab"){tab=arg;render();$("nav")?.scrollIntoView({block:"nearest"});return}
@@ -340,7 +359,7 @@ export function start(transport){
    }
    if(op==="submit")return send("submit",{h:draft,answer,previous:data.me.order?.ref||"",ref:typeof crypto.randomUUID==="function"?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>b.toString(16).padStart(2,"0")).join("")});
    if(op==="fast"||op==="close"){
-    return modal("Close trading now?",`<p>${owner?transport.saved()+" of 2 orders saved. ":""}Only saved orders count. Any pending edits will be lost.${op==="fast"?" Prices will be revealed immediately.":""}</p>${button(op==="fast"?"skip":"lock","Close trading","primary wide")}`);
+    return modal("Close trading now?",`<p>${owner?transport.saved()+" of "+transport.total()+" orders saved. ":""}Only saved orders count. Any pending edits will be lost.${op==="fast"?" Prices will be revealed immediately.":""}</p>${button(op==="fast"?"skip":"lock","Close trading","primary wide")}`);
    }
    if(op==="skip"){await send("close");if(data.phase==="locked")await send("reveal");return}
    if(op==="lock")return send("close");
@@ -355,7 +374,7 @@ export function start(transport){
      if(new Set(names.map(t=>t.name.toLowerCase())).size!==names.length)throw Error("Use unique names or disable simulated teams.");
      person="T1";tab="market";
     }
-    return send("start",{deck:deck||rehearsal,names,round:+$("#round").value,seconds:+$("#duration").value})
+    return send("start",{deck:deck||decks[$("#builtIn").value],names,round:+$("#round").value,seconds:+$("#duration").value})
    }
    if(op==="check"&&local){
     const t=data.teams[i];
@@ -367,7 +386,7 @@ export function start(transport){
   }catch(err){notify(err.message)}
  });
  if(local){
-  state=read()||initial();save();
+  state=read()||initial();if(deckID(state.deck)!==choice&&deckID(state.deck)!=="custom")state=initial();save();
   window.addEventListener("storage",e=>{if(e.key===key&&e.newValue){state=JSON.parse(e.newValue);refresh()}});
  }else transport.watch(d=>{
    if(pending)return;

@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
 <meta name="referrer" content="no-referrer">
-<title>Trademania · BYES playtest</title>
+<title>Tradesmania · BYES playtest</title>
 <link rel="stylesheet" href="/play/0ea6af66bf0a99489bdd40581073f77a/market.css">
 </head><body>
 <div id="lobby">
@@ -12,24 +12,26 @@
   <div class="welcomeBrand"><b>B<span class="tie">Y</span>ES</b> <span>Private playtest</span></div>
   <div class="intro">
    <div class="kicker">Trading simulation &nbsp; / &nbsp; 2 rounds</div>
-   <h1>Trademania</h1>
+   <h1>Tradesmania</h1>
    <p>Start with 10,000 credits. Follow the news, trade six companies and see who finishes ahead.</p>
   </div>
   <section id="options" class="choices">
-   <div><h2>Play with a friend</h2><p>Invite one player on another device. You both trade. You control the clock and reveal prices.</p>
-   <button class="primary wide" id="create">Create a room <span aria-hidden="true">→</span></button></div>
-   <div><h2>Play solo</h2><p>Try the market against simulated teams. Explore the organizer and projector views at your own pace.</p>
-   <button class="quiet wide" id="solo">Start solo</button></div>
+   <div><h2>Play with friends</h2><p>Bring up to seven friends. Everyone trades on their own device. You control the clock and reveal prices.</p>
+   <div class="roomNote">2–8 players · One invite per friend</div><button class="primary wide" id="create">Create a room <span aria-hidden="true">→</span></button></div>
+   <div><h2>Play solo</h2><p>Test your strategy against simulated teams.</p>
+   <label class="deckChoice">Event deck<select id="soloSet"><option value="a">Linked stories A</option><option value="b">Linked stories B</option><option value="classic">Original V3</option></select></label><button class="quiet wide" id="solo">Start solo</button></div>
   </section>
   <section id="waiting" class="pad" hidden>
     <div class="split"><h2 id="roomTitle">Your room</h2><span class="badge" id="self"></span></div>
     <p class="status" id="status" role="status">Connecting…</p>
     <div id="invitearea" hidden>
-     <label for="invite">Send this link to your friend</label>
-     <div class="copyline"><input id="invite" readonly autocomplete="off" spellcheck="false"><button id="copy" class="primary">Copy invite</button></div>
-     <p class="foot">Keep this tab open. Anyone with this invite can play as Falcons.</p>
+     <div class="split inviteHeader"><b id="roomCount">Players</b><button class="quiet" id="add">+ Add friend</button></div>
+     <div id="invites"></div>
+     <p class="foot">Send each friend a different link. Keep this tab open while playing.</p>
+     <label>Event deck<select id="story"><option value="a">Linked stories A</option><option value="b">Linked stories B</option><option value="classic">Original V3</option></select></label>
+     <p class="foot" id="deckInfo">Same rules. Earlier deals matter. Check History whenever you like.</p>
      <div class="pairselect">
-     <label>Start with<select id="stage"><option value="1">Round 1 · Night race</option><option value="0">Practice · Two turns</option><option value="2">Round 2 · Island route</option></select></label>
+     <label>Start with<select id="stage"><option value="1">Round 1</option><option value="0">Practice · Two turns</option><option value="2">Round 2</option></select></label>
      <label>Time per event<select id="window"><option value="360">6 minutes</option><option value="120">2 minutes</option><option value="60">60 seconds</option></select></label>
      </div>
      <button class="primary wide" id="begin" disabled>Start together</button>
@@ -39,7 +41,8 @@
   <div class="welcomeFoot">Fictional news &amp; prices · No real money · No account needed</div>
  </main>
 </div>
-<div id="pair" hidden><div class="wrap split"><span id="presence" role="status"></span><div class="line" id="pairActions"><button id="again">Copy invite</button><button id="restart">New game</button></div></div></div>
+<div id="pair" hidden><div class="wrap split"><span id="presence" role="status"></span><div class="line" id="pairActions"><button id="again">Players</button><button id="restart">New game</button></div></div></div>
+<dialog id="people"><div class="split"><h2>Players</h2><button id="dismiss" class="quiet">Close</button></div><div id="roster"></div><p class="foot">Invite more people before the next game.</p></dialog>
 <div id="app"></div><dialog id="sheet"></dialog><div id="toast" role="status"></div>
 <script type="module" src="/play/0ea6af66bf0a99489bdd40581073f77a/room.js"></script>
 </body></html>
