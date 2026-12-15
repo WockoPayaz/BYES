@@ -43,7 +43,7 @@ declare
  g byes_private.tm_market; t jsonb; new_state jsonb; receipt jsonb;
  idx integer; uid uuid:=(body->>'operator')::uuid; actor text:=body->>'actor'; ms bigint;
 begin
- if auth.role() is distinct from 'service_role' or uid is null or actor is null then raise exception 'Server only'; end if;
+ if (auth.jwt()->>'role') is distinct from 'service_role' or uid is null or actor is null then raise exception 'Server only'; end if;
  if actor<>'host' and not exists(select from byes_private.tm_roster r where r.id=actor and r.leader_id=uid)
  then raise exception 'Inactive team'; end if;
  if op='roster' and actor='host' then

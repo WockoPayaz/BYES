@@ -23,6 +23,7 @@ export function start(transport){
  };
  const icon=k=>`<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`;
  const brand=`<div class="brand"><b>B<span class="tie">Y</span>ES</b><i></i>Trademania</div>`;
+ let sound=null, lastChime="";
  let role=mode,person="T1",tab="market",data,state,draft,answer,last="",drift=0,noticeTimer,pending=false,edit=null,deck=null,persist=true,refreshing=false,epoch=0;
  const now=()=>Date.now()+drift;
  const phase=()=>data.phase==="open"&&!remaining(data,now())?"locked":data.phase;
@@ -31,7 +32,7 @@ export function start(transport){
  const active=()=>phase()==="open";
  const done=()=>["result","final"].includes(phase());
  const visibleNames=()=>state.teams.map(({id,name,bot})=>({id,name,bot}));
- function notify(s){$("#toast").textContent=s;$("#toast").className="on";clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$("#toast").className="",4400)}
+ function notify(s){if(dialog.open){let msg=dialog.querySelector(".error");if(!msg){msg=document.createElement("p");msg.className="error red";dialog.append(msg)}msg.textContent=s;return}$("#toast").textContent=s;$("#toast").className="on";clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$("#toast").className="",4400)}
  function modal(title,content){
   dialog.innerHTML=`<div class="split"><h2>${title}</h2>${button("cancel",icon("close")+"<span class='sr'>Close</span>","icon")}</div>${content}`;
   if(!dialog.open)dialog.showModal();
@@ -85,11 +86,11 @@ export function start(transport){
     }
     save();d=reload();
    }else d=await transport(cmd);
-   dialog.close();accept(d,true);
+   dialog.close();accept(d,!["pause","resume","close"].includes(action));
    if(action==="submit")notify("Order saved · "+cmd.ref.slice(0,8).toUpperCase());
    if(action==="start")notify("Market ready");
    document.body.classList.remove("disconnected");
-  }catch(e){notify(e.message);dialog.close();setTimeout(()=>refresh(),100)}
+  }catch(e){dialog.close();notify(e.message);setTimeout(()=>refresh(),100)}
   finally{pending=false;document.body.removeAttribute("aria-busy")}
  }
  function controls(compact=false){
@@ -103,7 +104,7 @@ export function start(transport){
  }
  function navbar(){
   return `<header><div class="wrap split">${brand}<div class="switch">
-   ${local?["team","host","screen"].map((r,i)=>button("mode-"+r,["Team","Organizer","Projector"][i],role===r?"current":"")).join(""):"<b>BYEs · Event room</b>"}
+   ${local?["team","host","screen"].map((r,i)=>button("mode-"+r,["Team","Organizer","Projector"][i],role===r?"current":"")).join(""):"<b>BYES · Event room</b>"}
   </div>${button("help",icon("help")+" How to play","quiet help")}</div></header>
   <div id="lost">Connection lost. Checking the server again. Keep your order reference.</div>`
  }
@@ -111,7 +112,7 @@ export function start(transport){
   return `<div class="ribbon split"><div class="line"><span class="badge">${local?"Test room":"BYES 2026"}</span>
   ${local&&role==="team"?`<select id="picker" aria-label="Change test team">${state.teams.filter(t=>!t.bot).map(t=>`<option value="${t.id}" ${person===t.id?"selected":""}>Team ${esc(t.name)}</option>`).join("")}</select>`:""}
   <span class="mode">${role==="host"?"Control room":role==="screen"?"Hall display":!local?esc(data.me.name):"Skip the wait to test a turn"}</span></div>
-  <div class="line">${local&&role!=="screen"?button("setup","Restart","quiet"):""}${local&&role==="team"?controls(true):""}${role==="screen"?button("full","Full screen","quiet"):""}</div></div>`;
+  <div class="line">${local&&role!=="screen"?button("setup","Restart","quiet"):""}${local&&role==="team"?controls(true):""}${role==="screen"?button("audio",sound?"Sound on":"Sound off","quiet")+button("full","Full screen","quiet"):""}</div></div>`;
  }
  function hero(){
   const c=data.card,p=phase(),status={open:"Trading open",paused:"Paused",locked:"Trading closed",brief:"Watch for update",result:"Prices revealed",final:"Final standings"}[p];
@@ -223,9 +224,18 @@ export function start(transport){
   root.innerHTML=navbar()+`<main class="wrap ${role}">${ribbon()}${hero()}${role==="team"?team():role==="host"?host():screen()}<footer class="split"><span>BYES · Balochistan Youth Entrepreneurship Summit</span><span>Fictional news & prices · No real money</span></footer>${persist?"":"<p>Browser storage unavailable. Keep this page open.</p>"}</main>`;
   tick();
  }
+ function chime(frequency){
+  if(!sound||role!=="screen")return;
+  const tone=sound.createOscillator(),gain=sound.createGain();
+  tone.frequency.value=frequency;gain.gain.setValueAtTime(.12,sound.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001,sound.currentTime+.65);
+  tone.connect(gain).connect(sound.destination);tone.start();tone.stop(sound.currentTime+.7);
+ }
  function tick(){
   const el=$("#clock");if(!el||!data)return;
   const n=Math.ceil(remaining(data,now())/1000);
+  const tag=[data.id,data.version,n].join("-");
+  if(data.phase==="open"&&[60,15,0].includes(n)&&tag!==lastChime){lastChime=tag;chime(n?660:330)}
   if(!n&&data.phase==="open"&&$(".clock .go")){dialog.close();render();return}
   el.textContent=data.phase==="brief"?"WAIT":String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
   el.classList.toggle("warning",n<=15&&data.phase==="open");
@@ -283,6 +293,10 @@ export function start(transport){
   const [op,arg]=act.split("-"),i=Number(arg);
   try{
    if(op==="cancel")return dialog.close();
+   if(op==="audio"){
+    if(sound){await sound.close();sound=null}else{sound=new AudioContext();await sound.resume();chime(560)}
+    e.target.closest("button").textContent=sound?"Sound on":"Sound off";return;
+   }
    if(op==="help")return modal("How to play",`<p>Start with <b>10,000 credits</b>. A share is one piece of a company. Buy when you expect its price to rise. Sell if you think it will fall.</p><ol>
    <li>Read the news. Tap any company for clues.</li><li>Choose <b>Trade</b>, set the number and update your order. Answer a challenge if one appears.</li>
    <li>Review and save before time runs out. You can replace your saved order while trading is open.</li>
@@ -303,8 +317,8 @@ export function start(transport){
     if(i===40)while(+$("#qty").value>0){try{preview(data.me,proposed(),data.prices,data.turn);break}catch{$("#qty").value--}}
     return math()
    }
-   if(op==="apply"){draft=proposed();dialog.close();render();notify("Draft updated. Review and save your order.");return}
-   if(op==="answer"){answer=i;render();return}
+   if(op==="apply"){draft=proposed();dialog.close();render();if(globalThis.innerWidth<791)$(".ticket")?.scrollIntoView({block:"nearest"});notify("Draft updated. Review and save your order.");return}
+   if(op==="answer"){answer=i;render();if(globalThis.innerWidth<791)$(".ticket")?.scrollIntoView({block:"nearest"});return}
    if(op==="undo"){draft=(data.me.order?.h||data.me.h).slice();answer=data.me.order?.answer??null;render();return}
    if(op==="review"){
     const {changes,cash}=preview(data.me,draft,data.prices,data.turn);
@@ -312,7 +326,7 @@ export function start(transport){
     ${data.card.quiz?`<p>${answer===null?"No answer selected. This earns zero bonus.":"Answer · "+esc(data.card.quiz[1][answer])}</p>`:""}
     <p>This replaces any earlier order for this event.</p>${button("submit","Save order","primary wide")}`)
    }
-   if(op==="submit")return send("submit",{h:draft,answer,previous:data.me.order?.ref||"",ref:crypto.randomUUID()});
+   if(op==="submit")return send("submit",{h:draft,answer,previous:data.me.order?.ref||"",ref:typeof crypto.randomUUID==="function"?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>b.toString(16).padStart(2,"0")).join("")});
    if(op==="fast"||op==="close"){
     return modal("Close trading now?",`<p>Only saved orders count. Any pending edits will be lost.${op==="fast"?" Prices will be revealed immediately.":""}</p>${button(op==="fast"?"skip":"lock","Close trading","primary wide")}`);
    }
