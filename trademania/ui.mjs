@@ -1,5 +1,5 @@
 import { create,preview,total,control,submit,project,remaining,validateDeck } from "../supabase/functions/_shared/trademania.mjs";
-import { companies,rehearsal } from "./rehearsal.mjs";
+import { companies,rehearsal,trainingRoster } from "./rehearsal.mjs";
 
 export function start(transport){
  const $=q=>document.querySelector(q), root=$("#app"), dialog=$("#sheet");
@@ -8,7 +8,7 @@ export function start(transport){
  const button=(act,label,cls="",disabled=false)=>`<button type="button" data-act="${act}" class="${cls}" ${disabled?"disabled":""}>${label}</button>`;
  const money=n=>`<span class="${n>0?"green":n<0?"red":"muted"}">${signed(n)}</span>`;
  const logo=i=>`<span class="logo l${i}" style="--ink:${companies[i][4]}">${["A","S","T","a","DHL","N"][i]}</span>`;
- const local=!transport,key="byes-trademania-v3";
+ const local=!transport,key="byes-trademania-v4";
  const mode=location.pathname.includes("/admin/")?"host":location.pathname.includes("/live/")?"screen":"team";
  const defaults=["Phoenix","Falcons","Orbits","Atlas","Pioneers","Mavericks","Venture","Summit"].map((name,i)=>({name,id:"T"+(i+1),bot:i>1}));
  const paths={
@@ -39,7 +39,7 @@ export function start(transport){
  }
  function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{persist=false}}
  function read(){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
- function initial(){return create(rehearsal,defaults,0,Date.now(),360)}
+ function initial(){return create(rehearsal,trainingRoster(rehearsal,defaults),1,Date.now(),360)}
  function reload(){
   if(!state.teams.some(t=>t.id===person))person=state.teams[0].id;
   return project(state,role==="team"?person:role,Date.now());
@@ -50,9 +50,11 @@ export function start(transport){
   const next=[d.id,d.round,d.turn,d.me?.id,d.me?.order?.ref].join("-");
   const changed=next!==last||data?.version!==d.version||data?.audit?.length!==d.audit?.length||data?.teams?.filter(t=>t.order).length!==d.teams?.filter(t=>t.order).length;
   if(next!==last||force||!["open","paused","locked"].includes(d.phase)){
-   draft=(d.me?.order?.h||d.me?.h||[]).slice();answer=d.me?.order?.answer??null;
+   draft=(d.me?.order?.h||d.me?.h||[]).slice();answer=["result","final"].includes(d.phase)?d.me?.ledger.at(-1)?.answer??null:d.me?.order?.answer??null;
   }
-  if(data&&(d.turn!==data.turn||d.round!==data.round))tab="market";
+  if(data&&(d.id!==data.id||d.turn!==data.turn||d.round!==data.round||d.phase!==data.phase&&["open","result","final"].includes(d.phase))){
+   tab="market";globalThis.scrollTo?.(0,0);
+  }
   if(changed||force){dialog.close();data=d;last=next;render()}
  }
  async function refresh(force=false){
@@ -75,7 +77,7 @@ export function start(transport){
    if(local){
     const stored=persist&&read();if(stored&&stored.id!==state.id){state=stored;throw Error("Another tab restarted. Review the new market.")}
     const s=structuredClone(stored||state);
-    if(action==="start")state=create(extras.deck,extras.names,extras.round,Date.now(),extras.seconds);
+    if(action==="start")state=create(extras.deck,trainingRoster(extras.deck,extras.names),extras.round,Date.now(),extras.seconds);
     else{
      if(action==="submit"){
       const t=s.teams.find(t=>t.id===person);
@@ -111,7 +113,7 @@ export function start(transport){
  function ribbon(){
   return `<div class="ribbon split"><div class="line"><span class="badge">${local?"Test room":"BYES 2026"}</span>
   ${local&&role==="team"?`<select id="picker" aria-label="Change test team">${state.teams.filter(t=>!t.bot).map(t=>`<option value="${t.id}" ${person===t.id?"selected":""}>Team ${esc(t.name)}</option>`).join("")}</select>`:""}
-  <span class="mode">${role==="host"?"Control room":role==="screen"?"Hall display":!local?esc(data.me.name):"Skip the wait to test a turn"}</span></div>
+  <span class="mode">${role==="host"?"Control room":role==="screen"?"Hall display":!local?esc(data.me.name):"Rehearsal · Restart to choose a round"}</span></div>
   <div class="line">${local&&role!=="screen"?button("setup","Restart","quiet"):""}${local&&role==="team"?controls(true):""}${role==="screen"?button("audio",sound?"Sound on":"Sound off","quiet")+button("full","Full screen","quiet"):""}</div></div>`;
  }
  function hero(){
@@ -148,6 +150,7 @@ export function start(transport){
     ${button("trade-"+i,!active()?"View":diff?"Edit":"Trade",diff?"edit":"trade")}</div>`
   }).join("");
   return `<section class="paper"><div class="bar split"><h2>Companies</h2><small>Prices in credits</small></div>
+  <div class="rules"><b>Trade any of the six companies</b><span>Up to 40 shares each</span></div>
   <div class="stock labels"><span>Company</span><span class="graph">Trend</span><span>Price</span><span class="shift">Move</span><span>Owned</span><span></span></div>${rows}</section>`
  }
  function challenge(){
@@ -165,20 +168,26 @@ export function start(transport){
   const t=data.me, o=t.order;
   if(done()){
    const rec=t.ledger.at(-1);
+   const difference=total(rec.changes,rec.after)-total(rec.changes,rec.prices);
+   const impact=!rec.changes.some(Boolean)?"You kept your holdings unchanged.":!difference?"Your trades had the same result as holding.":"Your trades left you "+fmt(Math.abs(difference))+" credits "+(difference>0?"ahead of":"behind")+(data.turn?" where you would be if you had kept your shares.":" a team that kept all its cash.");
+   const lines=rec.h.map((held,i)=>({i,impact:held*(rec.after[i]-rec.prices[i])})).filter(x=>x.impact!==0).sort((a,b)=>Math.abs(b.impact)-Math.abs(a.impact));
    return `<section class="paper pad"><small>After the bell</small><h2>${phase()==="final"?"Final score":"Turn complete"}</h2><div class="big">${fmt(t.first+rec.value+t.bonus+t.priorBonus)}</div>
    <p>${rec.ref?"Order "+esc(rec.ref.slice(0,8))+" settled.":"No order saved. Holdings unchanged."}</p>
-   ${tradeLines(rec.changes,rec.prices)}<p>Challenge points earned · ${rec.gain}</p>
+   <div class="bill">${lines.map(x=>`<div class="split"><span>${esc(companies[x.i][0])}</span>${money(x.impact)}</div>`).join("")}<div class="split"><b>Event profit / loss</b><b>${money(total(rec.h,rec.after)-total(rec.h,rec.prices))}</b></div></div>
+   <p>${impact}</p>${data.card.quiz?`<p>Challenge points · +${rec.gain}</p>`:""}
+   <details><summary>Your trades</summary>${tradeLines(rec.changes,rec.prices)}</details>
    ${button("tab-podium","View rankings","primary wide")}</section>`;
   }
-  const {cash,changes}=preview(t,draft,data.prices,data.turn);
+  const {cash,changes}=preview(t,draft,data.prices);
   const changed=changes.some(Boolean),dirty=(o?.h||t.h).some((x,i)=>x!==draft[i])||answer!==(o?.answer??null);
   return `<section class="paper pad ticket"><div class="split"><h2>Your order</h2>${button("undo","Undo edits","mutelink",!dirty)}</div>
    ${o?`<div class="saved">Saved · ${esc(o.ref.slice(0,8).toUpperCase())}${dirty?" · Changes pending":""}</div>`:""}
-   ${changed?tradeLines(changes,data.prices):`<p class="hint">${phase()==="brief"?"Read the headline together. Trading opens with the second bulletin.":"Select Trade beside a company to build your order. You can also hold your shares."}</p>`}
+   ${changed?tradeLines(changes,data.prices):`<p class="hint">${phase()==="brief"?"Read the headline together. Trading opens with the update.":"Choose Trade to buy or sell. You can use money from sales in this same order."}</p>`}
+   ${active()&&t.h.some(Boolean)&&draft.some(Boolean)?button("liquidate","Draft a sale of all shares","quiet wide"):""}
    <div class="bill"><div class="split"><span>Cash now</span><b>${fmt(t.cash)}</b></div><div class="split"><span>Order change</span>${money(cash-t.cash)}</div><div class="split"><b>Cash left</b><b>${fmt(cash)}</b></div></div>
    ${data.card.quiz?`<p>Challenge · ${answer===null?"Unanswered":"Option "+"ABC"[answer]}</p>`:""}
    ${button("review",active()?o&&!dirty?"Order saved ✓":o?"Review changes":changed?"Review order":"Review hold":"Trading closed","primary wide",!active()||(o&&!dirty))}
-   <p class="foot">Up to 40 shares per company. ${data.turn?"Change two companies this turn.":"Choose any companies this turn."} Your last saved order counts.</p>
+   <p class="foot">Edit as often as you like before the bell. Only your last saved order counts.</p>
    </section>`;
  }
  function wallet(){
@@ -272,7 +281,7 @@ export function start(transport){
   if(!$("#qty"))return;
   const btn=$('[data-act="apply"]');
   try{
-   const h=proposed(),v=preview(data.me,h,data.prices,data.turn);
+   const h=proposed(),v=preview(data.me,h,data.prices);
    $("#math").textContent="You’ll own "+h[edit]+" shares · "+fmt(v.cash)+" credits left";btn.disabled=false;
   }catch(e){$("#math").textContent=e.message;btn.disabled=true}
  }
@@ -301,7 +310,7 @@ export function start(transport){
    <li>Read the news. Tap any company for clues.</li><li>Choose <b>Trade</b>, set the number and update your order. Answer a challenge if one appears.</li>
    <li>Review and save before time runs out. You can replace your saved order while trading is open.</li>
    <li>${local?"Press Reveal prices to skip the wait. Switch to Organizer for full controls.":"Wait for the organizer to reveal prices."}</li></ol>
-   <p>Maximum 40 shares per company. After the first event, change up to two companies at a time. No order means hold. Practice resets. Each day starts fresh.</p><p>Both closing values count, plus 100 per correct answer. Ties favour more correct answers, then the stronger lower day. All news is fictional.</p>${button("cancel","Got it","primary wide")}`);
+   <p>Trade <b>any or all six companies</b> each event. Own up to <b>40 shares per company</b>. Sell shares to fund purchases in the same order. A draft sale of all shares lets you start your order from cash. You still need to save it.</p><p>Both rounds begin with one simple story. On Day 2, events 2–6 have an update before trading. You can change your answers and trades until time runs out. No order means hold. Practice resets. Each day starts fresh.</p><p>Both closing values count, plus 100 per correct answer. Ties favour more correct answers, then the stronger lower day. All news is fictional.</p>${button("cancel","Got it","primary wide")}`);
    if(op==="refresh")return refresh(true);
    if(op==="mode"&&local){role=arg;tab="market";return refresh(true)}
    if(op==="tab"){tab=arg;render();$("nav")?.scrollIntoView({block:"nearest"});return}
@@ -314,14 +323,17 @@ export function start(transport){
    }
    if(op==="qty"){
     $("#qty").value=i;
-    if(i===40)while(+$("#qty").value>0){try{preview(data.me,proposed(),data.prices,data.turn);break}catch{$("#qty").value--}}
+    if(i===40)while(+$("#qty").value>0){try{preview(data.me,proposed(),data.prices);break}catch{$("#qty").value--}}
     return math()
    }
-   if(op==="apply"){draft=proposed();dialog.close();render();if(globalThis.innerWidth<791)$(".ticket")?.scrollIntoView({block:"nearest"});notify("Draft updated. Review and save your order.");return}
+   if(op==="apply"){const next=proposed();preview(data.me,next,data.prices);draft=next;dialog.close();render();if(globalThis.innerWidth<791)$(".ticket")?.scrollIntoView({block:"nearest"});notify("Draft updated. Review and save your order.");return}
    if(op==="answer"){answer=i;render();if(globalThis.innerWidth<791)$(".ticket")?.scrollIntoView({block:"nearest"});return}
+   if(op==="liquidate"&&active()){
+    draft=data.me.h.map(()=>0);render();notify("Draft only. Choose new shares or use Undo edits.");return;
+   }
    if(op==="undo"){draft=(data.me.order?.h||data.me.h).slice();answer=data.me.order?.answer??null;render();return}
    if(op==="review"){
-    const {changes,cash}=preview(data.me,draft,data.prices,data.turn);
+    const {changes,cash}=preview(data.me,draft,data.prices);
     return modal("Review order",tradeLines(changes,data.prices)+`<p>Cash after trades · ${fmt(cash)} credits</p>
     ${data.card.quiz?`<p>${answer===null?"No answer selected. This earns zero bonus.":"Answer · "+esc(data.card.quiz[1][answer])}</p>`:""}
     <p>This replaces any earlier order for this event.</p>${button("submit","Save order","primary wide")}`)
@@ -347,7 +359,7 @@ export function start(transport){
    }
    if(op==="check"){
     const t=data.teams[i];
-    return modal(esc(t.name),`<p>Cash · ${fmt(t.cash)} credits</p><p>${t.h.map((n,i)=>companies[i][0]+" "+n).join(" · ")}</p><h3>Pending order</h3>${t.order?tradeLines(preview(t,t.order.h,data.prices,data.turn).changes,data.prices)+`<small>${esc(t.order.ref)}</small>`:"No order"}`)
+    return modal(esc(t.name),`<p>Cash · ${fmt(t.cash)} credits</p><p>${t.h.map((n,i)=>companies[i][0]+" "+n).join(" · ")}</p><h3>Pending order</h3>${t.order?tradeLines(preview(t,t.order.h,data.prices).changes,data.prices)+`<small>${esc(t.order.ref)}</small>`:"No order"}`)
    }
    if(op==="results")csv([["Rank","Team","Current value","Previous day","Bonus","Score"],...data.board.map(t=>[t.rank,t.name,t.value,t.first,t.bonus,t.score])],"BYES-standings");
    if(op==="audit")csv([["Time UTC","Action","Round","Event","Team","Ref","Target shares","Answer"],...data.audit.map(r=>[new Date(r.time).toISOString(),r.action,r.round,r.turn+1,r.team,r.ref,r.h,r.answer])],"BYES-audit");

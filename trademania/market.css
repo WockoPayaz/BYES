@@ -147,3 +147,7 @@ input:not([type=checkbox]),textarea,label select{display:block;width:100%;font:i
  footer{flex-direction:column;text-align:center;font-size:11px}
 }
 @media(max-width:380px){.stock{grid-template-columns:1.7fr .6fr .95fr 52px}.shift{display:none}.stats small{font-size:11px}.ribbon button{padding:7px}.clock small{letter-spacing:.5px}}
+
+.rules{display:flex;flex-wrap:wrap;gap:5px 16px;align-items:center;justify-content:space-between;padding:12px 21px;background:#f6e9d9;border-block:1px solid #eddbc5;color:#663817;font-size:15px}
+.rules span{font-weight:600}
+@media(max-width:650px){.ribbon .line{flex-wrap:wrap}.ribbon .mode{font-size:12px}.rules{padding:11px;font-size:14px}.pad{padding:16px}.stock .num em{display:block;font-size:11px}.ribbon .line:has(.primary) button:first-child{margin-right:auto}.kicker{min-width:0}}

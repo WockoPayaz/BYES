@@ -8,18 +8,17 @@ export function validateDeck(d){
  d.forEach((round,r)=>{
   check(Array.isArray(round)&&round.length===(r?6:2),"Use two practice events and six events per round.");
   check(round.filter(c=>c.quiz).length===(r?3:0),"Three challenges are required on each scored day.");
-  round.forEach(c=>{
-   check([c.title,c.news,c.why,c.update].every(x=>typeof x==="string"&&x.length<600)&&c.title.trim()&&c.news.trim()&&c.why.trim()&&!!c.update.trim()===(r===2),"Check the text, explanation and second bulletin.");
+  round.forEach((c,i)=>{
+   check([c.title,c.news,c.why,c.update].every(x=>typeof x==="string"&&x.length<600)&&c.title.trim()&&c.news.trim()&&c.why.trim()&&(r===2?i===0||!!c.update.trim():!c.update.trim()),"Check the text, explanation and second bulletin.");
    check(Array.isArray(c.moves)&&c.moves.length===6&&c.moves.every(x=>Number.isInteger(x)&&x%3===0&&Math.abs(x)<=(r===2?9:6)),"Use six price changes in steps of three.");
    if(c.quiz)check(Array.isArray(c.quiz)&&c.quiz.length===3&&typeof c.quiz[0]==="string"&&Array.isArray(c.quiz[1])&&c.quiz[1].length===3&&c.quiz[1].every(x=>typeof x==="string"&&x.trim())&&[0,1,2].includes(c.quiz[2]),"Check the challenge and its three choices.");
   });
  });
  return d;
 }
-export function preview(t,h,p,turn){
+export function preview(t,h,p){
  check(Array.isArray(h)&&h.length===6&&h.every(x=>Number.isInteger(x)&&x>=0&&x<=40),"Keep between 0 and 40 whole shares of each company.");
  const changes=h.map((x,i)=>x-t.h[i]);
- check(!turn||changes.filter(Boolean).length<=2,"Only two companies can change after the opening event.");
  const cash=t.cash-total(changes,p);
  check(cash>=0,"You need "+(-cash)+" more credits. Reduce a purchase or sell shares.");
  return {cash,changes};
@@ -38,13 +37,13 @@ export function create(deck,names,round=0,now=Date.now(),seconds=360){
  validateDeck(deck);
  check(names.length>0&&names.length<=150&&new Set(names.map(t=>t.id)).size===names.length,"Choose 1 to 150 different teams.");
  check([0,1,2].includes(round)&&[30,60,120,360].includes(seconds),"Invalid session settings.");
- const s={id:crypto.randomUUID(),version:1,deck,round,turn:0,seconds,prices:zeros().fill(100),history:[],audit:[],teams:names.map(({id,name,bot})=>({id,name,bot:!!bot,h:zeros(),cash:10000,bonus:0,first:0,priorBonus:0,ledger:[],order:null}))};
+ const s={id:crypto.randomUUID(),version:1,deck,round,turn:0,seconds,prices:zeros().fill(100),history:[],audit:[],teams:names.map(({id,name,bot,plays})=>({id,name,bot:!!bot,...(bot&&plays?{plays}:{}),h:zeros(),cash:10000,bonus:0,first:0,priorBonus:0,ledger:[],order:null}))};
  begin(s,now);
  s.audit.push({time:now,action:"Start",round,turn:0});
  return s;
 }
 function begin(s,now){
- s.phase=s.round===2?"brief":"open";
+ s.phase=s.round===2&&s.deck[2][s.turn].update.trim()?"brief":"open";
  s.deadline=s.phase==="open"?now+s.seconds*1000:0;
  s.left=0;
 }
@@ -57,15 +56,25 @@ export function submit(s,t,cmd,now){
  check(cmd.previous===(prev?.ref||""),"Another order was saved. Refresh and review it.");
  check(typeof cmd.ref==="string"&&/^[a-f0-9-]{36}$/.test(cmd.ref),"Invalid order reference.");
  check(cmd.answer===null||(!!card.quiz&&[0,1,2].includes(cmd.answer)),"Choose an available answer.");
- preview(t,cmd.h,s.prices,s.turn);
+ preview(t,cmd.h,s.prices);
  return t.order={ref:cmd.ref,h:[...cmd.h],answer:cmd.answer,time:now};
 }
 function auto(s,t,i){
+ const strategy=t.plays?.[s.round]?.[s.turn];
+ if(strategy){
+  let cash=t.cash+total(t.h,s.prices);
+  const h=zeros();
+  for(const j of strategy.choices){
+   h[j]=Math.min(strategy.size,Math.floor(cash/s.prices[j]));
+   cash-=h[j]*s.prices[j];
+  }
+  return {ref:crypto.randomUUID(),h,answer:strategy.answer,time:s.deadline-1};
+ }
  const h=t.h.slice(),j=(i*3+s.turn)%6;
  h[j]=s.turn&&h[j]?0:10+i%4*5;
  if(s.turn)h[(j+3)%6]=0;
- try{preview(t,h,s.prices,s.turn)}catch{return null}
- return {ref:crypto.randomUUID(),h,answer:i%3,time:s.deadline-1};
+ try{preview(t,h,s.prices)}catch{return null}
+ return {ref:crypto.randomUUID(),h,answer:s.deck[s.round][s.turn].quiz?i%3:null,time:s.deadline-1};
 }
 export function control(s,cmd,now){
  check(cmd.session===s.id&&cmd.version===s.version,"The market changed. Refresh before continuing.");
@@ -84,7 +93,7 @@ export function control(s,cmd,now){
   const prices=s.prices.map((p,i)=>p+card.moves[i]);
   s.teams.forEach((t,i)=>{
    const o=t.order||(t.bot?auto(s,t,i):null);
-   const h=o?.h||t.h, {cash,changes}=preview(t,h,s.prices,s.turn);
+   const h=o?.h||t.h, {cash,changes}=preview(t,h,s.prices);
    const gain=card.quiz&&o?.answer===card.quiz[2]?100:0;
    const value=cash+total(h,prices);
    t.ledger.push({round:s.round,turn:s.turn,ref:o?.ref||"",time:o?.time||null,answer:o?.answer??null,changes,cash,h,prices:s.prices,after:prices,gain,value});
