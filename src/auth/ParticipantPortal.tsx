@@ -242,6 +242,9 @@ export function ParticipantPortal({
                       View notifications ({unread} unread)
                     </a>
                   )}
+                  {app.state === "confirmed" && import.meta.env.VITE_PROD_TRADEMANIA === "true" && (
+                    <a className="primary" href="/trademania/?match=1">Open Trademania</a>
+                  )}
                   {app.state === "confirmed" && (
                     <button
                       className="primary"

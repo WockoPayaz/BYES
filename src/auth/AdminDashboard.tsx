@@ -147,6 +147,9 @@ export function AdminDashboard({
           </select>
         </label>
       </div>
+      {admin && import.meta.env.VITE_PROD_TRADEMANIA === "true" && (
+        <a className="primary" href="/admin/trademania/?match=1">Trademania control room</a>
+      )}
       <nav aria-label="Administration">
         {tabs.map(([key, label]) => (
           <button key={key} aria-current={tab === key ? "page" : undefined} onClick={() => navigate(key)}>
