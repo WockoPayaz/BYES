@@ -3,7 +3,7 @@ import QRCode from "qrcode";
 import {client} from "./config";
 import {price,summit} from "../event";
 
-export type Pass = {team:string;registration:string;fee:number;confirmed:string;token:string;members:{name:string;leader:boolean}[]};
+export type Pass = {observer?:boolean;team:string;registration:string;fee:number;confirmed:string;token:string;members:{name:string;leader:boolean}[]};
 
 export async function renderPass(d:Pass){
  const pdf=await PDFDocument.create();
@@ -37,14 +37,20 @@ export async function renderPass(d:Pass){
  const scale=Math.min(84/logo.width,60/logo.height);
  c.drawImage(logo,40,23,logo.width*scale,logo.height*scale);
  line("BALOCHISTAN YOUTH ENTREPRENEURSHIP SUMMIT",151,52,10,mono,copper);
- line("Official admission pass",40,126,46,serif,paper);
+ line(d.observer?"Solo observer pass":"Official admission pass",40,126,46,serif,paper);
  line("REGISTRATION ID",40,188,10,mono,red);
  line(d.registration,40,216,22,mono);
- line("TEAM",40,251,10,mono,red);
- name(d.team,40,282,350,20);
+ line(d.observer?"OBSERVER":"TEAM",40,251,10,mono,red);
+ name(d.observer?d.members[0].name:d.team,40,282,350,20);
  const qr=await QRCode.toCanvas(d.token,{margin:4,scale:12,errorCorrectionLevel:"M"});
  c.imageSmoothingEnabled=false;c.drawImage(qr,408,171,145,145);c.imageSmoothingEnabled=true;
  rect(40,329,515,1,ink);
+ if(d.observer){
+  line("ADMISSION FOR ONE",40,371,11,mono,red);
+  line("Balochistan Youth",40,446,46,serif);
+  line("Entrepreneurship Summit",40,500,46,serif);
+  line("Quetta · "+summit.year,40,551,18);
+ } else {
  line("REGISTERED PARTICIPANTS",40,354,10,mono,red);
  d.members.forEach((m,i)=>{
   const y=389+i*45;
@@ -53,6 +59,7 @@ export async function renderPass(d:Pass){
   if(m.leader)line("LEADER",504,y,10,mono,red);
   rect(40,y+19,515,.55,"#bcae9b");
  });
+ }
  rect(40,612,515,57,ink);
  line("PAYMENT VERIFIED",55,634,10,mono,copper);
  line(price(d.fee),55,657,16,sans,paper);
@@ -62,7 +69,7 @@ export async function renderPass(d:Pass){
  if (summit.venue) line(summit.venue,310,713,23,serif,ink,245);
  rect(40,736,515,1,ink);
  line("Present this pass on your phone or in print at the registration desk",40,765,13);
- line("when collecting participant ID cards. Keep your team’s QR code private.",40,785,13);
+ line(d.observer?"for observer check-in. Keep your QR code private.":"when collecting participant ID cards. Keep your team’s QR code private.",40,785,13);
  rect(0,h-9,w,9,red);
  const image=await pdf.embedJpg(sheet.toDataURL("image/jpeg",.97));
  page.drawImage(image,{x:0,y:0,width:w,height:h});
@@ -73,7 +80,10 @@ export async function renderPass(d:Pass){
 export async function downloadPass(team:string){
  const {data,error}=await client!.rpc("admission",{operation:"pass",lookup:team});
  if(error||!data)throw Error("Pass unavailable");
- const pass=data as unknown as Pass;
+ return savePass(data as unknown as Pass);
+}
+
+export async function savePass(pass:Pass){
  const link=document.createElement("a");
  link.href=URL.createObjectURL(await renderPass(pass));
  link.download=pass.registration+"-admission.pdf";link.click();

@@ -4,6 +4,7 @@ import { client } from "./config";
 import { price } from "../event";
 
 type Team = {
+  observer?: boolean;
   registration: string;
   team: string;
   fee: number;
@@ -79,7 +80,7 @@ function Camera({ finish }: { finish: (token: string) => void }) {
             });
             if (code) {
               if (
-                !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(
+                !/^(?:OBS-)?[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(
                   code.data,
                 )
               ) {
@@ -143,7 +144,9 @@ export function CheckIn() {
       value: lookup,
     };
     try {
-      const { data, error } = member_id
+      const { data, error } = /^OBS-/i.test(lookup)
+        ? await client!.rpc("observer_admission", { operation, lookup: lookup.toUpperCase(), member_id })
+        : member_id
         ? await client!.rpc("admission", { operation, lookup, member_id })
         : await client!.rpc("event_day", { operation, term: lookup });
       if (error || !data) throw Error(error?.message);
@@ -168,6 +171,8 @@ export function CheckIn() {
           "The attendance or card record has changed. Reload the team before taking further action.",
         "Invalid pass QR":
           "Invalid QR code. Scan an official BYES pass or enter its registration ID.",
+        "Verified payment required":
+          "Unable to verify this observer pass. Check the ID and payment status.",
         "Registration ID not found":
           "Registration ID not found. Check the ID or search by name.",
         "Confirmed registration and verified payment required":
@@ -263,11 +268,11 @@ export function CheckIn() {
                     ? "Checked in · " + time(m.arrived) + " PKT"
                     : "Absent"}
                 </div>
-                <div>
+                {!team.observer && <div>
                   {m.collected
                     ? "ID card collected · " + time(m.collected) + " PKT"
                     : "ID card not collected"}
-                </div>
+                </div>}
               </div>
               {!m.arrived ? (
                 <button
@@ -277,7 +282,7 @@ export function CheckIn() {
                   Check in {m.name}
                 </button>
               ) : (
-                !m.collected && (
+                !team.observer && !m.collected && (
                   <button
                     className="primary"
                     disabled={busy}

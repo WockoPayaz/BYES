@@ -11,6 +11,15 @@ Use your assigned Google account at `/admin/` and complete the authenticator che
 - **Test deletion.** Use only for an identified synthetic registration. Check the registration ID and any financial history, enter the exact confirmation ID, supply a reason and confirm the test-only statement. Check the completion message for pending private-file cleanup. Refer any genuine application or possible refund to the organizer.
 - **Account trouble.** Contact the named recovery custodian through the organizer's verified channel. Keep authenticator secrets and recovery codes private.
 
+## Solo observers
+
+Send observers to [the guest registration form](https://www.balochistanyes.site/registration/?type=observer). The fee is PKR 2,000. The form accepts one registration per email address. A repeat submission leaves the original details intact. Observer registrations follow the same deadline as team applications and are separate from team seat counts.
+
+1. Registration Officers open **Observers** and select **Awaiting payment**. Click the observer’s email address to open a draft with their observer ID. Include the approved bank instructions and ask the observer to quote the ID when identifying their transfer. Avoid requesting receipt images by email.
+2. Finance Officers find the ID in **Observers** and select **Verify payment**. Check the credit against bank records and enter its reference and amount. Only confirm a matching PKR 2,000 credit.
+3. Registration Officers select **Ready to email**, download the PDF, check the name and ID, then attach it to an email to that observer. Choose **Mark as emailed** after sending. This button records the action. It does not send an email. Super Admins can perform both roles.
+4. At **Check-in**, scan the PDF or use **Look up ID** with the full `OBS-` code. Check the displayed name and record attendance once. Observer passes do not require a team ID card.
+
 ## Registration Officer
 
 1. Open **Applications** or **Review queue**. Search for the code or team, expand filters as needed and check the state. Claim a team when taking responsibility for leader outreach. The claim coordinates contact.

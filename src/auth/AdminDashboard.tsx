@@ -1,6 +1,7 @@
 import { Academics } from "./Academics";
 import { useEffect, useState } from "react";
 import { CheckIn } from "./CheckIn";
+import { Observers } from "./Observers";
 import { Communications } from "./Communications";
 import { AdminDetail } from "./AdminDetail";
 import { RetryPurgeFiles } from "./TestPurge";
@@ -58,7 +59,7 @@ export function AdminDashboard({
   const activeFilters = [filters.size, filters.pricing, filters.from, filters.until].filter(Boolean).length;
   const tabs = [
     ...(academics ? [["academics","Study resources"],["itinerary","Itinerary"]] : []),
-    ...(management ? [["applications", "Applications"], ["claimed", "My claimed teams"]] : []),
+    ...(management ? [["applications", "Applications"], ["observers", "Observers"], ["claimed", "My claimed teams"]] : []),
     ...(canCheck ? [["check-in", "Check-in"]] : []),
     ...(admin || assigned.includes("finance_officer") ? [["finance", "Finance"]] : []),
     ...(review ? [["queue", "Review queue"]] : []),
@@ -69,12 +70,7 @@ export function AdminDashboard({
   const claims = useTeamContacts(page?.rows.map(r => r.id) ?? [], false, management && (tab === "applications" || tab === "queue") && !id);
   useEffect(() => {
     if (
-      !management || tab === "academics" || tab === "itinerary" || tab === "check-in" || tab === "claimed" ||
-      tab === "staff" ||
-      tab === "edition" ||
-      tab === "communications" ||
-      tab === "bank" ||
-      tab === "finance" ||
+      !management || !["applications", "queue"].includes(tab) ||
       id
     )
       return;
@@ -93,12 +89,7 @@ export function AdminDashboard({
   }, [management, tab, id, attempt]);
   useEffect(() => {
     if (
-      !management || tab === "academics" || tab === "itinerary" || tab === "check-in" || tab === "claimed" ||
-      tab === "staff" ||
-      tab === "edition" ||
-      tab === "communications" ||
-      tab === "bank" ||
-      tab === "finance" ||
+      !management || !["applications", "queue"].includes(tab) ||
       id
     )
       return;
@@ -156,6 +147,8 @@ export function AdminDashboard({
       </nav>
       {academics && (tab === "academics" || tab === "itinerary") ? <Academics key={tab} itinerary={tab === "itinerary"} /> : tab === "check-in" && canCheck ? <CheckIn /> : tab === "communications" ? (
         <Communications />
+      ) : tab === "observers" && management ? (
+        <Observers organizer={review} finance={admin || assigned.includes("finance_officer")} />
       ) : tab === "claimed" ? (
         <MyClaimedTeams userId={userId} admin={admin} />
       ) : tab === "finance" ? (

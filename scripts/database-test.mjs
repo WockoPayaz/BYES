@@ -72,6 +72,8 @@ try {
   assert.equal((await query("select member from byes_private.proof_queue where object_id=$1",[pending])).rows[0].member,null);
   await query("select public.proof_operation('collected',object_key=>$1)",[pending]);
   await query(await readFile("scripts/academics-transaction.sql", "utf8"));
+  await query(await readFile("scripts/observer-transaction.sql", "utf8"));
+  console.log("Observer intake, duplicates, role separation, payment, pass and check-in passed.");
   await query(await readFile("scripts/registration-transaction.sql", "utf8"));
   await query(await readFile("scripts/admin-transaction.sql", "utf8"));
   await query(await readFile("scripts/finance-transaction.sql", "utf8"));

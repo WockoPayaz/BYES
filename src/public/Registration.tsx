@@ -1,11 +1,14 @@
 import { Register, useRegistrationOpen } from "../components/Summit";
 import { accountsEnabled, project, publishableKey } from "../accountConfig";
 import { useEffect, useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ObserverRegistration } from "./ObserverRegistration";
 import {
   available,
   cutoffs,
   dateLabel,
+  observerFee,
+  observerUrl,
   price,
   registrationPhase,
   summit as e,
@@ -140,6 +143,7 @@ function RegistrationProgress() {
 }
 
 export function RegistrationStrip() {
+  const open = useRegistrationOpen();
   return (
     <section id="entry" className="registration-strip" aria-labelledby="strip-title">
       <div className="wrap strip-grid">
@@ -150,7 +154,7 @@ export function RegistrationStrip() {
             under.
           </p>
           <a href="/registration/">Requirements and team calculator</a>
-          <div className="entry-actions"><Register /></div>
+          <div className="entry-actions"><Register>Register Your Team</Register></div>
         </div>
         <dl className="strip-fees">
           <div>
@@ -170,6 +174,16 @@ export function RegistrationStrip() {
         </dl>
         <Countdown />
         <RegistrationProgress />
+      </div>
+      <div className="wrap observer-strip">
+        <div>
+          <h2>Solo observer</h2>
+          <p>Watch the summit without a team or an account. Get your pass by email.</p>
+        </div>
+        <strong>{price(observerFee)}</strong>
+        <a href={observerUrl} className="cta">
+          {open ? "Register as an observer" : "Observer details"} <ArrowUpRight size={18} />
+        </a>
       </div>
     </section>
   );
@@ -229,13 +243,30 @@ function FeeCalculator() {
   );
 }
 export function RegistrationPage() {
+  const observer = new URLSearchParams(location.search).get("type") === "observer";
   const open = useRegistrationOpen();
   return (
     <>
-      <section className="reg-title wrap">
+      <div className={observer ? "wrap entry-choice observer-choice" : "wrap entry-choice"}>
         <a href="/" className="back-link">
           <ArrowLeft size={16} /> Back to the summit
         </a>
+        <nav aria-label="Registration type">
+          <a href="/registration/" aria-current={!observer ? "page" : undefined}>Team entry</a>
+          <a href={observerUrl} aria-current={observer ? "page" : undefined}>
+            Solo observer <span>{price(observerFee)}</span>
+          </a>
+        </nav>
+      </div>
+      {observer ? <ObserverRegistration open={open} /> : <TeamRegistration open={open} />}
+    </>
+  );
+}
+
+function TeamRegistration({ open }: { open: boolean }) {
+  return (
+    <>
+      <section className="reg-title wrap">
         <p className="mono">BYES / {e.eventDates}</p>
         <h1>
           Team <em>registration.</em>

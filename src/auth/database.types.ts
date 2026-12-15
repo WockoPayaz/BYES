@@ -403,6 +403,9 @@ export type Database = {
         Returns: Json
       }
       event_day: { Args: { operation: string; term?: string }; Returns: Json }
+      register_observer: { Args: { full_name: string; email: string; phone: string }; Returns: string }
+      observer_admin: { Args: { operation: string; params: Json }; Returns: Json }
+      observer_admission: { Args: { lookup: string; member_id?: string; operation: string }; Returns: Json }
       admission: {
         Args: { lookup: string; member_id?: string; operation: string }
         Returns: Json

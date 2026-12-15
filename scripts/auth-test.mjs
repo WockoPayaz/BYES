@@ -6,6 +6,7 @@ import { existsSync } from "node:fs";
 import { chromium } from "playwright";
 import { createServer } from "vite";
 import { registrationFixture, checkWizard } from "./registration-browser.mjs";
+import { checkGuest, checkObserverStaff } from "./observer-browser.mjs";
 
 // Owned loopback fixture. All Auth and Data API traffic is intercepted in the browser.
 const api = "http://127.0.0.1:55439";
@@ -85,6 +86,7 @@ try {
     if (url.pathname.endsWith("/my_staff_roles"))
       return json(officer ? ["registration_officer"] : staff ? ["event_staff"] : []);
     if (url.pathname.endsWith("/team_contact")) return json([]);
+    if (/\/(study_resources|itinerary_sessions)$/.test(url.pathname)) return json([]);
     if (url.pathname.endsWith("/admin_read")) {
       if (req.postDataJSON().operation === "summary")
         return json({applications: 1, participants: 3, confirmed: 0, reserved: 0, available: 298, pending: 0, early: 0, regular: 0, statuses: {draft: 1}});
@@ -135,6 +137,8 @@ try {
       return registration.handle(route);
     throw Error("Unexpected fixture endpoint " + url.pathname);
   });
+  const observers = process.argv.includes("--observers");
+  if (observers) await checkGuest(p, origin, api);
   await p.goto(origin + "/admin/");
   await p.waitForURL("**/login/?next=*");
   await p.goto(origin + "/login/?next=https://example.invalid/");
@@ -150,6 +154,10 @@ try {
   await p.waitForURL(origin + "/portal/");
   await p.getByText("You are signed in.", { exact: false }).waitFor();
   assert(exchange);
+  if (observers) {
+    await checkObserverStaff(p, origin, api);
+    await p.goto(origin + "/portal/");
+  }
   if (wizardTest) {
     await checkWizard(p, registration, async () => {
       await p.getByRole("button", { name: "Sign out" }).click();
