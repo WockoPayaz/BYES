@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="referrer" content="no-referrer">
+<title>Trademania · BYES playtest</title>
+<link rel="stylesheet" href="/play/0ea6af66bf0a99489bdd40581073f77a/market.css">
+</head><body>
+<div id="lobby">
+ <main class="welcome">
+  <div class="welcomeBrand"><b>B<span class="tie">Y</span>ES</b> <span>Private playtest</span></div>
+  <div class="intro">
+   <div class="kicker">Trading simulation &nbsp; / &nbsp; 2 rounds</div>
+   <h1>Trademania</h1>
+   <p>Start with 10,000 credits. Follow the news, trade six companies and see who finishes ahead.</p>
+  </div>
+  <section id="options" class="choices">
+   <div><h2>Play with a friend</h2><p>Invite one player on another device. You both trade. You control the clock and reveal prices.</p>
+   <button class="primary wide" id="create">Create a room <span aria-hidden="true">→</span></button></div>
+   <div><h2>Play solo</h2><p>Try the market against simulated teams. Explore the organizer and projector views at your own pace.</p>
+   <button class="quiet wide" id="solo">Start solo</button></div>
+  </section>
+  <section id="waiting" class="pad" hidden>
+    <div class="split"><h2 id="roomTitle">Your room</h2><span class="badge" id="self"></span></div>
+    <p class="status" id="status" role="status">Connecting…</p>
+    <div id="invitearea" hidden>
+     <label for="invite">Send this link to your friend</label>
+     <div class="copyline"><input id="invite" readonly autocomplete="off" spellcheck="false"><button id="copy" class="primary">Copy invite</button></div>
+     <p class="foot">Keep this tab open. Anyone with this invite can play as Falcons.</p>
+     <div class="pairselect">
+     <label>Start with<select id="stage"><option value="1">Round 1 · Night race</option><option value="0">Practice · Two turns</option><option value="2">Round 2 · Island route</option></select></label>
+     <label>Time per event<select id="window"><option value="360">6 minutes</option><option value="120">2 minutes</option><option value="60">60 seconds</option></select></label>
+     </div>
+     <button class="primary wide" id="begin" disabled>Start together</button>
+    </div>
+    <button class="quiet wide" id="leave">Back to play options</button>
+  </section>
+  <div class="welcomeFoot">Fictional news &amp; prices · No real money · No account needed</div>
+ </main>
+</div>
+<div id="pair" hidden><div class="wrap split"><span id="presence" role="status"></span><div class="line" id="pairActions"><button id="again">Copy invite</button><button id="restart">New game</button></div></div></div>
+<div id="app"></div><dialog id="sheet"></dialog><div id="toast" role="status"></div>
+<script type="module" src="/play/0ea6af66bf0a99489bdd40581073f77a/room.js"></script>
+</body></html>
