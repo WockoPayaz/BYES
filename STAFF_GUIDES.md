@@ -11,6 +11,21 @@ Use your assigned Google account at `/admin/` and complete the authenticator che
 - **Test deletion.** Use only for an identified synthetic registration. Check the registration ID and any financial history, enter the exact confirmation ID, supply a reason and confirm the test-only statement. Check the completion message for pending private-file cleanup. Refer any genuine application or possible refund to the organizer.
 - **Account trouble.** Contact the named recovery custodian through the organizer's verified channel. Keep authenticator secrets and recovery codes private.
 
+## Solo observers
+
+Send observers to [the guest registration form](https://www.balochistanyes.site/registration/?type=observer). The fee is PKR 2,000. The form accepts one registration per email address. A repeat submission leaves the original details intact. Observer registrations follow the same deadline as team applications and are separate from team seat counts.
+
+Observers enter their full name, email, phone and date of birth, choose CNIC, passport or B-form and upload a clear photo of that document. Institution is optional. Registration Officers and Super Admins can choose **View identity details** for an individual record. Check the photo against the entered details. Access is logged and the details hide after one minute or when switching tabs. Keep photos in the portal.
+
+For an observer who registered before the new fields were added, **View identity details** shows a private one-use link. Copy the link and send it only to that observer’s registered email before registration closes. They enter that same email and the missing details. The original payment status, contact details and pass remain unchanged. Never request ID photos by email.
+
+Include observer ID photos in the eligibility image cleanup 30 days after appeals conclude. The database administrator can clear `photo_ciphertext` for the applicable edition independently of registration and payment records. This cleanup is manual.
+
+1. Registration Officers open **Observers** and select **Awaiting payment**. Click the observer’s email address to open a draft with their observer ID. Include the approved bank instructions and ask the observer to quote the ID when identifying their transfer. Avoid requesting receipt images by email.
+2. Finance Officers find the ID in **Observers** and select **Verify payment**. Check the credit against bank records and enter its reference and amount. Only confirm a matching PKR 2,000 credit.
+3. Registration Officers select **Ready to email**, download the PDF, check the name and ID, then attach it to an email to that observer. Choose **Mark as emailed** after sending. This button records the action. It does not send an email. Super Admins can perform both roles.
+4. At **Check-in**, scan the PDF or use **Look up ID** with the full `OBS-` code. Check the displayed name and record attendance once. Observer passes do not require a team ID card.
+
 ## Registration Officer
 
 1. Open **Applications** or **Review queue**. Search for the code or team, expand filters as needed and check the state. Claim a team when taking responsibility for leader outreach. The claim coordinates contact.

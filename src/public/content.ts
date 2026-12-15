@@ -1,4 +1,4 @@
-import { dateLabel, price, summit as e, teamSize } from "../event";
+import { dateLabel, observerFee, price, summit as e, teamSize } from "../event";
 
 export const navLinks = [
   ["About", "about"],
@@ -55,6 +55,10 @@ export const faqs = [
     `Young people aged ${e.maxAge} or younger can apply as a team. There is no screening assessment. ${policies.capacity}`,
   ],
   [
+    "Can I attend on my own?",
+    `Yes. Register as a solo observer for ${price(observerFee)} to watch the summit without competing. You don’t need a team or an account. We’ll email you payment instructions and send your pass by email once we verify your payment.`,
+  ],
+  [
     "How is the age limit calculated?",
     `The maximum age is ${e.maxAge} inclusive. ${policies.ageBasis}`,
   ],
@@ -72,7 +76,7 @@ export const faqs = [
   ],
   [
     "What are the registration fees?",
-    `Early bird registration costs ${price(e.fees.early)} per participant. The regular fee is ${price(e.fees.regular)} per participant. ${policies.feeBasis}`,
+    `Solo observer passes cost ${price(observerFee)}. For teams, early bird registration costs ${price(e.fees.early)} per participant. The regular fee is ${price(e.fees.regular)} per participant. ${policies.feeBasis}`,
   ],
   [
     "When does early bird pricing end?",
@@ -83,7 +87,7 @@ export const faqs = [
     `Accepted documents are a ${ageDocumentsLabel}.`,
   ],
   [
-    "How will we pay?",
+    "How will our team pay?",
     "After eligibility approval, the leader receives an IBAN and makes one combined bank transfer. BYES manually verifies the payment before confirming registration.",
   ],
   ["Are payments refundable?", policies.refunds],

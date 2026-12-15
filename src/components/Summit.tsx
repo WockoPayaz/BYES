@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Instagram, Menu, X } from "lucide-react";
 import { navLinks } from "../public/content";
-import { available, cutoffs, summit } from "../event";
+import { available, cutoffs, observerUrl, summit } from "../event";
 
 export function Brand({ light = false }: { light?: boolean }) {
   return (
@@ -70,6 +70,7 @@ export function Nav({ reduced, changeMotion }: { reduced: boolean; changeMotion:
         <span className="nav-year mono">{summit.year}</span>
         <nav className="desktop-links" aria-label="Main navigation">
           {links}
+          <a className="observer-nav" href={observerUrl}>Solo observer</a>
           <InstagramLink />
           {motionControl}
         </nav>
@@ -94,6 +95,7 @@ export function Nav({ reduced, changeMotion }: { reduced: boolean; changeMotion:
         className="mobile-nav wrap"
       >
         {links}
+        <a href={observerUrl}>Solo observer</a>
         <InstagramLink handle />
         {motionControl}
       </nav>
@@ -101,7 +103,7 @@ export function Nav({ reduced, changeMotion }: { reduced: boolean; changeMotion:
   );
 }
 export function Register({
-  children = "Register Your Team",
+  children = "Register for BYES",
 }: {
   children?: string;
 }) {
@@ -145,6 +147,8 @@ export function Footer() {
               </a>
             ))}
             <a href="/registration/">Registration</a>
+            <a href={observerUrl}>Solo observer</a>
+            <a href="/privacy/">Privacy</a>
           </nav>
         </div>
       </div>

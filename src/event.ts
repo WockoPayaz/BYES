@@ -53,6 +53,8 @@ if (info) {
   });
 }
 export const teamSize = `${summit.team.min}–${summit.team.max}`;
+export const observerFee = 2000;
+export const observerUrl = "/registration/?type=observer";
 export const price = (amount: number) =>
   `${summit.currency} ${amount.toLocaleString("en-GB")}`;
 export function dateLabel(iso: string, year = true) {

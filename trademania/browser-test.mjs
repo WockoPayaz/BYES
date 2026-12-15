@@ -21,7 +21,7 @@ try{
    if(i===0)assert.match(await page.locator(".stats").innerText(),/10,060/);
    await click("next");
   }
-  await click("tab-podium");await click("mode-host");
+  await page.locator('nav [data-act="tab-podium"]').click();await click("mode-host");
   for(const key of ["results","audit","ledger"]){
    const download=page.waitForEvent("download");await click(key);assert.match((await download).suggestedFilename(),/csv$/);
   }

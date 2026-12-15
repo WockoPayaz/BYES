@@ -17,3 +17,5 @@ enroll_enabled = true
 verify_enabled = true
 [storage]
 enabled = true
+[functions.observer-registration]
+verify_jwt = false

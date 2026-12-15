@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { callbackUrl, client, destination } from "./config";
+import { observerUrl } from "../event";
 import { ParticipantPortal } from "./ParticipantPortal";
 import { AdminDashboard } from "./AdminDashboard";
 import type { Role } from "./adminData";
@@ -225,6 +226,9 @@ function Account() {
             <button disabled={busy} onClick={signIn}>
               {busy ? "Connecting to Google…" : "Continue with Google"}
             </button>
+          )}
+          {!staffLogin && (
+            <p>Attending on your own? <a href={observerUrl}>Register as a solo observer without signing in</a>.</p>
           )}
         </>
       ) : state === "failed" ? (

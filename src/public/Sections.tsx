@@ -259,7 +259,7 @@ export function Invitation() {
           alt=""
           loading="lazy"
         />
-        <Register />
+        <Register>Register Your Team</Register>
       </div>
     </section>
   );

@@ -400,3 +400,17 @@ caption {
   .check-in form,.check-in article { display:grid; grid-template-columns:minmax(0,1fr); gap:.55rem; }
   .attendance-overview li { display:grid; }
 }
+.observer-record {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+}
+.observer-record > div { flex: 1 1 20rem; min-width: 0; }
+.observer-record h3 { margin: 0 0 .4rem; }
+.observer-record button { margin-top: .75rem; }
+.observer-record input[type=checkbox] { width: 1rem; height: 1rem; }
+.observer-filters label { flex: 0 1 18rem; min-width: 0; }
+.observer-filters label + label { margin: 0; }

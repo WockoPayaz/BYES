@@ -1,3 +1,4 @@
+import { DocumentPreview } from "./DocumentPreview";
 import { useEffect, useState } from "react";
 import { client } from "./config";
 import { proofRequest, states } from "./registration";
@@ -17,8 +18,6 @@ function Preview({ id }: { id: string }) {
   const [open, setOpen] = useState(false);
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
-  const [angle, rotate] = useState(0);
-  const [zoom, setZoom] = useState(1);
   useEffect(() => {
     if (!open) return;
     let active = true,
@@ -56,8 +55,6 @@ function Preview({ id }: { id: string }) {
         className="primary"
         onClick={() => {
           setError("");
-          rotate(0);
-          setZoom(1);
           setOpen(!open);
         }}
       >
@@ -66,46 +63,7 @@ function Preview({ id }: { id: string }) {
       {error && <p role="alert">{error}</p>}
       {open &&
         (url ? (
-          <>
-            <div className="preview-tools">
-              <button
-                onClick={() => setZoom(Math.max(1, zoom - 0.5))}
-                disabled={zoom <= 1}
-              >
-                Zoom out
-              </button>
-              <span>{Math.round(zoom * 100)}%</span>
-              <button
-                onClick={() => setZoom(Math.min(3, zoom + 0.5))}
-                disabled={zoom >= 3}
-              >
-                Zoom in
-              </button>
-              <button onClick={() => rotate((angle + 90) % 360)}>
-                Rotate 90°
-              </button>
-            </div>
-            <div
-              className="review-image"
-              tabIndex={0}
-              aria-label="Scrollable identity document"
-            >
-              <div
-                style={{
-                  width: zoom * 100 + "%",
-                  aspectRatio: "1",
-                  display: "grid",
-                  placeItems: "center",
-                }}
-              >
-                <img
-                  src={url}
-                  alt="Private eligibility evidence"
-                  style={{ transform: "rotate(" + angle + "deg)" }}
-                />
-              </div>
-            </div>
-          </>
+          <DocumentPreview url={url} alt="Private eligibility evidence" />
         ) : (
           <p role="status">Opening private document…</p>
         ))}
