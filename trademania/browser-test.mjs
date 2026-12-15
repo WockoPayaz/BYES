@@ -23,7 +23,8 @@ try{
   }
   await page.locator('nav [data-act="tab-podium"]').click();await click("mode-host");
   for(const key of ["results","audit","ledger"]){
-   const download=page.waitForEvent("download");await click(key);assert.match((await download).suggestedFilename(),/csv$/);
+   const [download]=await Promise.all([page.waitForEvent("download"),page.locator('.paper [data-act="'+key+'"]').click()]);
+   assert.match(download.suggestedFilename(),/csv$/);
   }
   await click("mode-screen");await click("mode-team");await click("setup");await click("start");
   await page.getByText("The stadium sells out").waitFor();
