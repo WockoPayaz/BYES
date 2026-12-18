@@ -148,6 +148,7 @@ export function Footer() {
             ))}
             <a href="/registration/">Registration</a>
             <a href={observerUrl}>Solo observer</a>
+            <a href="/tradesmania/">Tradesmania demo</a>
             <a href="/privacy/">Privacy</a>
           </nav>
         </div>

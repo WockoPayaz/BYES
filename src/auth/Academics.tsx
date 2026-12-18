@@ -3,6 +3,7 @@ import { client } from "./config";
 import {
   categories,
   competitions,
+  displayCompetition,
   pdfBucket,
   savePdf,
   type Resource,
@@ -221,7 +222,7 @@ export function Academics({ itinerary }: { itinerary: boolean }) {
                 >
                   <option value="">Choose competition</option>
                   {competitions.map((c) => (
-                    <option key={c}>{c}</option>
+                    <option key={c} value={c}>{displayCompetition(c)}</option>
                   ))}
                 </select>
               </label>
@@ -298,10 +299,10 @@ export function Academics({ itinerary }: { itinerary: boolean }) {
       {!rows.length && <p>No entries to display.</p>}
       {rows.map((row) => (
         <article key={row.id}>
-          <h4>{row.title}</h4>
+          <h4>{displayCompetition(row.title)}</h4>
           <p>
             {"competition" in row
-              ? [row.competition, categories[row.category]]
+              ? [displayCompetition(row.competition || ""), categories[row.category]]
                   .filter(Boolean)
                   .join(" · ")
               : row.session_date +
@@ -335,7 +336,7 @@ export function Academics({ itinerary }: { itinerary: boolean }) {
                       row.pdf_path!,
                     );
                     if (error) throw error;
-                    savePdf(data, row.title);
+                    savePdf(data, displayCompetition(row.title));
                   })
                 }
               >

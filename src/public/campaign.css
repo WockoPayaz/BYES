@@ -1268,3 +1268,25 @@ html:has(.opening-sequence) {
   .expo-spread { grid-template-columns:minmax(0,1fr); gap:1.4rem; }
   .expo-spread figure { display:grid; grid-template-columns:6rem minmax(0,1fr); align-items:end; gap:1rem; }
 }
+
+.challenges .demo-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-top: 22px;
+}
+.challenges .demo-action a {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  padding: 13px 20px;
+  background: #a22720;
+  color: #fffaf0;
+  text-decoration: none;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.challenges .demo-action a:is(:hover,:focus-visible) { background: #751c16; }
+.challenges .demo-action span { font-size: 1.25em; }
+.challenges .demo-action small { font-size: .9rem; }

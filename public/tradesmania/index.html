@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tradesmania demo · BYES</title>
+<meta name="description" content="Practise Tradesmania at a fictional cycling festival in Quetta. Trade six companies, follow the news and see how your decisions play out. No sign-in needed.">
+<link rel="stylesheet" href="/tradesmania/market.css">
+</head>
+<body>
+<div id="app">
+<main class="intro">
+ <div class="split intro-top"><a href="/#modules">← Back to BYES</a><span class="badge">Solo demo</span></div>
+ <section class="cover">
+  <svg viewBox="0 0 800 325" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+   <defs><pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" stroke="#fff" fill="none" opacity=".075"/></pattern></defs>
+   <rect width="800" height="325" fill="url(#grid)"/>
+   <circle fill="#efb37c" cx="654" cy="132" r="66"/>
+   <path fill="#916452" d="M246 325 505 163 546 199 627 134 650 146 704 90 800 165V325"/>
+   <path fill="#c38c69" d="M505 163 468 242 546 199 524 227 627 134 590 205 650 146 636 185 704 90 676 192 462 325H246Z"/>
+   <path fill="#263c53" d="M77 325 315 213 411 264 535 196 621 220 751 119 800 150V325Z"/>
+   <path fill="#0d2036" d="M0 296 112 236 178 266 230 252 333 295 500 244 594 283 731 190 800 213V325H0Z"/>
+   <path fill="none" stroke="#ffd7a2" stroke-width="3" d="M0 306 115 257 203 290 363 263 423 267 529 209 606 230 754 106 800 112"/>
+   <g fill="#102643" stroke="#ffd7a2" stroke-width="3"><circle cx="115" cy="257" r="5"/><circle cx="363" cy="263" r="5"/><circle cx="529" cy="209" r="5"/><circle cx="606" cy="230" r="5"/><circle cx="754" cy="106" r="5"/></g>
+  </svg>
+  <div class="cover-text">
+   <div class="kicker">BYES &nbsp; / &nbsp; Quetta cycling festival</div>
+   <h1>Tradesmania</h1>
+   <p>5,000 jerseys. A mountain pass. A night ride.<br>Which companies will come out ahead?</p>
+  </div>
+ </section>
+ <section class="primer">
+  <h2>Your first trade</h2>
+  <p>You’re Team Phoenix. Start with <b>10,000 virtual credits</b> and compete against seven simulated teams. Each share you own earns you credits when its price goes up and loses you credits when it falls.</p>
+  <ol><li>Read the news and pick a company you think will gain.</li><li>Choose <b>Trade</b>, enter a quantity, then review and save your order.</li><li>Choose <b>Reveal prices</b> to see what happened. You can skip the wait.</li></ol>
+  <div class="launch"><button type="button" class="primary" data-act="play">Start demo →</button><span>6 events per round · 2 rounds<br>Pause or finish early at any time</span></div>
+ </section>
+ <p class="disclaimer">Fictional news and prices. No real money. Your demo score stays on this device and won’t count at BYES.</p>
+ <noscript>Enable JavaScript to play the demo.</noscript>
+</main>
+</div>
+<dialog id="sheet"></dialog><div id="toast" role="status"></div>
+<script type="module" src="/tradesmania/demo.js"></script>
+</body>
+</html>

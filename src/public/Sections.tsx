@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { categories, competitions, downloadPublished, usePublished, type Session } from "../academics";
+import { categories, competitions, displayCompetition, downloadPublished, usePublished, type Session } from "../academics";
 import { Plus } from "lucide-react";
 
 import { Register } from "../components/Summit";
@@ -95,8 +95,8 @@ export function Programme() {
                 {sessions.map((s) => (
                   <tr key={s.id}>
                     <td>{s.start_time.slice(0,5)}</td>
-                    <td>{s.title}</td>
-                    <td>{s.kind}</td>
+                    <td>{displayCompetition(s.title)}</td>
+                    <td>{displayCompetition(s.kind)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -135,14 +135,14 @@ export function Resources() {
           {downloadError && <p role="alert">{downloadError}</p>}
           {error ? <p role="status">Study resources unavailable. <button onClick={retry}>Retry</button></p> : rows.length ? (
             [...competitions, "General"].map(competition => {
-              const group = rows.filter(row => (row.competition || "General") === competition);
-              return group.length > 0 && <div key={competition}><h3>{competition}</h3><ul>
+              const group = rows.filter(row => displayCompetition(row.competition || "General") === displayCompetition(competition));
+              return group.length > 0 && <div key={competition}><h3>{displayCompetition(competition)}</h3><ul>
                 {group.map(row => <li key={row.id}>
-                  {row.url ? <a href={row.url}>{row.title}</a> : <button onClick={async () => {
+                  {row.url ? <a href={row.url}>{displayCompetition(row.title)}</a> : <button onClick={async () => {
                     try { setDownloadError(""); await downloadPublished(row); }
                     catch { setDownloadError("PDF download failed. Please try again."); }
-                  }}>Download {row.title} (PDF)</button>} · {categories[row.category]}
-                  {row.description && <p>{row.description}</p>}
+                  }}>Download {displayCompetition(row.title)} (PDF)</button>} · {categories[row.category]}
+                  {row.description && <p>{displayCompetition(row.description)}</p>}
                 </li>)}
               </ul></div>;
             })
@@ -266,9 +266,9 @@ export function Invitation() {
 }
 
 const challenges = [
-  ["CCX Trading: Investomania", "The market is yours.",
-    "Invest virtual capital in company stocks throughout the summit. React to economic news, market swings and simulated crises as you decide when to trade and how much risk to take.",
-    "An automated trading system tracks your transactions, portfolio value and live leaderboard position. The highest final portfolio value wins."],
+  ["Tradesmania", "The market is yours.",
+    "Start with 10,000 virtual credits. Read the news with your team and decide which of six companies to buy, sell or hold. No trading experience needed.",
+    "Your score combines the value of your cash and shares at the end of each round, plus 100 points for each correct challenge answer."],
   ["Marketing Madness", "Reimagine the brand.",
     "Run a marketing agency for an existing brand assigned to your team. Study its audience, then rethink its logo, slogan and visual identity. Build an advertising campaign around your marketing strategy.",
     "Pitch your work to professional judges who assess creativity, originality, practicality and presentation."],
@@ -290,7 +290,15 @@ export function Challenges() {
               <h3>{name}</h3>
               <em>{tagline}</em>
             </div>
-            <div><p>{task}</p><p>{result}</p></div>
+            <div>
+              <p>{task}</p><p>{result}</p>
+              {name === "Tradesmania" && (
+                <div className="demo-action">
+                  <a href="/tradesmania/">Play the Tradesmania demo <span aria-hidden="true">→</span></a>
+                  <small>Solo practice · No sign-in</small>
+                </div>
+              )}
+            </div>
           </article>
         ))}
       </section>

@@ -5,6 +5,10 @@ import { useEffect, useState } from "react";
 type Tables = Database["public"]["Tables"];
 export type Resource = Tables["study_resources"]["Row"];
 export type Session = Tables["itinerary_sessions"]["Row"];
+// Keep the stored competition key compatible with existing guides and uploads.
+export function displayCompetition(text: string) {
+  return text.replace(/\b(?:CCX Trading:\s*)?Investomania\b/gi, "Tradesmania");
+}
 export const competitions = ["Investomania", "Marketing Madness", "CartCraft"];
 export const categories: Record<string, string> = {
   guide: "Study guide",
@@ -70,5 +74,5 @@ export async function downloadPublished(row: Resource) {
     },
   );
   if (!response.ok) throw Error("The PDF could not be downloaded.");
-  savePdf(await response.blob(), row.title);
+  savePdf(await response.blob(), displayCompetition(row.title));
 }
