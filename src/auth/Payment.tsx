@@ -31,6 +31,7 @@ export type Transfer = {
   bank: Bank | null;
 };
 export type PaymentDetail = {
+  net?: number | null;
   bank: Bank | null;
   unit: number;
   total: number;
@@ -91,6 +92,11 @@ export function TransferHistory({
   const [error, setError] = useState("");
   return (
     <>
+      {detail.state === "confirmed" && detail.net != null && <>
+        <p>Net paid including manual adjustments · {price(detail.net)}</p>
+        {detail.total > detail.net && <p role="status">Extra payment due · {price(detail.total - detail.net)}. Contact BYES to settle. Added seats appear on the admission pass after settlement.</p>}
+        {detail.total < detail.net && <p role="status">Team credit · {price(detail.net - detail.total)}. Contact BYES for manual settlement.</p>}
+      </>}
       {detail.history.map((p) => (
         <section key={p.id} className="proof">
           <h4>
@@ -100,7 +106,7 @@ export function TransferHistory({
           <p>
             {p.paid_on} · Reference {p.reference}
           </p>
-          {p.amount !== detail.total && (
+          {p.verified == null && p.amount !== detail.total && (
             <p>Reported amount differs from the locked team fee.</p>
           )}
           {p.duplicate && (

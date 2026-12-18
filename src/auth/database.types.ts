@@ -373,6 +373,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      edit_roster: { Args: { params: Json }; Returns: undefined }
       admin_decide: {
         Args: { operation: string; params: Json }
         Returns: undefined

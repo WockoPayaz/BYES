@@ -49,6 +49,10 @@ export type Person = {
   history: Review[];
 };
 export type Detail = CaseRow & {
+  min_team: number;
+  max_team: number;
+  rate: number;
+  net: number | null;
   version: string;
   leader_email?: string | null;
   leader_phone?: string | null;

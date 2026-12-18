@@ -1,3 +1,4 @@
+import { Roster } from "./Roster";
 import { DocumentPreview } from "./DocumentPreview";
 import { useEffect, useState } from "react";
 import { client } from "./config";
@@ -204,6 +205,11 @@ export function AdminDetail({
               </div>
             ))}
           </dl>
+          {superAdmin && item.independent && !item.historical && !action && !error &&
+            <Roster key={item.version} item={item} saved={message => {
+              setFeedback(message);
+              reload(n => n + 1);
+            }} />}
           {item.members.length > 0 && <h3>Participant verification</h3>}
           {canReview && item.independent && item.state === "draft" && <p>Early eligibility review: if a saved identity document establishes that a participant is ineligible, you may reject the entire draft now. Do not reject incomplete information or an unreadable document alone.</p>}
           {!!item.members.length && (
