@@ -175,6 +175,19 @@ export async function checkObserverStaff(page, origin, api) {
   await page.getByLabel("Credit in PKR").fill("2000");
   await page.getByRole("checkbox").check();
   await button("Confirm payment").click();
+  await button("Generate WhatsApp pass").waitFor();
+  await page.evaluate(() => {
+    Object.defineProperty(navigator,"canShare",{configurable:true,value:({files}) => files[0].type==="application/pdf"});
+    Object.defineProperty(navigator,"share",{configurable:true,value:async ({files}) => {
+      window.sharedPass = [files[0].name,await files[0].slice(0,4).text()];
+    }});
+  });
+  await button("Generate WhatsApp pass").click();
+  await button("Share PDF").click();
+  await page.waitForFunction(() => window.sharedPass);
+  assert.deepEqual(await page.evaluate(() => window.sharedPass),[row.code+"-admission.pdf","%PDF"]);
+  assert.equal(new URL(await page.getByRole("link",{name:/Open WhatsApp chat/}).getAttribute("href")).pathname,"/923000000000");
+  assert.equal(row.sent_at,null);
   await button("Download pass").waitFor();
   await inspect(page,"staff");
   await page.setViewportSize({width:390,height:844});
@@ -187,8 +200,8 @@ export async function checkObserverStaff(page, origin, api) {
   assert.equal(pdf.getPageCount(),1);
   if (output) await file.saveAs(output+"/sample.pdf");
   page.once("dialog",d => d.accept());
-  await button("Mark as emailed").click();
-  await page.getByText(/Pass emailed on/).waitFor();
+  await button("Mark as sent").click();
+  await page.getByText(/Pass sent on/).waitFor();
   await page.getByLabel("Dashboard section").selectOption("check-in");
   // Present the QR cropped from the actual admission PDF to the browser scanner.
   const qr = execFileSync("pdftoppm", [
@@ -219,5 +232,5 @@ export async function checkObserverStaff(page, origin, api) {
   await page.getByText(row.full_name+" checked in.").waitFor();
   assert.equal(await button("Record ID collection").count(),0);
   await page.unroute(rpc+"**",staff);
-  console.log("Observer dashboard, credit verification, PDF download, email tracking and check-in passed.");
+  console.log("Observer dashboard, credit verification, PDF download, WhatsApp sharing, delivery tracking and check-in passed.");
 }

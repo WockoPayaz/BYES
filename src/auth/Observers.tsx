@@ -26,6 +26,81 @@ async function request<T>(operation: string, params: Json) {
   return data as T;
 }
 
+function whatsappNumber(phone: string | null) {
+  if (!phone) return "";
+  const digits = phone.replace(/\D/g, "").replace(/^00/, "");
+  if (/^03\d{9}$/.test(digits)) return "92" + digits.slice(1);
+  if (/^3\d{9}$/.test(digits)) return "92" + digits;
+  return /^[1-9]\d{7,14}$/.test(digits) ? digits : "";
+}
+
+function ObserverPass({ row, disabled }: { row: Observer; disabled: boolean }) {
+  const [file, setFile] = useState<File | null>(null);
+  const [working, setWorking] = useState(false);
+  const [message, setMessage] = useState("");
+  const number = whatsappNumber(row.phone);
+  const canShare = file && typeof navigator.share === "function" && navigator.canShare?.({ files: [file] });
+  const download = (pdf: File) => {
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(pdf);
+    link.href = url;
+    link.download = pdf.name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  };
+  async function prepare(save: boolean) {
+    if (!row.verified_at || working) return;
+    setWorking(true);
+    setMessage("");
+    try {
+      let pdf = file;
+      if (!pdf) {
+        const pass = await request<Pass>("pass", { id: row.id });
+        if (!pass.observer || !pass.confirmed || !pass.token || pass.registration !== row.code) throw Error();
+        const { renderPass } = await import("./pass");
+        pdf = new File([await renderPass(pass)], row.code + "-admission.pdf", { type: "application/pdf" });
+        setFile(pdf);
+      }
+      if (save) download(pdf);
+    } catch {
+      setMessage("Couldn’t generate the pass. Refresh and check payment status.");
+    } finally {
+      setWorking(false);
+    }
+  }
+  async function share() {
+    if (!file || working) return;
+    setWorking(true);
+    setMessage("");
+    try {
+      await navigator.share({ files: [file] });
+    } catch (error) {
+      if (!(error instanceof Error && error.name === "AbortError"))
+        setMessage("File sharing unavailable. Download the PDF and attach it in WhatsApp.");
+    } finally {
+      setWorking(false);
+    }
+  }
+  return <>
+    <div className="action-strip">
+      {!file && <button className="primary" disabled={disabled || working} onClick={() => void prepare(false)}>Generate WhatsApp pass</button>}
+      {canShare && <button className="primary" disabled={disabled || working} onClick={() => void share()}>Share PDF</button>}
+      <button disabled={disabled || working} onClick={() => void prepare(true)}>Download pass</button>
+    </div>
+    {working && <p role="status">Preparing pass…</p>}
+    {message && <p role="alert">{message}</p>}
+    {file && <div className="proof">
+      <strong>Receipt &amp; QR pass · {row.code}</strong>
+      {canShare && <p>Tap Share PDF, choose WhatsApp and check the recipient against {row.phone || row.full_name}.</p>}
+      <p>To send manually, download the PDF and attach it as a document in WhatsApp.</p>
+      {number && <a target="_blank" rel="noopener noreferrer" href={"https://wa.me/" + number + "?text=" +
+        encodeURIComponent("Your BYES observer payment is confirmed. Please show the QR pass at check-in. Keep it private.")}>
+        Open WhatsApp chat · {row.phone}
+      </a>}
+    </div>}
+  </>;
+}
+
 function emailLink(row: Observer) {
   if (!row.email) return;
   const [name, domain] = row.email.split("@");
@@ -122,19 +197,12 @@ export function Observers({ organizer, finance }: { organizer: boolean; finance:
     };
   }, [attempt, search, stage, page]);
 
-  async function act(row: Observer, action: "verify" | "pass" | "sent", form?: FormData) {
+  async function act(row: Observer, action: "verify" | "sent", form?: FormData) {
     if (busy) return;
     setBusy(true);
     setError("");
     setNotice("");
     try {
-      if (action === "pass") {
-        const pass = await request<Pass>("pass", { id: row.id });
-        const { savePass } = await import("./pass");
-        await savePass(pass);
-        setNotice("Attach " + row.code + "-admission.pdf to your email to " + row.email + ".");
-        return;
-      }
       await request(action, {
         id: row.id,
         ...(form && {
@@ -143,7 +211,7 @@ export function Observers({ organizer, finance }: { organizer: boolean; finance:
           checked: form.has("checked"),
         }),
       });
-      setNotice(row.code + (action === "verify" ? " payment verified." : " marked as emailed."));
+      setNotice(row.code + (action === "verify" ? " payment verified." : " marked as sent."));
       reload(n => n + 1);
     } catch {
       setError(action === "verify"
@@ -161,7 +229,7 @@ export function Observers({ organizer, finance }: { organizer: boolean; finance:
         <button className="quiet" disabled={busy} onClick={() => reload(n => n + 1)}>Refresh</button>
       </div>
       {organizer
-        ? <p>Email payment instructions with the observer ID. Once finance verifies the transfer, download the pass, attach it to your email and mark it as sent.</p>
+        ? <p>Email payment instructions with the observer ID. After payment verification, share the receipt and QR pass by WhatsApp or email. Mark it as sent after delivery.</p>
         : <p>Find the observer ID from the payment email and verify the credit against the bank records.</p>}
       <div className="action-strip observer-filters">
         <label>Search observers
@@ -172,8 +240,8 @@ export function Observers({ organizer, finance }: { organizer: boolean; finance:
           <select value={stage} onChange={e => { setStage(e.target.value); setPage(0); }}>
             <option value="">All observers</option>
             <option value="pending">Awaiting payment</option>
-            <option value="paid">Ready to email</option>
-            <option value="sent">Pass emailed</option>
+            <option value="paid">Ready to send</option>
+            <option value="sent">Pass sent</option>
           </select>
         </label>
       </div>
@@ -195,7 +263,7 @@ export function Observers({ organizer, finance }: { organizer: boolean; finance:
               <div>
                 <strong>{price(row.fee_pkr)} · {row.verified_at ? "Verified" : "Awaiting payment"}</strong>
                 {row.reference && <div>Bank reference {row.reference}</div>}
-                {row.sent_at && <div>Pass emailed on {date(row.sent_at)}</div>}
+                {row.sent_at && <div>Pass sent on {date(row.sent_at)}</div>}
                 {!row.verified_at && finance && (
                   <details>
                     <summary>Verify payment</summary>
@@ -212,11 +280,11 @@ export function Observers({ organizer, finance }: { organizer: boolean; finance:
                   </details>
                 )}
                 {row.verified_at && organizer && (
-                  <div className="action-strip">
-                    <button disabled={busy} onClick={() => act(row, "pass")}>Download pass</button>
+                  <div>
+                    <ObserverPass row={row} disabled={busy} />
                     {!row.sent_at && <button className="quiet" disabled={busy} onClick={() => {
-                      if (window.confirm("Have you emailed the pass to " + row.email + "?")) void act(row, "sent");
-                    }}>Mark as emailed</button>}
+                      if (window.confirm("Have you sent the pass to " + row.full_name + " (" + row.code + ") by WhatsApp or email?")) void act(row, "sent");
+                    }}>Mark as sent</button>}
                   </div>
                 )}
               </div>
