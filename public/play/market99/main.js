@@ -60,12 +60,12 @@ function start(first){
  function accept(d,force=false){
   
   drift=d.now-Date.now();
-  const next=[d.id,d.round,d.turn,d.me?.id,d.me?.order?.ref].join("-");
-  const changed=role!=="team"&&data?.online!==d.online||role!=="team"&&data?.saved!==d.saved||data?.count!==d.count||next!==last||data?.version!==d.version||data?.audit?.length!==d.audit?.length||data?.teams?.filter(t=>t.order).length!==d.teams?.filter(t=>t.order).length;
+  const next=[d.id,d.attempt,d.round,d.turn,d.me?.id,d.me?.order?.ref].join("-");
+  const changed=role==="screen"&&JSON.stringify(data?.board)!==JSON.stringify(d.board)||role!=="team"&&data?.online!==d.online||role!=="team"&&data?.saved!==d.saved||data?.count!==d.count||next!==last||data?.version!==d.version||data?.audit?.length!==d.audit?.length||data?.teams?.filter(t=>t.order).length!==d.teams?.filter(t=>t.order).length;
   if(next!==last||force||!["open","paused","locked"].includes(d.phase)){
    draft=(d.me?.order?.h||d.me?.h||[]).slice();answer=["result","final"].includes(d.phase)?d.me?.ledger.at(-1)?.answer??null:d.me?.order?.answer??null;
   }
-  if(data&&(d.id!==data.id||d.turn!==data.turn||d.round!==data.round||d.phase!==data.phase&&["open","result","final"].includes(d.phase))){
+  if(data&&(d.attempt!==data.attempt||d.id!==data.id||d.turn!==data.turn||d.round!==data.round||d.phase!==data.phase&&["open","result","final"].includes(d.phase))){
    tab="market";globalThis.scrollTo?.(0,0);
   }
   if(changed||force){if(force||data?.version!==d.version||next!==last)dialog.close();data=d;last=next;render()}
@@ -176,7 +176,7 @@ function start(first){
    ${button("tab-podium","View rankings","primary wide")}</section>`;
   }
   const {cash,changes}=preview(t,draft,data.prices);
-  const changed=role!=="team"&&data?.online!==d.online||role!=="team"&&data?.saved!==d.saved||data?.count!==d.count||changes.some(Boolean),dirty=(o?.h||t.h).some((x,i)=>x!==draft[i])||answer!==(o?.answer??null);
+  const changed=changes.some(Boolean),dirty=(o?.h||t.h).some((x,i)=>x!==draft[i])||answer!==(o?.answer??null);
   return `<section class="paper pad ticket"><div class="split"><h2>Your order</h2>${button("undo","Undo edits","mutelink",!dirty)}</div>
    ${o?`<div class="saved">Saved · ${esc(o.ref.slice(0,8).toUpperCase())}${dirty?" · Changes pending":""}</div>`:""}
    ${changed?tradeLines(changes,data.prices):`<p class="hint">${phase()==="brief"?"Read the headline together. Trading opens with the update.":"Choose Trade to buy or sell. You can use money from sales in this same order."}</p>`}
@@ -214,8 +214,10 @@ function start(first){
  }
 
  function host(){
+ const restart=data.round?button("restart_round","Restart Round "+data.round,"quiet"):
+   button("skip_practice","Skip practice","quiet")+(data.phase==="lobby"?"":button("restart_practice","Restart practice","quiet"));
  const lobby=data.phase==="lobby",prep=data.round===0||(data.round===1&&data.turn===0&&active());
- return `<div class="tools split"><h2>Market controls</h2><div class="line">${lobby?button("begin","Start practice","primary"):controls()}</div></div>
+ return `<div class="tools split"><h2>Market controls</h2><div class="line">${lobby?button("begin","Start practice","primary"):controls()}${restart}</div></div>
  ${data.round===1&&data.turn===5&&done()?"<p class='saved'>Day 1 complete. Export the records below. Keep this session for Day 2. You may close this tab.</p>":""}
  <div class="columns"><div class="paper pad"><h2>Team desk</h2><p>Share each code only with its own team. Select a team for its portfolio.</p>
  ${data.teams.map((t,i)=>`<div class="split seat"><button data-act="check-${i}">${esc(t.name)}</button><span>${t.order?"Saved":t.connected?"Online":t.bound?"Away":"Waiting"}</span><code>${esc(t.code)}</code>
@@ -223,21 +225,49 @@ function start(first){
  <div class="paper pad"><h2>Organizer tools</h2>
  ${prep?button("sync","Add newly confirmed teams","quiet wide")+button("add","Add team manually","quiet wide"):""}
  ${button("codes","Private codes CSV","quiet wide")+button("results","Standings CSV","quiet wide")+button("ledger","Transactions CSV","quiet wide")+button("audit","Audit CSV","quiet wide")}
- ${!lobby&&!data.round?button("reset","Reset practice","quiet wide"):""}
+ ${!lobby?button("reset_lobby","Reset to lobby","quiet wide"):""}
  <p>Round 2 events 2–6 wait for Release breaking news. The six minutes start then.</p></div></div>`
  }
  function screen(){
-  return `${data.card.quiz?`<div class="paper pad"><b>${esc(data.card.quiz[0])}</b><p>${data.card.quiz[1].map((v,i)=>"ABC"[i]+" · "+esc(v)).join("　 /　 ")}</p></div>`:""}<div class="columns hall"><section class="paper pad"><h2>Market prices</h2>${companies.map(([name],i)=>`<div class="row split"><div class="line">${logo(i)}${name}</div><div class="line">${spark(i)}<b>${data.prices[i]}</b> ${money(data.history.filter(e=>e.round===data.round).at(-1)?.moves[i]||0)}</div></div>`).join("")}</section>${standings(150)}</div>`
+  return `${data.card.quiz?`<div class="paper pad"><b>${esc(data.card.quiz[0])}</b><p>${data.card.quiz[1].map((v,i)=>"ABC"[i]+" · "+esc(v)).join("　 /　 ")}</p></div>`:""}<div class="columns hall"><section class="paper pad"><h2>Market prices</h2>${companies.map(([name],i)=>`<div class="row split"><div class="line">${logo(i)}${name}</div><div class="line">${spark(i)}<b>${data.prices[i]}</b> ${money(data.history.filter(e=>e.round===data.round).at(-1)?.moves[i]||0)}</div></div>`).join("")}</section>${projectorBoard()}</div>`
  }
+ function projectorBoard(){
+  if(!data.board.length)return standings();
+  const board=data.board, pages=Math.ceil(board.length/18);
+  const tied=i=>board[i-1]?.rank===board[i].rank||board[i+1]?.rank===board[i].rank;
+  const rows=board.map((t,i)=>`<div class="rank${t.rank===1?" leader":""}">
+    <span class="place">${tied(i)?"T":""}${t.rank}</span><strong>${esc(t.name)}</strong><span class="points">${fmt(t.score)}</span></div>`);
+  return `<section class="paper pad standings"><div class="split"><h2>${phase()==="final"?"Final standings":"Leaderboard"}</h2>
+   <small>${data.round?"Includes bonuses":"Unscored practice"}${board.some((_,i)=>tied(i))?" · T = tied":""}${pages>1?' · <span id="pageNo"></span>':""}</small></div>
+   ${Array.from({length:pages},(_,i)=>{
+    const group=rows.slice(i*18,i*18+18),cut=Math.ceil(group.length/2);
+    return `<div class="scorePage" ${i?"hidden":""}>${[group.slice(0,cut),group.slice(cut)].filter(col=>col.length).map(col=>`<div class="scoreList"><div class="rankLabels"><span>Rank</span><span>Team</span><span>Score</span></div>${col.join("")}</div>`).join("")}</div>`;
+   }).join("")}</section>`
+ }
+ let pageStart=0,boardKey="";
  function rotate(){
- if(role!=="screen")return;
- const rows=document.querySelectorAll(".rank");
- const page=Math.floor(Date.now()/9000)%Math.max(1,Math.ceil(rows.length/6));
- rows.forEach((r,i)=>r.hidden=Math.floor(i/6)!==page);
-}
+  if(role!=="screen")return;
+  const pages=root.querySelectorAll(".scorePage");
+  if(pages.length<2)return;
+  const key=[data.id,data.version,data.board.length].join("-");
+  if(boardKey!==key){boardKey=key;pageStart=Date.now()}
+  const page=Math.floor((Date.now()-pageStart)/12000)%pages.length;
+  pages.forEach((el,i)=>el.hidden=i!==page);
+  $("#pageNo").textContent=`Page ${page+1} of ${pages.length}`;
+ }
+ function fitScreen(){
+  if(role!=="screen")return;
+  const hall=$(".hall");
+  if(!hall)return;
+  document.body.style.zoom="";
+  if(innerWidth<980)return;
+  const height=hall.getBoundingClientRect().bottom+12;
+  if(height>innerHeight)document.body.style.zoom=String(Math.max(.68,innerHeight/height));
+ }
+ if(role==="screen")window.addEventListener("resize",fitScreen);
 function render(){
   root.innerHTML=navbar()+`<main class="wrap ${role}">${ribbon()}${hero()}${role==="team"&&data.phase==="lobby"?"":role==="team"?team():role==="host"?host():screen()}<footer class="split"><span>BYES · Balochistan Youth Entrepreneurship Summit</span><span>Fictional news & prices · No real money</span></footer>${persist?"":"<p>Browser storage unavailable. Keep this page open.</p>"}</main>`;
-  rotate();tick();
+  rotate();tick();fitScreen();
  }
  function chime(frequency){
   if(!sound||role!=="screen")return;
@@ -304,10 +334,17 @@ function render(){
 
    if(role==="host"){
     if(op==="begin"&&confirm("Open practice for all teams now?"))return send("start");
+    if(op==="skip_practice"||op==="restart_practice"||op==="restart_round"){
+     const promptText=op==="skip_practice"?"Skip practice and start Round 1? Any practice progress will be cleared.":
+      op==="restart_practice"?"Restart practice from event 1? All practice orders and scores will be cleared.":
+      `Restart Round ${data.round} from event 1? All teams will lose this round’s trades, scores and bonuses.${data.round===2?" Round 1 results will be kept.":""}${data.phase==="final"?" This will reopen published results.":""}`;
+     if(confirm(promptText+" The six-minute timer starts immediately."))return send(op);
+     return;
+    }
     if(op==="sync")return send("sync");
     if(op==="add"){const name=prompt("Team ID (letters, digits, spaces or dashes)");if(name)return send("add",{name});return}
     if(op==="codes")return csv([["Team","Private code"],...data.teams.map(t=>[t.name,t.code])],"Private-team-codes");
-    if(op==="reset"&&confirm("Clear practice orders and scores?"))return send("reset");
+    if(op==="reset_lobby"&&confirm("Return to the Start practice lobby? This stops the timer and clears all trades, scores and results from practice and both rounds. Team codes and device links stay the same. This cannot be undone."))return send("reset_lobby");
     if(["unlock","remove"].includes(op)){
       const name=data.teams[i].name;
       if(confirm((op==="remove"?"Remove from market only: ":"Disconnect device and issue a new code for ")+name+"?"))return send(op,{name});return
