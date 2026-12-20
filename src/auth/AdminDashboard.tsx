@@ -55,6 +55,8 @@ export function AdminDashboard({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [exporting, setExporting] = useState(false);
+  const [cardsBusy, setCardsBusy] = useState(false);
+  const [cardStatus, setCardStatus] = useState("");
   const [moreFilters, setMoreFilters] = useState(false);
   const activeFilters = [filters.size, filters.pricing, filters.from, filters.until].filter(Boolean).length;
   const tabs = [
@@ -254,8 +256,25 @@ export function AdminDashboard({
               >
                 Export CSV
               </button>
+              {admin && tab === "applications" && (
+                <button className="primary" disabled={cardsBusy} onClick={async () => {
+                  setCardsBusy(true);
+                  setCardStatus("Loading all confirmed participants…");
+                  try {
+                    const { exportFronts } = await import("./cards.js");
+                    setCardStatus(await exportFronts(setCardStatus));
+                  } catch (err) {
+                    setCardStatus(err instanceof Error ? err.message : "Card export failed. Please retry.");
+                  } finally {
+                    setCardsBusy(false);
+                  }
+                }}>
+                  {cardsBusy ? "Preparing cards…" : "Export all confirmed card fronts (PNG ZIP)"}
+                </button>
+              )}
             </div>
           </div>
+          {admin && tab === "applications" && cardStatus && <p role="status">{cardStatus}</p>}
           <div className="filter-grid application-filters">
             <label className="search">
               Search applications
