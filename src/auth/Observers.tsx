@@ -167,7 +167,7 @@ function IdentityDetails({ id }: { id: string }) {
   );
 }
 
-export function Observers({ organizer, finance }: { organizer: boolean; finance: boolean }) {
+export function Observers({ admin, organizer, finance }: { admin: boolean; organizer: boolean; finance: boolean }) {
   const [search, setSearch] = useState("");
   const [stage, setStage] = useState("");
   const [page, setPage] = useState(0);
@@ -196,6 +196,23 @@ export function Observers({ organizer, finance }: { organizer: boolean; finance:
       clearTimeout(timer);
     };
   }, [attempt, search, stage, page]);
+
+  const [cardStatus, setCardStatus] = useState("");
+  const [exporting, setExporting] = useState(false);
+  async function exportCards() {
+    setExporting(true);
+    setCardStatus("Loading all payment-verified observers…");
+    try {
+      const { exportObserverFronts } = await import("./cards.js");
+      setCardStatus(await exportObserverFronts(setCardStatus, pageNumber =>
+        request<Page>("list", {search: "", stage: "", page: pageNumber})
+      ));
+    } catch (err) {
+      setCardStatus((err instanceof Error && err.message) || "Could not export observer cards. Refresh and retry.");
+    } finally {
+      setExporting(false);
+    }
+  }
 
   async function act(row: Observer, action: "verify" | "sent", form?: FormData) {
     if (busy) return;
@@ -226,8 +243,14 @@ export function Observers({ organizer, finance }: { organizer: boolean; finance:
     <section>
       <div className="case-heading">
         <h2>Solo observers</h2>
-        <button className="quiet" disabled={busy} onClick={() => reload(n => n + 1)}>Refresh</button>
+        <div className="action-strip">
+          <button className="quiet" disabled={busy} onClick={() => reload(n => n + 1)}>Refresh</button>
+          {admin && <button className="primary" disabled={busy || exporting} onClick={exportCards}>
+            {exporting ? "Preparing cards…" : "Export all verified observer fronts (PNG ZIP)"}
+          </button>}
+        </div>
       </div>
+      {admin && <p role="status">{cardStatus || "Card export includes all verified payments, whether the pass has been sent or not."}</p>}
       {organizer
         ? <p>Email payment instructions with the observer ID. After payment verification, share the receipt and QR pass by WhatsApp or email. Mark it as sent after delivery.</p>
         : <p>Find the observer ID from the payment email and verify the credit against the bank records.</p>}

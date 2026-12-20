@@ -150,7 +150,7 @@ export function AdminDashboard({
       {academics && (tab === "academics" || tab === "itinerary") ? <Academics key={tab} itinerary={tab === "itinerary"} /> : tab === "check-in" && canCheck ? <CheckIn /> : tab === "communications" ? (
         <Communications />
       ) : tab === "observers" && management ? (
-        <Observers organizer={review} finance={admin || assigned.includes("finance_officer")} />
+        <Observers admin={admin} organizer={review} finance={admin || assigned.includes("finance_officer")} />
       ) : tab === "claimed" ? (
         <MyClaimedTeams userId={userId} admin={admin} />
       ) : tab === "finance" ? (

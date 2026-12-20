@@ -36,7 +36,7 @@ async function roster(progress) {
 }
 
 let font;
-async function artwork() {
+async function artwork(observer) {
   const image = async src => { const im = new Image(); im.src = src; await im.decode(); return im; };
   font ??= new FontFace("BadgeMontserrat","url(/brand/badge.woff)");
   const [ridge, logo, face] = await Promise.all([
@@ -81,17 +81,26 @@ async function artwork() {
     ["Balochistan Youth","Entrepreneurship","Summit"].forEach((s,i)=>label(s,512,112+i*38,350,27,bold,cream));
     label("QUETTA  /  2026",54,286,530,31,bold,copper,4);
     label("BUITEMS · Takatu Campus",54,339,550,31,bold,cream);
-    box(0,450,900,150,copper);
-    label("PARTICIPANT",52,565,790,112,tall,ink,4);
+    box(0,450,900,150,observer ? "#89d6c7" : copper);
+    label(observer ? "OBSERVER" : "PARTICIPANT",52,565,790,112,tall,ink,4);
     person(name);
-    for(const y of [838,973]) box(52,y,796,2,"#bba992");
-    label("TEAM",54,888,790,26,bold,rust,4);
-    label(team,52,952,796,56);
-    label("INSTITUTION",54,1021,790,26,bold,rust,4);
-    label(school,52,1081,796,45);
-    box(0,1120,900,180,ink);
-    label("PARTICIPANT ID",54,1181,596,26,bold,copper,4);
-    label(id,52,1256,590,55,bold,cream);
+    if (observer) {
+      box(52,838,796,2,"#bba992");
+      label("OBSERVER ID",54,927,790,30,bold,"#176257",4);
+      label(id,52,1042,796,78,bold,ink);
+      box(0,1120,900,180,ink);
+      label("@balochistanyes",54,1197,610,42,bold,"#89d6c7");
+      label("www.balochistanyes.site",54,1254,610,35,bold,cream);
+    } else {
+      for(const y of [838,973]) box(52,y,796,2,"#bba992");
+      label("TEAM",54,888,790,26,bold,rust,4);
+      label(team,52,952,796,56);
+      label("INSTITUTION",54,1021,790,26,bold,rust,4);
+      label(school,52,1081,796,45);
+      box(0,1120,900,180,ink);
+      label("PARTICIPANT ID",54,1181,596,26,bold,copper,4);
+      label(id,52,1256,590,55,bold,cream);
+    }
     ctx.drawImage(qr,699,1136,148,148);
     const png=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
     if(!png) throw Error("PNG rendering failed. Retry in Chrome or Edge.");
@@ -127,7 +136,34 @@ function printScale(bytes){
 export async function exportFronts(progress) {
   const cards=await roster(progress);
   if (!cards.length) return "No confirmed participants found.";
-  const paint=await artwork(), zip=archive();
+  return downloadCards(cards,progress,false);
+}
+
+// The pass delivery flag is unrelated to eligibility for a wearable badge.
+export async function exportObserverFronts(progress, listPage) {
+  const cards=[], seen=new Set();
+  let page=0, total;
+  do {
+    const result=await listPage(page++);
+    if(total===undefined) total=result.total;
+    if(result.total!==total || (!result.rows.length && seen.size<total))
+      throw Error("Observer registrations changed. Please retry.");
+    for(const row of result.rows){
+      if(!row.code || seen.has(row.code)) throw Error("Check observer IDs and retry.");
+      seen.add(row.code);
+      if(!row.verified_at) continue;
+      const name=row.full_name?.trim();
+      if(!name) throw Error("Missing observer name for "+row.code+". Please check the registration.");
+      cards.push({id:row.code,name});
+    }
+    progress("Checked "+seen.size+" of "+total+" observers.");
+  } while(seen.size<total);
+  if(!cards.length) return "No payment-verified observers found.";
+  return downloadCards(cards,progress,true);
+}
+
+async function downloadCards(cards,progress,observer){
+  const paint=await artwork(observer), zip=archive();
   for(const [i,card] of cards.entries()){
     progress("Generating card "+(i+1)+" of "+cards.length+"…");
     const key=(card.id+"-"+card.name).replace(/[^\p{L}\p{N}\p{M}_-]+/gu,"-").slice(0,120);
@@ -136,8 +172,8 @@ export async function exportFronts(progress) {
   }
   const a=document.createElement("a");
   a.href=URL.createObjectURL(zip.end());
-  a.download="BYES-confirmed-fronts-"+cards.length+".zip";
+  a.download=(observer ? "BYES-Observer-Fronts-" : "BYES-confirmed-fronts-")+cards.length+".zip";
   document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),90000);
-  return cards.length+" confirmed participant fronts exported.";
+  return cards.length+(observer ? " verified observer fronts exported." : " confirmed participant fronts exported.");
 }
