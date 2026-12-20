@@ -1,3 +1,4 @@
+import { sessionType } from "../academics";
 import { useState } from "react";
 import { categories, competitions, displayCompetition, downloadPublished, usePublished, type Session } from "../academics";
 import { Plus } from "lucide-react";
@@ -63,6 +64,11 @@ export function Collaboration() {
   </section>;
 }
 
+function clock(value: string) {
+  const hour = Number(value.slice(0, 2));
+  return (hour % 12 || 12) + ":" + value.slice(3, 5) + (hour < 12 ? " AM" : " PM");
+}
+
 export function Programme() {
   const {rows,error,retry} = usePublished("itinerary_sessions","session_date,start_time,id");
   const days = new Map<string,Session[]>();
@@ -82,7 +88,7 @@ export function Programme() {
       {error ? <p role="status">Itinerary unavailable. <button onClick={retry}>Retry</button></p> : days.size ? (
         Array.from(days).map(([day,sessions]) => (
           <div key={day}>
-            <h3>{dateLabel(day)}</h3>
+            <h3>{day === "2026-12-22" ? "Day 1 · " : day === "2026-12-23" ? "Day 2 · " : ""}{dateLabel(day)}</h3>
             <table>
               <thead>
                 <tr>
@@ -94,9 +100,9 @@ export function Programme() {
               <tbody>
                 {sessions.map((s) => (
                   <tr key={s.id}>
-                    <td>{s.start_time.slice(0,5)}</td>
+                    <td><span>{clock(s.start_time)}</span>{sessionType(s.kind).end && <> – <span>{clock(sessionType(s.kind).end)}</span></>}</td>
                     <td>{displayCompetition(s.title)}</td>
-                    <td>{displayCompetition(s.kind)}</td>
+                    <td>{displayCompetition(sessionType(s.kind).kind)}</td>
                   </tr>
                 ))}
               </tbody>

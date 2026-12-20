@@ -1,3 +1,4 @@
+import { sessionType } from "../academics";
 import { useEffect, useState, type FormEvent } from "react";
 import { client } from "./config";
 import {
@@ -77,11 +78,12 @@ export function Academics({ itinerary }: { itinerary: boolean }) {
     await run(async () => {
       const title = field("title");
       if (itinerary) {
+        if (field("end") && field("end") <= field("time")) throw Error("End time must follow start time.");
         const values = {
           title,
           session_date: field("date"),
           start_time: field("time"),
-          kind: field("kind"),
+          kind: field("kind") + (field("end") ? " · until " + field("end") : ""),
           published: false,
         };
         const query = editing
@@ -201,12 +203,16 @@ export function Academics({ itinerary }: { itinerary: boolean }) {
                 />
               </label>
               <label>
+                End time (PKT, optional)
+                <input name="end" type="time" defaultValue={sessionType(session?.kind ?? "").end} />
+              </label>
+              <label>
                 Session type
                 <input
                   name="kind"
                   required
                   maxLength={80}
-                  defaultValue={session?.kind}
+                  defaultValue={sessionType(session?.kind ?? "").kind}
                 />
               </label>
             </>

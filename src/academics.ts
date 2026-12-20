@@ -76,3 +76,9 @@ export async function downloadPublished(row: Resource) {
   if (!response.ok) throw Error("The PDF could not be downloaded.");
   savePdf(await response.blob(), displayCompetition(row.title));
 }
+
+// Optional end time in the existing staff-managed session type.
+export function sessionType(value: string) {
+  const match = /^(.*) · until ((?:[01]\d|2[0-3]):[0-5]\d)$/.exec(value);
+  return { kind: match?.[1] ?? value, end: match?.[2] ?? "" };
+}

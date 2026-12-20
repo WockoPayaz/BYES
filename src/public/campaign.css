@@ -1290,3 +1290,12 @@ html:has(.opening-sequence) {
 .challenges .demo-action a:is(:hover,:focus-visible) { background: #751c16; }
 .challenges .demo-action span { font-size: 1.25em; }
 .challenges .demo-action small { font-size: .9rem; }
+
+.programme td:first-child {font-variant-numeric:tabular-nums;}
+.programme td:first-child span {white-space:nowrap;}
+@media (max-width:580px) {
+  .programme table {font-size:.86rem;}
+  .programme td:first-child {width:6.6rem;}
+  .programme :is(td,th):last-child {display:none;}
+  .programme td {padding:12px 4px;}
+}
