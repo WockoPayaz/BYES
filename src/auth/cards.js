@@ -202,6 +202,18 @@ async function certificateArtwork(observer) {
   const c = canvas.getContext("2d", { alpha:false });
   c.scale(canvas.width/1097, canvas.height/775.65);
   const cream="#fff9ec", peach="#ffc58f";
+  // Preserve the original alpha masks, with ivory ink for dark paper.
+  const partners=document.createElement("canvas");
+  partners.width=1120;
+  partners.height=301;
+  const marks=partners.getContext("2d");
+  marks.scale(3.2,3.2);
+  marks.drawImage(government,13,17,72,60);
+  marks.drawImage(smo,90,8,88,78);
+  marks.drawImage(bboit,173,14,173,67);
+  marks.globalCompositeOperation="source-in";
+  marks.fillStyle=cream;
+  marks.fillRect(0,0,350,95);
   function label(value,x,y,width,size,weight=400,color=cream,tracking=0) {
     c.fillStyle=color;
     c.letterSpacing=tracking+"px";
@@ -234,11 +246,7 @@ async function certificateArtwork(observer) {
     c.fillStyle="#0a1c41";
     c.fill(new Path2D("M957 8H1100V110H1005Z M998 135Q999 130 1006 130H1100V683L1036 747L899 608Z"));
     c.drawImage(logo,41,66,306,79);
-    c.fillStyle="#fffdf8";
-    c.fillRect(387,57,340,94);
-    c.drawImage(government,400,74,72,60);
-    c.drawImage(smo,477,65,88,78);
-    c.drawImage(bboit,565,75,151,59);
+    c.drawImage(partners,387,57,350,94);
     c.textAlign="right";
     label(observer?"OBSERVER":"PARTICIPANT",1057,109,365,40,900,"#ed8148",3);
     c.textAlign="left";
