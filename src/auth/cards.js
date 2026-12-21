@@ -183,11 +183,17 @@ async function downloadCards(cards,progress,observer,certificates){
 
 // Render at 300 dpi in the browser, including names outside the PDF base fonts.
 async function certificateArtwork(observer) {
-  const logo = new Image();
-  logo.src = "/brand/byes-cream.png";
+  const [logo, government, smo, bboit] = await Promise.all([
+    "byes-cream.png", "cert-government.svg", "cert-smo.png", "cert-bboit.png"
+  ].map(async file => {
+    const img = new Image();
+    img.src = "/brand/" + file;
+    await img.decode();
+    return img;
+  }));
   const family = '"DM Sans Variable", sans-serif';
   const [{ PDFDocument, PageSizes }] = await Promise.all([
-    import("pdf-lib"), logo.decode(),
+    import("pdf-lib"),
     ...[400,700,900].map(weight => document.fonts.load(weight+' 100px "DM Sans Variable"'))
   ]);
   const canvas = document.createElement("canvas");
@@ -228,6 +234,11 @@ async function certificateArtwork(observer) {
     c.fillStyle="#0a1c41";
     c.fill(new Path2D("M957 8H1100V110H1005Z M998 135Q999 130 1006 130H1100V683L1036 747L899 608Z"));
     c.drawImage(logo,41,66,306,79);
+    c.fillStyle="#fffdf8";
+    c.fillRect(387,57,340,94);
+    c.drawImage(government,400,74,72,60);
+    c.drawImage(smo,477,65,88,78);
+    c.drawImage(bboit,565,75,151,59);
     c.textAlign="right";
     label(observer?"OBSERVER":"PARTICIPANT",1057,109,365,40,900,"#ed8148",3);
     c.textAlign="left";
