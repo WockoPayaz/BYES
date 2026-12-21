@@ -133,14 +133,14 @@ function printScale(bytes){
  return new Blob(parts,{type:'image/png'})
 }
 
-export async function exportFronts(progress) {
+export async function exportFronts(progress, certificates=false) {
   const cards=await roster(progress);
   if (!cards.length) return "No confirmed participants found.";
-  return downloadCards(cards,progress,false);
+  return downloadCards(cards,progress,false,certificates);
 }
 
 // The pass delivery flag is unrelated to eligibility for a wearable badge.
-export async function exportObserverFronts(progress, listPage) {
+export async function exportObserverFronts(progress, listPage, certificates=false) {
   const cards=[], seen=new Set();
   let page=0, total;
   do {
@@ -159,21 +159,92 @@ export async function exportObserverFronts(progress, listPage) {
     progress("Checked "+seen.size+" of "+total+" observers.");
   } while(seen.size<total);
   if(!cards.length) return "No payment-verified observers found.";
-  return downloadCards(cards,progress,true);
+  return downloadCards(cards,progress,true,certificates);
 }
 
-async function downloadCards(cards,progress,observer){
-  const paint=await artwork(observer), zip=archive();
+async function downloadCards(cards,progress,observer,certificates){
+  const paint=certificates ? await certificateArtwork(observer) : await artwork(observer), zip=archive();
   for(const [i,card] of cards.entries()){
-    progress("Generating card "+(i+1)+" of "+cards.length+"…");
+    progress((certificates ? "Generating certificate " : "Generating card ")+(i+1)+" of "+cards.length+"…");
     const key=(card.id+"-"+card.name).replace(/[^\p{L}\p{N}\p{M}_-]+/gu,"-").slice(0,120);
-    const png=await paint(card);
-    zip.add(key+".png",new Uint8Array(await png.arrayBuffer()));
+    const output=await paint(card);
+    if(certificates) zip.add(key+".pdf",output);
+    else zip.add(key+".png",new Uint8Array(await output.arrayBuffer()));
   }
   const a=document.createElement("a");
   a.href=URL.createObjectURL(zip.end());
-  a.download=(observer ? "BYES-Observer-Fronts-" : "BYES-confirmed-fronts-")+cards.length+".zip";
+  const role=observer?"Observer":"Participant";
+  a.download=certificates ? "BYES-"+role+"-Certificates-"+cards.length+".zip" : (observer ? "BYES-Observer-Fronts-" : "BYES-confirmed-fronts-")+cards.length+".zip";
   document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),90000);
+  if(certificates) return cards.length+" "+role.toLowerCase()+" certificates exported.";
   return cards.length+(observer ? " verified observer fronts exported." : " confirmed participant fronts exported.");
+}
+
+// Render at 300 dpi in the browser, including names outside the PDF base fonts.
+async function certificateArtwork(observer) {
+  const logo = new Image();
+  logo.src = "/brand/byes-cream.png";
+  const family = '"DM Sans Variable", sans-serif';
+  const [{ PDFDocument, PageSizes }] = await Promise.all([
+    import("pdf-lib"), logo.decode(),
+    ...[400,700,900].map(weight => document.fonts.load(weight+' 100px "DM Sans Variable"'))
+  ]);
+  const canvas = document.createElement("canvas");
+  canvas.width = 3508;
+  canvas.height = 2480;
+  const c = canvas.getContext("2d", { alpha:false });
+  c.scale(canvas.width/1097, canvas.height/775.65);
+  const cream="#fff9ec", peach="#ffc58f";
+  function label(value,x,y,width,size,weight=400,color=cream,tracking=0) {
+    c.fillStyle=color;
+    c.letterSpacing=tracking+"px";
+    c.font=weight+" "+size+"px "+family;
+    const fit=Math.min(size,size*width/Math.max(1,c.measureText(value).width));
+    c.font=weight+" "+fit+"px "+family;
+    c.fillText(value,x,y,width);
+  }
+  function nameLines(name) {
+    c.font="900 136px "+family;
+    c.letterSpacing="-4px";
+    const measure=s=>c.measureText(s).width;
+    const parts=name.split(/\s+/);
+    if (measure(name)<1410 || parts.length<2)
+      return label(name,39,468,949,136,900,peach,-4);
+    let lines, best=Infinity;
+    for (let n=1;n<parts.length;n++) {
+      const pair=[parts.slice(0,n).join(" "),parts.slice(n).join(" ")];
+      const length=Math.max(...pair.map(measure));
+      if(length<best){best=length;lines=pair}
+    }
+    c.font="900 74px "+family;
+    c.letterSpacing="-1px";
+    const size=Math.min(74,74*914/Math.max(...lines.map(measure)));
+    lines.forEach((line,i)=>label(line,42,407+i*74,925,size,900,peach,-1));
+  }
+  return async ({name})=>{
+    c.fillStyle="#030e2a";
+    c.fillRect(0,0,1097,776);
+    c.fillStyle="#0a1c41";
+    c.fill(new Path2D("M957 8H1100V110H1005Z M998 135Q999 130 1006 130H1100V683L1036 747L899 608Z"));
+    c.drawImage(logo,41,66,306,79);
+    c.textAlign="right";
+    label(observer?"OBSERVER":"PARTICIPANT",1057,109,365,40,900,"#ed8148",3);
+    c.textAlign="left";
+    label("Certificate of Participation",40,252,925,74,900,cream,-2);
+    label("Presented to",45,335,600,39);
+    nameLines(name);
+    label(observer?"for attending the":"for competing in the",45,544,800,37);
+    label("Balochistan Youth Entrepreneurship Summit",45,594,841,40,700);
+    label("22–23 December 2026  •  BUITEMS, Quetta",45,661,825,34);
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.98));
+    if(!blob) throw Error("Certificate rendering failed. Please retry.");
+    const doc=await PDFDocument.create();
+    doc.setTitle("BYES 2026 – Certificate of Participation – "+name);
+    doc.setAuthor("Balochistan Youth Entrepreneurship Summit");
+    const [height,width]=PageSizes.A4;
+    const page=doc.addPage([width,height]);
+    page.drawImage(await doc.embedJpg(await blob.arrayBuffer()),{x:0,y:0,width,height});
+    return doc.save();
+  };
 }

@@ -57,6 +57,18 @@ export function AdminDashboard({
   const [exporting, setExporting] = useState(false);
   const [cardsBusy, setCardsBusy] = useState(false);
   const [cardStatus, setCardStatus] = useState("");
+  async function exportPeople(certificates: boolean) {
+    setCardsBusy(true);
+    setCardStatus("Loading all confirmed participants…");
+    try {
+      const { exportFronts } = await import("./cards.js");
+      setCardStatus(await exportFronts(setCardStatus, certificates));
+    } catch (err) {
+      setCardStatus(err instanceof Error ? err.message : "Export failed. Please retry.");
+    } finally {
+      setCardsBusy(false);
+    }
+  }
   const [moreFilters, setMoreFilters] = useState(false);
   const activeFilters = [filters.size, filters.pricing, filters.from, filters.until].filter(Boolean).length;
   const tabs = [
@@ -257,20 +269,14 @@ export function AdminDashboard({
                 Export CSV
               </button>
               {admin && tab === "applications" && (
-                <button className="primary" disabled={cardsBusy} onClick={async () => {
-                  setCardsBusy(true);
-                  setCardStatus("Loading all confirmed participants…");
-                  try {
-                    const { exportFronts } = await import("./cards.js");
-                    setCardStatus(await exportFronts(setCardStatus));
-                  } catch (err) {
-                    setCardStatus(err instanceof Error ? err.message : "Card export failed. Please retry.");
-                  } finally {
-                    setCardsBusy(false);
-                  }
-                }}>
-                  {cardsBusy ? "Preparing cards…" : "Export all confirmed card fronts (PNG ZIP)"}
-                </button>
+                <>
+                  <button className="primary" disabled={cardsBusy} onClick={() => exportPeople(false)}>
+                    Export all confirmed card fronts (PNG ZIP)
+                  </button>
+                  <button className="quiet" disabled={cardsBusy} onClick={() => exportPeople(true)}>
+                    Export all confirmed participant certificates (PDF ZIP)
+                  </button>
+                </>
               )}
             </div>
           </div>
