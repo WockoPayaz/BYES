@@ -182,80 +182,80 @@ async function downloadCards(cards,progress,observer,certificates){
 }
 
 // Render at 300 dpi in the browser, including names outside the PDF base fonts.
+let certificateFonts;
 async function certificateArtwork(observer) {
-  const [logo, government, smo, bboit] = await Promise.all([
-    "byes-cream.png", "cert-government.svg", "cert-smo.png", "cert-bboit.png"
-  ].map(async file => {
-    const img = new Image();
-    img.src = "/brand/" + file;
-    await img.decode();
-    return img;
-  }));
-  const family = '"DM Sans Variable", sans-serif';
-  const [{ PDFDocument, PageSizes }] = await Promise.all([
+  certificateFonts ??= Promise.all([
+    ["BYESBodoni","bodoni-moda"],["BYESCormorant","cormorant-garamond"]
+  ].map(async ([family,file])=>{
+    const face=new FontFace(family, 'url("/brand/'+file+'.woff")');
+    await face.load();
+    document.fonts.add(face);
+  })).catch(error=>{certificateFonts=undefined; throw error});
+  const sans='"DM Sans Variable", sans-serif';
+  const [{ PDFDocument, PageSizes }, [logo, government, smo, bboit, ridge]] = await Promise.all([
     import("pdf-lib"),
-    ...[400,700,900].map(weight => document.fonts.load(weight+' 100px "DM Sans Variable"'))
+    Promise.all(["byes-ink.png","cert-government.svg","cert-smo.png","cert-bboit.png","mountains.webp"].map(async file=>{
+      const img=new Image();
+      img.src="/brand/"+file;
+      await img.decode();
+      return img;
+    })),
+    certificateFonts,
+    ...[400,800].map(weight=>document.fonts.load(weight+' 40px "DM Sans Variable"'))
   ]);
-  const canvas = document.createElement("canvas");
-  canvas.width = 3508;
-  canvas.height = 2480;
-  const c = canvas.getContext("2d", { alpha:false });
-  c.scale(canvas.width/1097, canvas.height/775.65);
-  const cream="#fff9ec", peach="#ffc58f";
-  // Preserve the original alpha masks, with ivory ink for dark paper.
-  const partners=document.createElement("canvas");
-  partners.width=1120;
-  partners.height=301;
-  const marks=partners.getContext("2d");
-  marks.scale(3.2,3.2);
-  marks.drawImage(government,13,17,72,60);
-  marks.drawImage(smo,90,8,88,78);
-  marks.drawImage(bboit,173,14,173,67);
-  marks.globalCompositeOperation="source-in";
-  marks.fillStyle=cream;
-  marks.fillRect(0,0,350,95);
-  function label(value,x,y,width,size,weight=400,color=cream,tracking=0) {
+  const canvas=document.createElement("canvas");
+  canvas.width=3508;
+  canvas.height=2480;
+  const c=canvas.getContext("2d",{alpha:false});
+  c.scale(canvas.width/1060,canvas.height/750);
+  c.textAlign="center";
+  const ink="#06152b", paper="#fdf7ed", copper="#ae501c";
+  function line(value,y,size,font,maxWidth=980,color=ink,spacing=0,weight="") {
+    c.font=weight+size+"px "+font;
+    c.letterSpacing=spacing+"px";
+    const scale=Math.min(1,maxWidth/Math.max(1,c.measureText(value).width));
+    c.font=weight+(size*scale)+"px "+font;
     c.fillStyle=color;
-    c.letterSpacing=tracking+"px";
-    c.font=weight+" "+size+"px "+family;
-    const fit=Math.min(size,size*width/Math.max(1,c.measureText(value).width));
-    c.font=weight+" "+fit+"px "+family;
-    c.fillText(value,x,y,width);
+    c.fillText(value,530,y,maxWidth);
   }
-  function nameLines(name) {
-    c.font="900 136px "+family;
-    c.letterSpacing="-4px";
-    const measure=s=>c.measureText(s).width;
+  function recipient(name) {
+    const type="BYESCormorant, serif";
+    c.font="100px "+type;
+    c.letterSpacing="0px";
+    const width=s=>c.measureText(s).width;
     const parts=name.split(/\s+/);
-    if (measure(name)<1410 || parts.length<2)
-      return label(name,39,468,949,136,900,peach,-4);
-    let lines, best=Infinity;
-    for (let n=1;n<parts.length;n++) {
-      const pair=[parts.slice(0,n).join(" "),parts.slice(n).join(" ")];
-      const length=Math.max(...pair.map(measure));
-      if(length<best){best=length;lines=pair}
+    const size=Math.min(100,93000/Math.max(1,width(name)));
+    if(size>=61 || parts.length===1)
+      return line(name,410+size*0.35,100,type,930,copper);
+    let lines,best=Infinity;
+    for(let i=1;i<parts.length;i++) {
+      const pair=[parts.slice(0,i).join(" "),parts.slice(i).join(" ")];
+      const longest=Math.max(...pair.map(width));
+      if(longest<best){best=longest;lines=pair}
     }
-    c.font="900 74px "+family;
-    c.letterSpacing="-1px";
-    const size=Math.min(74,74*914/Math.max(...lines.map(measure)));
-    lines.forEach((line,i)=>label(line,42,407+i*74,925,size,900,peach,-1));
+    const fit=Math.min(62,93000/best);
+    lines.forEach((value,i)=>line(value,405+i*56,fit,type,930,copper));
   }
   return async ({name})=>{
-    c.fillStyle="#030e2a";
-    c.fillRect(0,0,1097,776);
-    c.fillStyle="#0a1c41";
-    c.fill(new Path2D("M957 8H1100V110H1005Z M998 135Q999 130 1006 130H1100V683L1036 747L899 608Z"));
-    c.drawImage(logo,41,66,306,79);
-    c.drawImage(partners,387,57,350,94);
-    c.textAlign="right";
-    label(observer?"OBSERVER":"PARTICIPANT",1057,109,365,40,900,"#ed8148",3);
-    c.textAlign="left";
-    label("Certificate of Participation",40,252,925,74,900,cream,-2);
-    label("Presented to",45,335,600,39);
-    nameLines(name);
-    label(observer?"for attending the":"for competing in the",45,544,800,37);
-    label("Balochistan Youth Entrepreneurship Summit",45,594,841,40,700);
-    label("22–23 December 2026  •  BUITEMS, Quetta",45,661,825,34);
+    c.fillStyle=paper;
+    c.fillRect(0,0,1060,750);
+    c.drawImage(ridge,2,0,1056,115,0,635,1060,115);
+    const fade=c.createLinearGradient(0,634,0,650);
+    fade.addColorStop(0,paper);
+    fade.addColorStop(1,"rgba(253,247,237,0)");
+    c.fillStyle=fade;
+    c.fillRect(0,634,1060,16);
+    c.drawImage(government,56,36,88,73);
+    c.drawImage(smo,150,24,110,97);
+    c.drawImage(logo,400,39,260,67);
+    c.drawImage(bboit,784,29,230,90);
+    line(observer?"OBSERVER":"PARTICIPANT",234,114,"BYESBodoni, serif",940,ink,-3);
+    line("Certificate of Participation",306,48,"BYESBodoni, serif",945);
+    line("Presented to",353,31,sans);
+    recipient(name);
+    line(observer?"for attending the":"for competing in the",508,31,sans);
+    line("Balochistan Youth Entrepreneurship Summit",565,39,sans,959,ink,0,"800 ");
+    line("22–23 December 2026  •  BUITEMS, Quetta",618,29,sans);
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.98));
     if(!blob) throw Error("Certificate rendering failed. Please retry.");
     const doc=await PDFDocument.create();
